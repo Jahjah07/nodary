@@ -1,6 +1,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 
+test.use({ colorScheme: process.env.NODARY_COLOR_SCHEME === "dark" ? "dark" : "light" });
+
 type Finding = { id: string; impact: string | null; nodes: { target: string[]; failureSummary?: string }[] };
 type Scanner = { axe: { run(): Promise<{ violations: Finding[]; incomplete: Finding[] }> } };
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -51,6 +53,8 @@ test("NFR-05 scans library, editor, properties, file dialogs and recovery states
   }
   await page.goto("/");
   await expect(page.getByText("No diagrams yet")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", process.env.NODARY_COLOR_SCHEME === "dark" ? "dark" : "light");
+  await verify(page.getByRole("combobox", { name: "Appearance" }), "Appearance selector", true);
   await verify(page.getByRole("heading", { name: "Nodary diagram library" }), "Library heading");
   await verify(button(page, "New diagram"), "Primary button");
   await scan(page, info, "library", violations);

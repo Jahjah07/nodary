@@ -43,3 +43,12 @@ Phase 10 embeds the same full notice as escaped text in the `desc` element of ea
 | Lucide ISC | `app-window`, `boxes`, `cable`, `cloud`, `globe`, `hard-drive`, `key-round`, `mail`, `network`, `shield`, `user-round` |
 
 The static candidate ships the runtime and vendored notices from the locked packages in [THIRD-PARTY-LICENSES.txt](public/THIRD-PARTY-LICENSES.txt) and the preserved [Lucide and Feather terms](public/LUCIDE-LICENSE.txt). It does not distribute the build toolchain or native image-processing binaries in `out/`. The Phase 11 accessibility tool axe-core 4.10.3 (MPL-2.0) is fetched into ignored local evidence storage for the audit. It is absent from the app bundle and dependency lock. [Phase 11 audit evidence](docs/04-development/evidence/PHASE-11.md#security-privacy-and-license-review)
+
+## Nodary interface fonts
+
+The static app serves these Latin variable WOFF2 files locally. System fonts cover other scripts and the diagram renderer retains its separate system font stack.
+
+| Font | Google Fonts asset revision | License | Notice |
+|---|---|---|---|
+| [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | v20 | SIL Open Font License 1.1 | [Inter OFL](public/fonts/inter-OFL.txt) |
+| [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) | v24 | SIL Open Font License 1.1 | [JetBrains Mono OFL](public/fonts/jetbrainsmono-OFL.txt) |

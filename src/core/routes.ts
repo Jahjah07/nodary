@@ -12,6 +12,8 @@ const scale = (p: Position, factor: number) => point(p.x * factor, p.y * factor)
 const dot = (a: Position, b: Position) => a.x * b.x + a.y * b.y;
 const cross = (a: Position, b: Position) => a.x * b.y - a.y * b.x;
 const length = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
+const markerLengthFor = (stroke: number) => Math.max(8, 4 * stroke);
+export const connectorStubLength = (stroke: number) => Math.max(12, markerLengthFor(stroke) + stroke + 4);
 const unit = (a: Position, b: Position) => scale(subtract(b, a), 1 / length(a, b));
 const positive = (a: Position, b: Position) => cross(a, b) === 0 && dot(a, b) > 0;
 const unavailable = () => fail({ code: "ROUTE_UNAVAILABLE", path: ["edges"], message: "A visible path could not be calculated for these connection points." });
@@ -88,10 +90,10 @@ export function routeInk(a: Anchor, b: Anchor, edge: Pick<Edge, "route" | "arrow
     Math.abs(direction.x) + Math.abs(direction.y) === 1 && (direction.x === 0 || direction.y === 0))) return unavailable();
   const stroke = edge.style.strokeWidth;
   if (!Number.isFinite(stroke) || stroke <= 0) return unavailable();
-  const markerLength = Math.max(8, 4 * stroke);
+  const markerLength = markerLengthFor(stroke);
   const markerWidth = Math.max(6, 3 * stroke);
   const straight = edge.route === "straight" && length(a.point, b.point) !== 0;
-  const points = straight ? [a.point, b.point] : orthogonal(a, b, Math.max(12, markerLength + stroke + 4));
+  const points = straight ? [a.point, b.point] : orthogonal(a, b, connectorStubLength(stroke));
   if (!points || points.some(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y))) return unavailable();
   const warning = edge.route === "straight" && (!straight || dot(subtract(b.point, a.point), a.direction) < 0 ||
     dot(subtract(a.point, b.point), b.direction) < 0) ? "Straight connector endpoints overlap or face inward." : undefined;

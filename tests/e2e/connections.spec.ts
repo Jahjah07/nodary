@@ -81,6 +81,90 @@ async function move(page: Page, from: Point, dx: number, dy: number) {
 }
 const points = async (edge: Locator) => (await edge.getAttribute("points"))!.split(" ").map((pair) => pair.split(",").map(Number));
 
+test("CI-10/21 Shift-drag snaps connected anchors horizontally and vertically with grid snap enabled", async ({ page }) => {
+  for (const horizontal of [true, false]) {
+    await open(page, horizontal ? "Horizontal alignment" : "Vertical alignment");
+    const source = await insert(page, "Start / End", "flow.terminator", 250, 180);
+    const target = await insert(page, "Process", "flow.process", horizontal ? 530 : 365, horizontal ? 295 : 430);
+    const edge = await link(page, source, horizontal ? "right" : "bottom", target, horizontal ? "left" : "top");
+    const grid = page.getByRole("button", { name: "Snap", exact: true });
+    if (await grid.getAttribute("aria-pressed") !== "true") await grid.click();
+    const initial = await points(edge);
+    expect(initial.length).toBeGreaterThan(2);
+    const axis = horizontal ? 1 : 0;
+    const zoom = parseInt((await page.getByLabel("Zoom level").textContent())!, 10) / 100;
+    const correction = (initial[0][axis] - initial.at(-1)![axis]) * zoom;
+    const start = await center(target);
+    await pointer(page, start);
+    await page.mouse.down();
+    await pointer(page, {
+      x: start.x + (horizontal ? 0 : correction + 10),
+      y: start.y + (horizontal ? correction + 10 : 0),
+    });
+    await expect.poll(() => points(edge)).not.toEqual(initial);
+    const unsnapped = await points(edge);
+    expect(unsnapped.length).toBeGreaterThan(2);
+    await page.keyboard.down("Shift");
+    await expect(status(page)).toContainText(horizontal ? "aligned horizontally" : "aligned vertically");
+    await expect.poll(() => points(edge)).toHaveLength(2);
+    await page.keyboard.up("Shift");
+    await expect.poll(() => points(edge)).toEqual(unsnapped);
+    await page.keyboard.down("Shift");
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+    await expect.poll(() => points(edge)).toHaveLength(2);
+    const aligned = await points(edge);
+    expect(aligned).toHaveLength(2);
+    expect(aligned[0][axis]).toBe(aligned[1][axis]);
+    await expect(edge).toHaveAttribute("data-route", "orthogonal");
+    await canvas(page).press("Control+z");
+    await expect.poll(() => points(edge)).toEqual(initial);
+  }
+});
+
+test("CI-20/21 Shift previews and commits a straight connector, and Shift+S straightens a selection", async ({ page }) => {
+  await open(page, "Straight connector");
+  const start = await insert(page, "Start / End", "flow.terminator", 155, 180);
+  const process = await insert(page, "Process", "flow.process", 450, 355);
+  await startLink(page, start, "right");
+  await toPort(page, process, "left");
+  const preview = page.locator(".connection-preview polyline");
+  const orthogonal = await preview.getAttribute("points");
+  expect(orthogonal!.split(" ").length).toBeGreaterThan(2);
+  await page.keyboard.down("Shift");
+  await expect(preview).toHaveAttribute("points", /^\S+ \S+$/);
+  await page.keyboard.up("Shift");
+  await expect(preview).toHaveAttribute("points", orthogonal!);
+  await page.keyboard.down("Shift");
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  const edge = paths(page);
+  await expect(edge).toHaveAttribute("data-route", "straight");
+  await expect(edge).toHaveAttribute("data-selected", "true");
+
+  const route = inspector(page).getByRole("combobox", { name: "Connector route" });
+  await route.selectOption("orthogonal");
+  await expect(edge).toHaveAttribute("data-route", "orthogonal");
+  const id = await edge.getAttribute("data-edge-id");
+  await canvas(page).press("Shift+s");
+  await expect(edge).toHaveAttribute("data-route", "straight");
+  await canvas(page).press("Control+z");
+  await expect(edge).toHaveAttribute("data-route", "orthogonal");
+
+  await pointer(page, await center(reconnect(page, "target")));
+  await page.mouse.down();
+  await page.keyboard.down("Shift");
+  await toPort(page, process, "top");
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  await expect(edge).toHaveAttribute("data-route", "straight");
+  await expect(edge).toHaveAttribute("data-target-handle", "top");
+  await expect(edge).toHaveAttribute("data-edge-id", id!);
+  await canvas(page).press("Control+z");
+  await expect(edge).toHaveAttribute("data-route", "orthogonal");
+  await expect(edge).toHaveAttribute("data-target-handle", "left");
+});
+
 test("AC-01/03 / CI-18/19 creates branching flow, preserves attachment during transforms, and rejects invalid or cancelled links", async ({ page }, info) => {
   await open(page, "Approval flow");
   const start = await insert(page, "Start / End", "flow.terminator", 155, 180);

@@ -1,11 +1,11 @@
 import type { Boundary, Edge, Node, Position, Viewport } from "../core/contracts";
-import { clientToWorld } from "../core/geometry";
+import { clientToWorld, snapWorld } from "../core/geometry";
 import type { Rect } from "../core/graph";
 import type { Immutable } from "../core/immutable";
 import { componentFor } from "../core/registry";
 
 import { hitVisual, visualOf } from "../core/visual";
-import { worldAnchor, type Anchor } from "../core/routes";
+import { connectorStubLength, worldAnchor, type Anchor } from "../core/routes";
 import type { Endpoint } from "../core/edge-edits";
 
 import type { Scene } from "../core/scene";
@@ -28,6 +28,28 @@ export function connectionAnchors(scene: Scene): SceneAnchor[] {
   return scene.nodes.flatMap(({ item, rect }) => componentFor(item.type).allowedHandles.map((handleId) => ({
     ...worldAnchor(item, rect, handleId)!, endpoint: { nodeId: item.id, handleId },
   })));
+}
+
+// CI-10/21. Align facing connection points in world space, with a screen-space snap distance.
+export function connectorAlignment(scene: Scene, id: string, rect: Rect, delta: Position, zoom: number, grid: boolean) {
+  const along = grid ? snapWorld({ x: rect.x + delta.x, y: rect.y + delta.y }) : undefined;
+  let best: { axis: keyof Position; offset: number; distance: number } | undefined;
+  for (const { item, source, target } of scene.edges) {
+    const moving = id === item.source.nodeId ? source : id === item.target.nodeId ? target : undefined;
+    if (!moving) continue;
+    const fixed = moving === source ? target : source;
+    const direction = moving.direction;
+    if (direction.x !== -fixed.direction.x || direction.y !== -fixed.direction.y) continue;
+    const travel = direction.x ? "x" : "y";
+    const axis = travel === "x" ? "y" : "x";
+    const offset = fixed.point[axis] - moving.point[axis];
+    const distance = Math.abs(offset - delta[axis]) * zoom;
+    const travelDelta = along ? along[travel] - rect[travel] : delta[travel];
+    const gap = (fixed.point[travel] - moving.point[travel] - travelDelta) * direction[travel];
+    const minGap = item.route === "orthogonal" ? 2 * connectorStubLength(item.style.strokeWidth) : 0;
+    if (gap > 0 && gap >= minGap && distance <= 24 && (!best || distance < best.distance)) best = { axis, offset, distance };
+  }
+  return best;
 }
 
 const contains = (box: Rect, point: Position) =>

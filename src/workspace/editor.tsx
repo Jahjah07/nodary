@@ -9,7 +9,7 @@ import { componentFor, componentRegistry } from "../core/registry";
 import type { ComponentType } from "../core/component-edits";
 import { EndpointDialog, type ConnectionStart, type EditEdge } from "./connections";
 import { DraftRegistration, LabelDialog, PropertyControls, type EditProperty } from "./properties";
-import { DocumentActions, type RunDocumentAction } from "./document-actions";
+import { DocumentActions, EditorTitle, type RunDocumentAction } from "./document-actions";
 import { ExportDialog, type ExportSnapshot } from "./export-dialog";
 import { HierarchyControls, type EditHierarchy } from "./hierarchy-controls";
 import { Canvas, type CanvasControls, type EditComponent, type HistoryAction, type PaletteDrag, type Tool } from "./canvas";
@@ -17,6 +17,8 @@ import { ComponentPreview, measureLabel } from "./component-graphic";
 import { BackToLibrary, categoryName } from "./library";
 import { sampleId } from "./sample";
 import { buildScene, objectName, objectsIn, originView, type Scene } from "./scene";
+import { AppearanceControl } from "./appearance-control";
+import { BrandLogo } from "./brand-logo";
 
 type Panel = "components" | "properties";
 const panelNames = { components: "Component library", properties: "Properties" };
@@ -112,11 +114,12 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
   }
   return <DraftRegistration.Provider value={registerDraft}><div className="editor-shell" onPointerDownCapture={guardDraft} onClickCapture={guardDraft}>
     <header className="app-header editor-header">
-      <span className="wordmark">Nodary</span><span className="header-divider" /><BackToLibrary onNavigate={onLibrary} /><span className="header-divider" />
-      <h1 ref={heading} tabIndex={-1} title={document.title}>{document.title}</h1>
+      <BrandLogo /><span className="header-divider" /><BackToLibrary onNavigate={onLibrary} /><span className="header-divider" />
+      <EditorTitle title={document.title} heading={heading} run={isSample ? undefined : onDocumentAction} disabled={busy} />
       <span className="save-state" data-save-state={isSample ? "sample" : saveStatus(session)} aria-live="polite">
         {isSample ? "Read-only sample" : saveLabels[saveStatus(session)]}
       </span>
+      <AppearanceControl />
       <button className="icon-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts" onClick={() => help.current?.showModal()}><CircleHelp size={19} /></button>
     </header>
     <section className="editor-toolbar" aria-label="Editor toolbar">
@@ -135,7 +138,7 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
         onClick={() => onToggle("gridVisible")}><Grid2X2 size={16} /> Grid</button>
       <button className="button tool-button" title="Snap to grid" aria-pressed={document.settings.snapToGrid} disabled={busy}
         onClick={() => onToggle("snapToGrid")}><Magnet size={16} /> Snap</button>
-      {!isSample && onDocumentAction && <DocumentActions title={document.title} run={onDocumentAction} disabled={busy} />}
+      {!isSample && onDocumentAction && <DocumentActions title={document.title} run={onDocumentAction} disabled={busy} includeRename={false} />}
       {!isSample && onBackup && <button className="button tool-button" title="Download editable backup" onClick={onBackup}><Download size={16} /> Backup</button>}
       {!isSample && onExport && <ExportDialog capture={onExport} />}
       <button ref={right} className="icon-button right-toggle" title="Properties" aria-label="Properties" aria-expanded={open.properties}
@@ -176,7 +179,7 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
       </Sidebar>}
     </main>
     <footer className="editor-status">
-      <span>{document.nodes.length} nodes · {document.edges.length} edges · {document.groups.length} boundaries</span>
+      <span className="technical-value">{document.nodes.length} nodes · {document.edges.length} edges · {document.groups.length} boundaries</span>
       <span aria-live="polite">{view.selection.length ? `${view.selection.length} selected` : <>
         <span className="canvas-shortcut">Hold Space to pan</span><span className="desktop-hint">Desktop editing recommended</span>
       </>}</span>
@@ -196,7 +199,7 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
       }} />}
     <dialog className="workspace-dialog" ref={help} aria-labelledby="shortcuts-title">
       <div className="dialog-heading"><h2 id="shortcuts-title">Keyboard shortcuts</h2>
-        <button type="button" className="icon-button" aria-label="Close" onClick={() => help.current?.close()}><X size={18} /></button></div>
+        <button type="button" className="icon-button" aria-label="Close" title="Close" onClick={() => help.current?.close()}><X size={18} /></button></div>
       <p>Focus the canvas to use diagram shortcuts. Tab moves between workspace controls.</p>
       <dl className="shortcut-list"><div><dt>Select all</dt><dd><kbd>Ctrl / ⌘</kbd> + <kbd>A</kbd></dd></div>
         <div><dt>Undo</dt><dd><kbd>Ctrl / ⌘</kbd> + <kbd>Z</kbd></dd></div>
@@ -205,6 +208,9 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
         <div><dt>Delete selection</dt><dd><kbd>Delete</kbd> or <kbd>Backspace</kbd></dd></div>
         <div><dt>Nudge selection</dt><dd><kbd>Arrow keys</kbd> · 1 unit, or 20 with snap</dd></div>
         <div><dt>Edit selected label or title</dt><dd><kbd>Enter</kbd></dd></div>
+        <div><dt>Make selected connector straight</dt><dd><kbd>Shift</kbd> + <kbd>S</kbd></dd></div>
+        <div><dt>Drag a straight connection</dt><dd>Hold <kbd>Shift</kbd> while connecting</dd></div>
+        <div><dt>Align a connected node</dt><dd>Drag one node near alignment and hold <kbd>Shift</kbd> to snap facing connection points</dd></div>
         <div><dt>Clear selection or cancel a gesture</dt><dd><kbd>Esc</kbd></dd></div>
         <div><dt>Pan temporarily</dt><dd><kbd>Space</kbd> + drag</dd></div>
         <div><dt>Zoom under the pointer</dt><dd><kbd>Ctrl / ⌘</kbd> + scroll</dd></div></dl>
@@ -218,7 +224,7 @@ function Sidebar({ panel, close, children }: { panel: Panel; close(): void; chil
   return <aside className={`sidebar sidebar-${panel}`} id={`${panel}-panel`} aria-labelledby={`${panel}-heading`}
     onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}>
     <div className="panel-header"><h2 tabIndex={-1} id={`${panel}-heading`}>{panelNames[panel]}</h2>
-      <button className="icon-button" aria-label={`Close ${panelNames[panel].toLowerCase()}`} onClick={close}><X size={16} /></button></div>
+      <button className="icon-button" aria-label={`Close ${panelNames[panel].toLowerCase()}`} title={`Close ${panelNames[panel].toLowerCase()}`} onClick={close}><X size={16} /></button></div>
     <div className="panel-scroll">{children}</div>
   </aside>;
 }

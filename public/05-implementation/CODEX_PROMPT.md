@@ -1,0 +1,11 @@
+# Codex task — Nodary branding integration
+
+Implement the selected Nodary identity using the supplied brand package v0.1. Inspect the existing repository, architecture, design tokens, theme system and test conventions before making changes. Read the brand guidelines and IMPLEMENTATION.md. Treat selected logo PNG as the source of truth; use the transparent raster/WebP assets by default. SVG traces are provisional. Do not redraw the logo or change its geometry.
+
+1. Inventory existing brand references, static assets, metadata, theme variables, UI components and editor-specific styling. Report proposed file changes and note any conflicts with DGS requirements.
+2. Add only the required assets to the appropriate static directory. Set website/editor metadata, favicons, and accessible brand lockups. Do not add a service worker or alter deployment configuration solely for branding.
+3. Integrate semantic light/dark CSS tokens into the existing theme layer; adapt naming to repo conventions and avoid duplicate sources of truth. Use Inter and JetBrains Mono only if already available or if a licensed font installation is explicitly approved; otherwise use the supplied fallbacks. Maintain existing layout, shortcuts, focus states, routing and component behavior.
+4. Apply the tokens consistently to website (if present), dashboard, shell, toolbar, panels, inspector, menus, modal dialogs, controls, and canvas chrome. Do not change serialized diagram colors, exports, schema, route logic, undo/redo, import or persistence behavior. Treat UI sizes as proposals where they conflict with existing specs.
+5. Verify keyboard navigation, focus indication, accessible labels, contrast, reduced motion, responsive headers and both themes. Keep existing tests; add focused regressions for branded assets and theme rendering. Run the repo's lint, typecheck, tests and production build. Report exact commands/results, remaining visual QA and any deviations. No unsupported claims of passed tests.
+
+Deliver a concise change summary, file list, screenshot/visual evidence if available, and known limitations. Do not expand the feature scope or mark a release gate as passed merely because branding was applied.

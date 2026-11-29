@@ -28,6 +28,8 @@ import { measureLabel } from "./component-graphic";
 import { BackToLibrary, Library } from "./library";
 import { editorHref, navigate, useWorkspaceLocation } from "./navigation";
 import { blankDiagram, sampleDiagram, sampleId } from "./sample";
+import { AppearanceControl } from "./appearance-control";
+import { BrandLogo } from "./brand-logo";
 
 const dispatcher = componentDispatcher(measureLabel);
 
@@ -38,6 +40,7 @@ const externalConflict: Issue = {
   code: "REVISION_CONFLICT", message: "The stored diagram changed or was deleted in another tab.", path: [],
 };
 const titleInput = (title: string) => /[\r\v\f]/.test(title) ? title : title.trim();
+const unfinishedDraft = "Finish or cancel the active draft before continuing.";
 
 export function Workspace({ initial, repository: provided }: { initial: "/" | "/editor/"; repository?: DocumentRepository }) {
   const requested = useWorkspaceLocation(initial);
@@ -66,6 +69,10 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
   const operation = useRef(false);
   const [busy, setBusy] = useState(false);
   const [dirtyDraft, setDirtyDraft] = useState(false);
+  const updateDraftStatus = useCallback((dirty: boolean) => {
+    setDirtyDraft(dirty);
+    if (!dirty) setNotice((current) => current === unfinishedDraft ? "" : current);
+  }, []);
   const [blockedRoute, setBlockedRoute] = useState<string>();
   const viewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const queuedView = useRef<{ token: string; id: string; viewport: Viewport | null } | null>(null);
@@ -172,7 +179,7 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
   }
   function prepare() {
     if (controls.current?.prepare() !== false) return true;
-    setNotice("Finish or cancel the active draft before continuing.");
+    setNotice(unfinishedDraft);
     return false;
   }
   function setOperating(value: boolean) { operation.current = value; setBusy(value); }
@@ -422,7 +429,7 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
   if (!editorRoute) return <Library documents={documents} loading={!ready && !error} error={error} corrupt={corrupt}
     refresh={() => void refresh()} create={create} importDiagram={importDiagram} action={libraryAction} />;
   if (session) return <Editor key={session.token} session={session} onView={updateView} onEdit={edit} onEdge={editEdge} onHierarchy={editHierarchy}
-    controls={controls} onDirty={setDirtyDraft} onLibrary={() => void leave("/")} onDocumentAction={editorAction} onBackup={backup} onExport={capture}
+    controls={controls} onDirty={updateDraftStatus} onLibrary={() => void leave("/")} onDocumentAction={editorAction} onBackup={backup} onExport={capture}
     panelPreference={panels} onPanels={changePanels} busy={busy}
     recovery={<>
       {(notice || warning || panelWarning) && <p className="storage-notice" role="status">{[notice, warning, panelWarning].filter(Boolean).join(" ")}</p>}
@@ -453,9 +460,9 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
     }}
     onToggle={(key) => apply((state) => dispatcher.dispatch(state, { type: "toggle", payload: key }))} />;
   return <>
-    <header className="app-header"><span className="wordmark">Nodary</span><span className="header-divider" /><BackToLibrary /></header>
+    <header className="app-header editor-header"><BrandLogo /><span className="header-divider" /><BackToLibrary /><AppearanceControl /></header>
     <main className="route-state">
-      <FileQuestion size={30} aria-hidden="true" />
+      {opened ? <FileQuestion size={30} aria-hidden="true" /> : <BrandLogo variant="symbol" decorative />}
       <h1>Diagram editor</h1>
       {opened?.issue ? <><p role="alert">{opened.issue}</p><button type="button" className="button" onClick={() => {
         setEntry(undefined);

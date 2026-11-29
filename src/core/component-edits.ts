@@ -13,7 +13,8 @@ export type ComponentType = Component["type"];
 export type SettingsKey = "gridVisible" | "snapToGrid";
 export type ComponentEdit =
   | { kind: "insert"; type: ComponentType; id: string; position: Position }
-  | { kind: "move" | "nudge"; ids: readonly string[]; reference: string; delta: Position }
+  | { kind: "move"; ids: readonly string[]; reference: string; delta: Position; alignedAxis?: keyof Position }
+  | { kind: "nudge"; ids: readonly string[]; reference: string; delta: Position }
   | { kind: "resize"; id: string; rect: Rect };
 
 export function makeComponent(type: ComponentType, id: string, position: Position): Node | Boundary {
@@ -79,8 +80,8 @@ export function componentDispatcher(measure?: Measure) {
         const delta = { ...edit.delta };
         if (edit.kind === "move" && draft.settings.snapToGrid && (delta.x || delta.y)) {
           const point = snapWorld({ x: reference.world.x + delta.x, y: reference.world.y + delta.y });
-          delta.x = point.x - reference.world.x;
-          delta.y = point.y - reference.world.y;
+          if (edit.alignedAxis !== "x") delta.x = point.x - reference.world.x;
+          if (edit.alignedAxis !== "y") delta.y = point.y - reference.world.y;
         }
         if (!delta.x && !delta.y) return ok(undefined);
         result = moveTransformRoots(draft, edit.ids, delta, metrics);

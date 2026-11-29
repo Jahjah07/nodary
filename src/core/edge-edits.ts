@@ -9,8 +9,8 @@ import { fail, ok, type Result } from "./validation";
 export type Endpoint = Edge["source"];
 export type End = "source" | "target";
 export type EdgeEdit =
-  | { kind: "connect"; id: string; source: Endpoint; target: Endpoint }
-  | { kind: "reconnect"; id: string; side: End; endpoint: Endpoint }
+  | { kind: "connect"; id: string; source: Endpoint; target: Endpoint; route?: Edge["route"] }
+  | { kind: "reconnect"; id: string; side: End; endpoint: Endpoint; route?: Edge["route"] }
   | { kind: "route"; id: string; route: Edge["route"] }
   | { kind: "delete"; id: string };
 
@@ -23,6 +23,7 @@ export function candidateEdge(graph: Graph, edit: Exclude<EdgeEdit, { kind: "del
   }
   const edge = edit.kind === "connect" ? { ...componentRegistry.edgeDefaults, id: edit.id, source: edit.source, target: edit.target } :
     edit.kind === "reconnect" ? { ...original!, [edit.side]: edit.endpoint } : { ...original!, route: edit.route };
+  if (edit.route) edge.route = edit.route;
   const issues = endpointIssues(edge, new Map(graph.nodes.map((node) => [node.id, node])));
   if (issues.length) return fail(...issues);
   const key = directedKey(edge);

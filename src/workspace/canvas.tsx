@@ -14,7 +14,7 @@ import { ComponentGraphic, measureLabel } from "./component-graphic";
 import { targetEdit, type ConnectionStart, type EditEdge } from "./connections";
 import { Projection } from "./flow";
 import type { EditHierarchy, HierarchyIntent } from "./hierarchy-controls";
-import { buildScene, clampTranslation, connectionAnchor, connectionAnchors, fitScene, hitTest, objectsIn,
+import { buildScene, clampTranslation, connectionAnchor, connectionAnchors, connectorAlignment, fitScene, hitTest, objectsIn,
   originView, projectConnection, rectBetween, zoomAt, type Scene, type SceneAnchor } from "./scene";
 
 export type Tool = "select" | "pan";
@@ -33,6 +33,7 @@ type Gesture = {
   hit: string | null; selection: readonly string[]; shift: boolean;
   editor: CommandState; resize?: ResizeHandle;
   connection?: ConnectionStart;
+  lastPoint: Position;
 };
 
 export function Canvas({ scene, viewport, selection, tool, isSample, editor, pending, controls, drag, onEdit, onEdge, onView, onLabel, onHierarchy, onHistory }: {
@@ -130,7 +131,7 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     return closest;
   }
 
-  function linkPreview(current: Gesture, end: Position) {
+  function linkPreview(current: Gesture, end: Position, straight: boolean) {
     const start = current.connection!;
     const original = start.kind === "reconnect" ? scene.edges.find(({ item }) => item.id === start.id) : undefined;
     const fixed = start.kind === "connect" ? connectionAnchor(scene, start.source) :
@@ -138,8 +139,8 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const target = resolveTarget(end, current.view);
     const fallback = fixed ? [fixed.point, clientToWorld(end, current.view, originView)] : [];
     const rejected = { points: fallback, valid: false, target, generation: current.editor.generation };
-    if (!target) return { ...rejected, message: "Drop on a component connection point." };
-    const edit = targetEdit(start, target);
+    if (!target) return { ...rejected, message: "Drop on a component connection point. Hold Shift for a straight connector." };
+    const edit = { ...targetEdit(start, target), route: straight ? "straight" as const : undefined };
     const candidate = candidateEdge(current.editor.document, edit);
     if (!candidate.ok) return { ...rejected, message: candidate.issues[0].message };
     const source = connectionAnchor(scene, candidate.value.source);
@@ -147,7 +148,16 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const projected = source && destination && projectConnection(candidate.value, source, destination);
     if (!projected || typeof projected === "string") return { ...rejected,
       message: projected || "The connection point is unavailable." };
-    return { points: projected.points, valid: true, target, message: "Release to connect.", generation: current.editor.generation };
+    return { points: projected.points, valid: true, target, edit,
+      message: straight ? "Release to connect straight." : "Release to connect. Hold Shift for a straight connector.",
+      generation: current.editor.generation };
+  }
+
+  function updateDragModifier(shift: boolean) {
+    const current = gesture.current;
+    if (!current || current.mode !== "select" || current.editor.generation !== editor.generation) return;
+    if (current.connection) setLink(linkPreview(current, current.lastPoint, shift));
+    else if (current.hit && !current.resize) previewTransform(current, current.lastPoint, shift);
   }
   function insert(type: ComponentType, position: Position) {
     const id = crypto.randomUUID();
@@ -233,7 +243,9 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     }
   });
   const cancelOnBlur = useEffectEvent(() => { setSpace(false); stop(true); finishNudge(false); });
-  const releaseArrow = useEffectEvent((event: globalThis.KeyboardEvent) => {
+  const onReleaseKey = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.code === "Space") setSpace(false);
+    if (event.key === "Shift") updateDragModifier(event.shiftKey);
     if (nudge.current?.key === event.key) finishNudge(true);
   });
   useEffect(() => {
@@ -241,7 +253,7 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const resize = new ResizeObserver(([{ contentRect }]) => onResize(contentRect.width, contentRect.height));
     const wheel = (event: WheelEvent) => onWheel(event);
     const blur = () => cancelOnBlur();
-    const releaseKey = (event: globalThis.KeyboardEvent) => { if (event.code === "Space") setSpace(false); releaseArrow(event); };
+    const releaseKey = (event: globalThis.KeyboardEvent) => onReleaseKey(event);
     resize.observe(element);
     element.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("keyup", releaseKey);
@@ -274,23 +286,28 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const resize = mode === "select" && !pending ? handle : undefined;
     setNotice("");
     gesture.current = { pointer: event.pointerId, mode, start, view: active, selection, shift: event.shiftKey,
-      editor: base, resize, connection, hit: mode === "select" ? (resize && resizer ? resizer.item.id :
+      editor: base, resize, connection, lastPoint: start, hit: mode === "select" ? (resize && resizer ? resizer.item.id :
         hitTest(committedScene, clientToWorld(start, active, originView), active.zoom)) : null };
-    if (connection) setLink(linkPreview(gesture.current, start));
+    if (connection) setLink(linkPreview(gesture.current, start, event.shiftKey));
     setDraggingPan(mode === "pan");
     event.currentTarget.setPointerCapture(event.pointerId);
   }
-  function transform(current: Gesture, dx: number, dy: number) {
+  function transform(current: Gesture, dx: number, dy: number, shift: boolean) {
     if (isSample || pending || !current.hit) return;
     const object = objects.find(({ item }) => item.id === current.hit);
     if (!object) return;
     const id = object.item.id;
     const delta = { x: dx / current.view.zoom, y: dy / current.view.zoom };
     const next = current.selection.includes(id) ? current.selection : current.shift ? [...current.selection, id] : [id];
+    const ids = next.filter((id) => objects.some(({ item }) => item.id === id));
     const definition = componentFor(object.item.type);
+    const grid = current.editor.document.settings.snapToGrid;
+    const alignment = shift && !current.resize && ids.length === 1 && "label" in object.item
+      ? connectorAlignment(scene, id, object.rect, delta, current.view.zoom, grid) : undefined;
+    if (alignment) delta[alignment.axis] = alignment.offset;
     const edit: ComponentEdit = current.resize ? { kind: "resize", id, rect: resizeRect(object.rect, current.resize, delta,
-      definition.aspectRatio === 1, current.editor.document.settings.snapToGrid) } :
-      { kind: "move", ids: next.filter((id) => objects.some(({ item }) => item.id === id)), reference: id, delta };
+      definition.aspectRatio === 1, grid) } :
+      { kind: "move", ids, reference: id, delta, alignedAxis: alignment?.axis };
     let floor;
     if (edit.kind === "resize" && current.resize && (edit.rect.width < definition.minSize.width || edit.rect.height < definition.minSize.height)) {
       const width = Math.max(edit.rect.width, definition.minSize.width);
@@ -298,7 +315,26 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       floor = { ...edit, rect: { width, height, x: current.resize.includes("w") ? object.rect.x + object.rect.width - width : edit.rect.x,
         y: current.resize.includes("n") ? object.rect.y + object.rect.height - height : edit.rect.y } };
     }
-    return { edit, next, floor };
+    return { edit, next, floor, alignment };
+  }
+  function previewTransform(current: Gesture, end: Position, shift: boolean) {
+    const dx = end.x - current.start.x;
+    const dy = end.y - current.start.y;
+    if (Math.hypot(dx, dy) < 4) {
+      setPreview(undefined);
+      setMarquee(undefined);
+      setNotice("");
+      return;
+    }
+    const change = transform(current, dx, dy, shift);
+    if (change) {
+      const result = dispatcher.preview(current.editor, { type: "component", payload: change.edit, expectedGeneration: editor.generation });
+      const visible = !result.ok && change.floor ? dispatcher.preview(current.editor,
+        { type: "component", payload: change.floor, expectedGeneration: editor.generation }) : result;
+      setPreview(visible.ok ? { document: visible.value, selection: change.next, generation: current.editor.generation } : undefined);
+      setNotice(!result.ok ? result.issues[0].message : change.alignment
+        ? `Connector aligned ${change.alignment.axis === "y" ? "horizontally" : "vertically"}.` : "");
+    } else if (!current.hit) setMarquee(rectBetween(current.start, end));
   }
   function move(event: PointerEvent<HTMLDivElement>) {
     const current = gesture.current;
@@ -324,28 +360,16 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       return;
     }
     const end = local(event);
+    current.lastPoint = end;
     if (current.connection) {
-      setLink(linkPreview(current, end));
+      setLink(linkPreview(current, end, event.shiftKey));
       return;
     }
     const dx = end.x - current.start.x;
     const dy = end.y - current.start.y;
     if (current.mode === "pan") {
       onView({ ...current.view, x: clampTranslation(current.view.x + dx), y: clampTranslation(current.view.y + dy) }, current.selection);
-    } else if (Math.hypot(dx, dy) >= 4) {
-      const change = transform(current, dx, dy);
-      if (change) {
-        const result = dispatcher.preview(current.editor, { type: "component", payload: change.edit, expectedGeneration: editor.generation });
-        const visible = !result.ok && change.floor ? dispatcher.preview(current.editor,
-          { type: "component", payload: change.floor, expectedGeneration: editor.generation }) : result;
-        setPreview(visible.ok ? { document: visible.value, selection: change.next, generation: current.editor.generation } : undefined);
-        setNotice(result.ok ? "" : result.issues[0].message);
-      } else if (!current.hit) setMarquee(rectBetween(current.start, end));
-    } else {
-      setPreview(undefined);
-      setMarquee(undefined);
-      setNotice("");
-    }
+    } else previewTransform(current, end, event.shiftKey);
   }
   function up(event: PointerEvent<HTMLDivElement>) {
     const current = gesture.current;
@@ -360,12 +384,12 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     }
     if (current.connection) {
       if (!dragged) return;
-      const next = linkPreview(current, end);
-      if (!next.valid || !next.target) setNotice(next.message);
-      else setNotice(onEdge(targetEdit(current.connection, next.target), current.editor.generation) ?? "");
+      const next = linkPreview(current, end, event.shiftKey);
+      if (!next.edit) setNotice(next.message);
+      else setNotice(onEdge(next.edit, current.editor.generation) ?? "");
       return;
     }
-    const change = dragged && transform(current, end.x - current.start.x, end.y - current.start.y);
+    const change = dragged && transform(current, end.x - current.start.x, end.y - current.start.y, event.shiftKey);
     if (change) {
       const result = onEdit(change.edit, change.next, current.editor.generation);
       setNotice(typeof result === "string" ? result : "");
@@ -390,7 +414,9 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const shortcut = event.key.toLowerCase();
     const historyKey = !event.altKey && (((event.ctrlKey || event.metaKey) && shortcut === "z") ||
       (event.ctrlKey && !event.metaKey && !event.shiftKey && shortcut === "y" && navigator.platform.startsWith("Win")));
-    if (historyKey && !isSample && !menu) {
+    if (event.key === "Shift" && gesture.current?.mode === "select") {
+      updateDragModifier(true);
+    } else if (historyKey && !isSample && !menu) {
       event.preventDefault();
       if (!event.repeat) history(event.shiftKey || shortcut === "y" ? "redo" : "undo");
     } else if (event.key === "Escape") {
@@ -409,6 +435,10 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     } else if (!gesture.current && !isSample && !pending && event.key === "Enter" && selection.length === 1) {
       event.preventDefault();
       onLabel(selection[0]);
+    } else if (!gesture.current && !menu && !isSample && !pending && selectedEdge &&
+        event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && shortcut === "s") {
+      event.preventDefault();
+      if (!event.repeat) setNotice(onEdge({ kind: "route", id: selectedEdge.item.id, route: "straight" }, editor.generation) ?? "");
     } else if (!gesture.current && !nudge.current && !isSample && !pending && selection.length > 0 &&
         (event.key === "Delete" || event.key === "Backspace") && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();

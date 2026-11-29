@@ -10,6 +10,8 @@ import { ImportDialog } from "./import-dialog";
 import { DocumentActions, type DocumentAction } from "./document-actions";
 import { editorHref, follow } from "./navigation";
 import { sampleId } from "./sample";
+import { AppearanceControl } from "./appearance-control";
+import { BrandLogo } from "./brand-logo";
 
 const format = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 export const categoryName = { architecture: "Architecture", flowchart: "Flowchart", general: "General" };
@@ -21,7 +23,7 @@ export function BackToLibrary({ onNavigate }: { onNavigate?: () => void } = {}) 
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     onNavigate();
-  }}><ArrowLeft size={16} /> Back to diagram library</a>;
+  }} aria-label="Back to diagram library" title="Back to diagram library"><ArrowLeft size={16} /> <span>Back to diagram library</span></a>;
 }
 
 export function Library({ documents, loading, error, corrupt, refresh, create, importDiagram, action }: {
@@ -59,10 +61,12 @@ export function Library({ documents, loading, error, corrupt, refresh, create, i
   }
 
   return <>
-    <header className="app-header library-header"><span className="wordmark">Nodary</span><span className="header-divider" /><span>Workspace</span></header>
+    <header className="app-header library-header">
+      <div className="library-header-inner"><BrandLogo /><AppearanceControl /></div>
+    </header>
     <main className="library">
       <div className="library-heading">
-        <div><h1 ref={heading} tabIndex={-1}>Nodary diagram library</h1><p>Diagrams are stored in this browser profile and site. Private browsing, eviction, or clearing site data can remove them. Keep editable backups of important work.</p></div>
+        <h1 ref={heading} tabIndex={-1}>Nodary diagram library</h1>
         <div className="library-actions">
           <ImportDialog disabled={loading || !!error} save={importDiagram} />
           <button className="primary" disabled={loading || !!error} onClick={() => {
@@ -70,7 +74,8 @@ export function Library({ documents, loading, error, corrupt, refresh, create, i
           }}><Plus size={16} /> New diagram</button>
         </div>
       </div>
-      {loading && <p role="status">Opening your workspace…</p>}
+      <p className="library-storage">Diagrams are stored in this browser profile and site. Private browsing, eviction, or clearing site data can remove them. Keep editable backups of important work.</p>
+      {loading && <p className="library-empty" role="status"><BrandLogo variant="symbol" decorative /> Opening your Nodary workspace…</p>}
       {error && <div className="storage-notice"><p role="alert">{error}</p><button type="button" className="button" onClick={refresh}>Retry storage</button></div>}
       {!loading && !error && <>
         <section aria-labelledby="diagrams-heading">
@@ -84,7 +89,7 @@ export function Library({ documents, loading, error, corrupt, refresh, create, i
               <td><time dateTime={item.updatedAt}>{format.format(new Date(item.updatedAt))}</time></td>
               <td><DocumentActions title={item.title} run={(name, title) => action(item, name, title)} /></td>
             </tr>)}</tbody>
-          </table></div> : <div className="library-empty"><FileText size={24} /><div><strong>{corrupt ? "No readable diagrams" : "No diagrams yet"}</strong><p>Create a blank diagram to start editing.</p></div></div>}
+          </table></div> : <div className="library-empty"><span className="sample-icon"><BrandLogo variant="symbol" decorative /></span><div><strong>{corrupt ? "No readable diagrams" : "No diagrams yet"}</strong><p>Create a diagram to start editing.</p></div></div>}
         </section>
         <section aria-labelledby="sample-heading">
           <h2 id="sample-heading">Sample diagram</h2>
@@ -99,7 +104,7 @@ export function Library({ documents, loading, error, corrupt, refresh, create, i
     <dialog className="workspace-dialog" ref={dialog} aria-labelledby="create-title" onCancel={(event) => { if (busy) event.preventDefault(); }}>
       <form onSubmit={(event) => void submit(event)}>
         <div className="dialog-heading"><h2 id="create-title">New diagram</h2>
-          <button type="button" className="icon-button" aria-label="Close" disabled={busy} onClick={() => dialog.current?.close()}><X size={18} /></button>
+          <button type="button" className="icon-button" aria-label="Close" title="Close" disabled={busy} onClick={() => dialog.current?.close()}><X size={18} /></button>
         </div>
         <fieldset className="template-options"><legend>Starting point</legend>
           {(["blank", "flowchart", "architecture"] as const).map((kind) => <label key={kind}>

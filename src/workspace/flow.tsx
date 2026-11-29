@@ -33,7 +33,7 @@ export function Connector({ data }: Pick<EdgeProps<SceneConnector>, "data">) {
   const { style } = edge.item;
   const label = edge.label;
   return <>
-    {selected && <polyline points={poly(edge.points)} fill="none" stroke="#818CF8" strokeOpacity={.5}
+    {selected && <polyline className="connection-selection" points={poly(edge.points)} fill="none" strokeOpacity={.65}
       strokeWidth={style.strokeWidth + 5} strokeLinejoin="round" />}
     <polyline className="connection-line" data-edge-id={edge.item.id} data-route={edge.item.route}
       data-source={edge.item.source.nodeId} data-target={edge.item.target.nodeId}

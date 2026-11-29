@@ -70,7 +70,7 @@ export function ComponentGraphic({ item, selected, tile, label, hideTitle }: {
       <circle cx={11.5} cy={status.box.height / 2} r={3.5} fill={status.marker} />
       <text x={20} y={status.box.height / 2} dominantBaseline="central" fontFamily={diagramFont} fontSize={11} fill={status.text}>{status.label}</text>
     </g>}
-    {!tile && !layout.fits && <text fontFamily={diagramFont} fontSize={11} x={0} y={height + 13} fill="#9F1239">Label exceeds shape</text>}
+    {!tile && !layout.fits && <text className="diagram-diagnostic" fontFamily={diagramFont} fontSize={11} x={0} y={height + 13}>Label exceeds shape</text>}
   </svg>;
 }
 

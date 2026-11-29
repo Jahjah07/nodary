@@ -2224,7 +2224,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -5859,7 +5860,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-07.md#ux-07-browser-verification",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -5990,7 +5992,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-07.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -6389,7 +6392,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11-pilot.md",
-        "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility"
+        "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility",
+        "docs/04-development/evidence/PHASE-11-screen-reader.md"
       ],
       "defectIds": [
         "NOD-11-01",
@@ -6428,7 +6432,7 @@
           }
         }
       ],
-      "actualResult": "The technical menu, dialog, focus, contrast, status and connection checks ran. The related NFR-01 human workflow review remains pending under the owner's instruction."
+      "actualResult": "The technical menu, dialog, focus, contrast, status and connection checks ran. The related NFR-01 human workflow review remains pending under the owner's instruction. The live Windows screen-reader spot check is also pending under DGS-10 §10."
     },
     {
       "id": "UX-18",
@@ -7643,7 +7647,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#fifty-transaction-production-history",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -9895,7 +9900,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -9946,7 +9952,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -10501,7 +10508,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -12744,5 +12752,149 @@
       ],
       "actualResult": "Recorded transaction, import, export and UI timing and same-graph heap diagnostics on the reference laptop."
     }
-  ]
+  ],
+  "checkpointReview": {
+    "datePHT": "2026-11-29",
+    "reviewedImplementationCommit": "ee62179b50317d4ed4fc5711ef8e10d1c77f08d0",
+    "candidateStatus": "Executed Windows technical verification accepted; release gate blocked.",
+    "qualificationPending": [
+      {
+        "requirement": "NFR-01",
+        "scenario": "UX-17",
+        "gate": "RG-09",
+        "evidence": "docs/04-development/evidence/PHASE-11-pilot.md"
+      },
+      {
+        "requirement": "NFR-05",
+        "gate": "RG-04",
+        "evidence": "docs/04-development/evidence/PHASE-11-screen-reader.md"
+      }
+    ],
+    "residualRisk": {
+      "id": "NOD-11-03",
+      "severity": "S3",
+      "disposition": "Accepted by owner; observe and reopen on recurrence.",
+      "rootCause": "unconfirmed",
+      "originalFocusedPasses": 9,
+      "pointerPathFollowup": {
+        "startTime": "2026-11-29T07:32:49.761Z",
+        "duration": 37338.858,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "evidence": "docs/04-development/evidence/PHASE-11-defects.md"
+    },
+    "coverage": {
+      "providedUbuntuLog": {
+        "passed": 181,
+        "failed": 1,
+        "testTimeoutMs": 5000,
+        "elapsedMs": 6055
+      },
+      "checkpointLocal": {
+        "passed": 182,
+        "failed": 0,
+        "testTimeoutMs": 15000,
+        "evidence": "test-results/phase11-checkpoint-coverage.txt"
+      },
+      "checkpointHosted": "unrun"
+    },
+    "releaseGates": [
+      {
+        "id": "RG-01",
+        "title": "All 205 mandatory scenarios pass",
+        "status": "blocked",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-traceability.json",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-02",
+        "title": "Applicable conditional scenarios pass; deferrals approved",
+        "status": "pass",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-traceability.json",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-03",
+        "title": "Eight technical spikes passed or formally resolved and revalidated",
+        "status": "pass",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-01.md#owner-closure",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-04",
+        "title": "All eight NFRs verified including performance thresholds",
+        "status": "blocked",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-pilot.md",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment",
+          "docs/04-development/evidence/PHASE-11-screen-reader.md",
+          "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
+        ]
+      },
+      {
+        "id": "RG-05",
+        "title": "All 15 Must features and 56 planned mandatory tasks complete by release closure",
+        "status": "not_run",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-06",
+        "title": "Zero open critical/high release-blocking defects",
+        "status": "pass",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-defects.md",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment",
+          "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
+        ]
+      },
+      {
+        "id": "RG-07",
+        "title": "Actual Chrome and Edge compatibility and independent export verification",
+        "status": "pass",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-browser-checks.json",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-08",
+        "title": "Dependency and asset license/security review",
+        "status": "pass",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11.md#security-privacy-and-license-review",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-09",
+        "title": "Pilot usability target met or approved documented disposition before release",
+        "status": "blocked",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-pilot.md",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      },
+      {
+        "id": "RG-10",
+        "title": "Production build, deployment approval, smoke and rollback evidence",
+        "status": "not_run",
+        "evidence": [
+          "docs/04-development/evidence/PHASE-11-candidate-files.json",
+          "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        ]
+      }
+    ]
+  }
 }

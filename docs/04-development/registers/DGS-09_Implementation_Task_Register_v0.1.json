@@ -1367,18 +1367,20 @@
       ],
       "verification": "UX-17,CL-25–26,CI-32,PE-24,PE-30",
       "deliverable": "Test malformed imports, markup, remote network requests, keyboard-only editing, contrast/focus, licenses and actual Chrome/Edge desktop; use synthetic data only.",
-      "status": "implemented",
-      "verification_status": "pass",
+      "status": "blocked",
+      "verification_status": "blocked",
       "dependencies": [
         "T-11-01"
       ],
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11-screen-reader.md",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "commit": null,
-      "blocker": null
+      "blocker": "DGS-10 §10 live Windows screen-reader spot check pending."
     },
     {
       "id": "T-11-03",
@@ -1422,10 +1424,12 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-11.md#overall-qualification",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11-pilot.md",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "commit": null,
-      "blocker": "Five representative pilot participants and Edge reliability disposition are pending."
+      "blocker": "Five representative pilot participants and genuine unassisted results are pending."
     },
     {
       "id": "T-12-01",

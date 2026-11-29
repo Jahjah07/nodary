@@ -249,7 +249,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -2524,7 +2525,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-07.md#ux-07-browser-verification",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -2585,7 +2587,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-07.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -2812,7 +2815,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11-pilot.md",
-        "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility"
+        "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility",
+        "docs/04-development/evidence/PHASE-11-screen-reader.md"
       ],
       "defectIds": [
         "NOD-11-01",
@@ -3522,7 +3526,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#fifty-transaction-production-history",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -4762,7 +4767,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -4792,7 +4798,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -5100,7 +5107,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -6656,7 +6664,9 @@
       "status": "blocked",
       "evidence": [
         "docs/04-development/evidence/PHASE-11-pilot.md",
-        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment",
+        "docs/04-development/evidence/PHASE-11-screen-reader.md",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ]
     },
     {
@@ -6671,10 +6681,11 @@
     {
       "id": "RG-06",
       "title": "Zero open critical/high release-blocking defects",
-      "status": "blocked",
+      "status": "pass",
       "evidence": [
         "docs/04-development/evidence/PHASE-11-defects.md",
-        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment",
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
       ]
     },
     {

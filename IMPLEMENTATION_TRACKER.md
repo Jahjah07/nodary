@@ -2,9 +2,9 @@
 
 **Baseline:** 27 November 2026. This is a human-readable rollup. Machine authority: [DGS-09_Implementation_Task_Register_v0.1.json](docs/04-development/registers/DGS-09_Implementation_Task_Register_v0.1.json) and [DGS-10_Acceptance_Test_Register_v0.1.json](docs/04-development/registers/DGS-10_Acceptance_Test_Register_v0.1.json). Update status from actual evidence, not manual progress alone.
 
-- Tasks completed: 51/56. Phases passed: 11/13.
+- Tasks completed: 50/56. Phases passed: 11/13.
 - Mandatory scenarios passed: 204/205. UX-17 is blocked on human verification. All 13 conditional scenarios are documented as non-applicable.
-- Spikes passed: 8/8. Release gates passed: 4/10.
+- Spikes passed: 8/8. Release gates passed: 5/10.
 - V0.1 internal connected-editor milestone achieved under owner-approved CR-05. The checksummed V0.2 candidate is ready for local review. Phase 11 qualification is blocked.
 
 | Phase | Title | Tasks | Implementation | Gate |
@@ -20,7 +20,7 @@
 | 08 | Commands and editing history integration | 3 | Closed in `44bfdb6` | Owner accepted |
 | 09 | Persistence and recovery | 5 | Closed in `e0d9d7e` | Owner accepted the local pass |
 | 10 | Import, export and templates | 5 | Closed in `6120d21` | Owner accepted the local pass |
-| 11 | Testing and stabilization | 4 | Technical checks and evidence recorded | Blocked on human usability verification and Edge disposition |
+| 11 | Testing and stabilization | 4 | Owner accepted executed Windows technical checks | Blocked on the human usability pilot and live screen-reader verification |
 | 12 | Deployment and release | 3 | Not started | Not run |
 
 ## Task-level rollup
@@ -77,15 +77,15 @@
 | T-10-04 | PNG renderer and preflight | Implemented | Pass, real 2× and 1× output, resource ceilings, cancellation and cleanup | [Phase 10 evidence](docs/04-development/evidence/PHASE-10.md) |
 | T-10-05 | File dialogs, handoff and regression | Implemented | Pass, fresh capture, real browser downloads and 123-case full regression | [Phase 10 evidence](docs/04-development/evidence/PHASE-10.md) |
 | T-11-01 | Consolidated mandatory traceability suite | Blocked | 218 cases audited. Human verification pending for UX-17. | [Scenario matrix](docs/04-development/evidence/PHASE-11-traceability.json) |
-| T-11-02 | Security, accessibility and compatibility audit | Implemented | Local pass for tested security, contrast, axe, keyboard and browser workflows | [Qualification evidence](docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility) |
+| T-11-02 | Security, accessibility and compatibility audit | Blocked | Executed local checks passed. Live Windows screen-reader spot check pending. | [Screen-reader checklist](docs/04-development/evidence/PHASE-11-screen-reader.md) |
 | T-11-03 | Performance and visual fidelity | Implemented | PF-01–09 thresholds and independent Windows export fidelity passed | [Benchmark and fidelity evidence](docs/04-development/evidence/PHASE-11.md#reference-performance) |
-| T-11-04 | Usability, defect triage and release candidate | Blocked | Checksummed candidate and pilot materials ready. Participant evidence and S3 Edge disposition pending. | [Overall qualification](docs/04-development/evidence/PHASE-11.md#overall-qualification) |
+| T-11-04 | Usability, defect triage and release candidate | Blocked | Checksummed candidate and pilot materials ready. Participant evidence pending. | [Overall qualification](docs/04-development/evidence/PHASE-11.md#overall-qualification) |
 | T-12-01 | Production build and deployment approval | Not started | Not run | — |
 | T-12-02 | Production smoke and rollback | Not started | Not run | — |
 | T-12-03 | Release handover | Not started | Not run | — |
 
 ## Active blockers and review
-The owner accepted Phase 10. Phase 11 measured the static Windows candidate and its reference workload, found zero npm advisories and completed the three-browser compatibility checks. NFR-01, UX-17 and RG-09 await participants. The historical Edge click stall did not recur in nine focused executions and remains open as NOD-11-03 for owner disposition. Additional operating-system font fidelity and a live screen-reader spot check remain outside the current evidence. No hosted Phase 11 CI result is recorded. Phase 12 requires separate authorization. [Phase 11 evidence](docs/04-development/evidence/PHASE-11.md) · [Pilot materials](docs/04-development/evidence/PHASE-11-pilot.md)
+The owner accepted the executed Windows qualification checks and accepted NOD-11-03 as an S3 residual risk after the nine focused and three original pointer-path runs passed. UX-17, NFR-01 and RG-09 await the representative pilot. NFR-05 and RG-04 await a live Windows screen-reader spot check. Additional operating-system font comparisons remain diagnostic and unverified. Hosted GitHub Actions for the checkpoint remains unrun. Phase 12 requires separate authorization. [Technical checkpoint](docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review) · [Pilot materials](docs/04-development/evidence/PHASE-11-pilot.md)
 
 ## Updating this tracker
 Use `not_started`, `in_progress`, `blocked`, `implemented` (or register's approved status vocabulary) and actual verification states separately; never mark completed solely because code exists. For a phase that has only partial verification, record specific tests pending later. Update machine registers first and reconcile this rollup at the phase gate. Keep evidence under `docs/04-development/evidence/` or an approved CI artifact reference, with timestamp, commit/build, command, environment, result and limitations. Do not mark mandatory skipped/unrun as passed. Record an explicit non-applicability decision for deferred optional tests only.

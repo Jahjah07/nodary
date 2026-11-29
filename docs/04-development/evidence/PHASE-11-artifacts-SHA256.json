@@ -18,24 +18,28 @@
       "sha256": "0a772f95a35d95894bbff4f796842db239b65795dc727bc96a2b51a5abcae674"
     },
     "docs/04-development/evidence/PHASE-11-defects.md": {
-      "bytes": 2742,
-      "sha256": "253e4c157feca1b360db7decc0b10229b87be7c1c77429222ab2695a4ea141ac"
+      "bytes": 3809,
+      "sha256": "6f2e405af30a870438ec0aa466733994e4830143684091d2d9548f35c47cc843"
     },
     "docs/04-development/evidence/PHASE-11-npm-audit.json": {
       "bytes": 366,
       "sha256": "785f046578c087534641b531fd369ccc707412cc0d1969faa6e3b84d12b32f47"
     },
     "docs/04-development/evidence/PHASE-11-pilot.md": {
-      "bytes": 4668,
-      "sha256": "17d698653504dfd0384b4d9388f7e9429cedbe67c51bde9c426ced6ba4e8f811"
+      "bytes": 5745,
+      "sha256": "30a73ae17210ecfd6814d637a8aad902e2a88f333809706f074e295f0d077057"
+    },
+    "docs/04-development/evidence/PHASE-11-screen-reader.md": {
+      "bytes": 4082,
+      "sha256": "e1f3efceb43efa1e623cb7ae0c7dc8a5d068aa4f1edec76b1b0d065035cc5dcf"
     },
     "docs/04-development/evidence/PHASE-11-traceability.json": {
-      "bytes": 516033,
-      "sha256": "d5709bbc82e9a954dcd195ac41cf5593ebb97555b7c6a533a16a4125b347096c"
+      "bytes": 521740,
+      "sha256": "0b8381e4a6c9e1a6b4a590fd2a15236051e4bdae3e39caba7b75f4942ff9a080"
     },
     "docs/04-development/evidence/PHASE-11.md": {
-      "bytes": 20621,
-      "sha256": "ab4517b37fa55a35ecdceab4e77a0dce44a7c750761f113b1d7c033bd462ca57"
+      "bytes": 23560,
+      "sha256": "6bd72fcf0fad487bacc2d8f380666e67966d4c6de3dab157c5f682fb82200279"
     }
   },
   "localReportsAndTraces": {
@@ -134,6 +138,26 @@
     "test-results/phase11-e2e-corrected.json": {
       "bytes": 122930,
       "sha256": "b0425869954edbc7ad319b29795856c33707566e0854474125330fec6e36ddc7"
+    },
+    "test-results/phase11-checkpoint/edge-pointer.json": {
+      "bytes": 6998,
+      "sha256": "30d196d39931fabdd0d3334cc497a9e70cc6f001032e9f4dde2109618696b724"
+    },
+    "test-results/phase11-checkpoint-coverage.txt": {
+      "bytes": 5469,
+      "sha256": "5864fda9c1b3bd98f391311799ab5c213433e9cf7a3ffed0034f9b14080df3fc"
+    },
+    "test-results/phase11-checkpoint/tpsAPblydJDdqVH0DyrBT.zip": {
+      "bytes": 427652,
+      "sha256": "5d13a8ce34a746a161af9abc4d926f00aaaf5b2ccf64d866d732fb23ad8402a5"
+    },
+    "test-results/phase11-checkpoint/hierarchy-pointer.spec.ts": {
+      "bytes": 20840,
+      "sha256": "b57edfb4d98e541e9180e648cd3b8cecdbbe86bb6917e3bd7005b032d5eabcb0"
+    },
+    "test-results/phase11-checkpoint/playwright.config.ts": {
+      "bytes": 373,
+      "sha256": "a59178cf6ac77f23ce9e652e824b54c5dbb7ba22d6ade6bef15ef4f9f6a83039"
     }
   }
 }

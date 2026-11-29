@@ -21,6 +21,8 @@
 - Connections form a path from start through process to decision. Two decision branches are visibly labeled and lead to the correct outcomes.
 - The participant completed the workflow in at most 10:00 without facilitator assistance.
 
+Mark the attempt unsuccessful if any criterion is unmet, the time exceeds 10:00 or facilitator assistance was needed. Record an external interruption separately so it can be reviewed before replacing the session.
+
 | Participant | Build / browser / viewport | Elapsed (mm:ss) | Correct structure | Readable export | Assistance | Success | Observation reference |
 |---|---|---|---|---|---|---|---|
 | P01 | | | | | | | |
@@ -46,8 +48,15 @@ Aggregate result ____ / 5. Target met ____ . Facilitator date ____ .
 
 Use the static `out/` artifact identified by the [Phase 11 build record](PHASE-11.md). Verify its file checksums against the recorded manifest before serving it. From the repository root, use Node.js 22 LTS and npm 11.21.1. Run `npm ci` with the recorded lockfile if the local server dependency is unavailable, then run `npm start` to serve that exact artifact at `http://127.0.0.1:4173/`. In a fresh browser profile, open that URL, confirm the blank library, and keep the machine offline from remote services if appropriate. Keep the saved test artifacts in the disposable profile and synthetic evidence folder. A rebuilt artifact can have a different fingerprint. Record and qualify the new build before combining evidence from separate candidates.
 
+The preserved local archive is `test-results/phase11-checkpoint/tpsAPblydJDdqVH0DyrBT.zip`. If the original `out/` is unavailable, verify the archive SHA-256 against the [artifact checksums](PHASE-11-artifacts-SHA256.json) before extracting it to a fresh directory. Use the extracted `out/` for the same file-by-file check. Serve that directory with `node .\node_modules\http-server\bin\http-server <verified-out-directory> -a 127.0.0.1 -p 4173 -c-1` from the repository root, substituting the quoted directory path.
+
 ```powershell
 $candidate = Get-Content docs/04-development/evidence/PHASE-11-candidate-files.json -Raw | ConvertFrom-Json
+$expected = $candidate.staticFiles.PSObject.Properties.Name | Sort-Object
+$actual = Get-ChildItem -LiteralPath out -File -Recurse | ForEach-Object {
+  [IO.Path]::GetRelativePath((Resolve-Path out).Path, $_.FullName).Replace('\', '/')
+} | Sort-Object
+if (Compare-Object $expected $actual) { throw "Candidate file set differs from the manifest" }
 $candidate.staticFiles.PSObject.Properties | ForEach-Object {
   $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path out $_.Name)).Hash.ToLowerInvariant()
   if ($digest -ne $_.Value) { throw "Candidate checksum mismatch for $($_.Name)" }

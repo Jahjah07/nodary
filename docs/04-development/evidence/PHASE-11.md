@@ -74,8 +74,8 @@ Phase 11 adds explicit checks for branching labels and durable cycles, stable en
 | NFR-02 | Reference performance passed PF-01–09 and the 50-transaction workload. PF-10 is measured diagnostic evidence. |
 | NFR-03 | Durable save, reload, revision conflicts, storage failure, backup and upgrade tests passed in real browser profiles. Quota failures were injected. |
 | NFR-04 | Local-only request capture, origin isolation, resource bounds, inert text, safe XML and dependency advisory review passed. |
-| NFR-05 | Browser axe, measured contrast, keyboard alternatives, focus and accessibility tree checks passed. A live screen-reader spot check remains unavailable. |
-| NFR-06 | Target Windows browser matrix passed the executed scenarios. The earlier Edge stall remains open for disposition. |
+| NFR-05 | Browser axe, measured contrast, keyboard alternatives, focus and accessibility tree checks passed. The DGS-10 §10 live Windows screen-reader spot check remains pending. |
+| NFR-06 | Target Windows browser matrix passed. NOD-11-03 is an owner-accepted residual risk with observation and reopen criteria. |
 | NFR-07 | Static routes, pinned dependencies, app-layer boundaries, canonical v1 and the local reproducible CI checks passed. |
 | NFR-08 | Windows native SVG and raster cases passed the reference tolerance with independent viewing and no observed rendering omissions. |
 
@@ -114,9 +114,9 @@ The first full regression invocation was interrupted before its JSON report was 
 | RG-01 | Blocked | 204 mandatory passes. UX-17 human verification remains pending. |
 | RG-02 | Pass | All 13 conditional scenarios explicitly deferred under the approved MVP scope. |
 | RG-03 | Pass | All eight technical spikes retain their verified decisions and the candidate follows those boundaries. |
-| RG-04 | Blocked | The candidate meets measured coverage and PF-01–09 thresholds. NFR-01 still requires the representative pilot. |
+| RG-04 | Blocked | The candidate meets measured coverage and PF-01–09 thresholds. NFR-01 requires the representative pilot and NFR-05 requires the live Windows screen-reader spot check. |
 | RG-05 | Pending closure | Technical FR-01–15 assertions passed. Approved CR-04 reserves final task closure for Phase 12. |
-| RG-06 | Blocked | No unresolved S1 or S2 candidate defect was found. The historical intermittent Edge stall remains an S3 review item without owner disposition. |
+| RG-06 | Pass | No unresolved S1 or S2 candidate defect was found. The owner accepted the historical Edge stall as an S3 residual risk after the evidence review. |
 | RG-07 | Pass | Target Chrome and Edge compatibility and files opened in an independent viewer passed. |
 | RG-08 | Pass | Privacy, resource safety, advisories and distributed notices reviewed. |
 | RG-09 | Blocked | No genuine representative pilot results. The 4/5 within 10 minutes unassisted requirement stays in force. |
@@ -127,8 +127,20 @@ The first full regression invocation was interrupted before its JSON report was 
 | Task | Result |
 |---|---|
 | T-11-01 | Blocked on owner-requested human verification for UX-17. The 218-row audit and all other scenario evidence are complete. |
-| T-11-02 | Local technical pass for the tested security, licensing, accessibility and browser workflows. The Edge defect remains separately registered. |
+| T-11-02 | Tested security, licensing, automated accessibility and browser workflows passed locally. Blocked on the live Windows screen-reader spot check. |
 | T-11-03 | Local technical pass for performance on the reference laptop and Windows independent export fidelity. |
-| T-11-04 | Blocked on genuine user pilot evidence and Edge reliability disposition. The candidate, architecture workflow review and defect evidence are ready. |
+| T-11-04 | Blocked on genuine user pilot evidence. The candidate, architecture workflow review and defect evidence are ready. |
 
-Technical verification on the identified Windows candidate passed after the documented corrections. Technical release clearance still needs disposition for NOD-11-03. The gate for Phase 11 is **blocked**. NFR-01, UX-17 and RG-09 require actual participant evidence. The owner confirmed that representative participants and results are unavailable. The neutral task card, facilitator instructions, anonymized recording templates, exact-candidate instructions and success criteria are ready. Review the candidate and Edge evidence, then run the pilot when representative participants are available. [Pilot materials](PHASE-11-pilot.md) · [Defect register](PHASE-11-defects.md)
+The owner accepted the executed Windows technical verification after the final evidence audit. The Phase 11 release gate remains **blocked**. UX-17, NFR-01 and RG-09 still need genuine pilot evidence. NFR-05 and RG-04 also await the live Windows screen-reader spot check, so the pilot is not the sole mandatory predeployment blocker. [Pilot materials](PHASE-11-pilot.md) · [Screen-reader checklist](PHASE-11-screen-reader.md)
+
+## Technical checkpoint review
+
+On 29 November 2026 the audit started from the clean Phase 11 implementation commit `ee62179b50317d4ed4fc5711ef8e10d1c77f08d0`. The 41-file change set covers authorized stabilization, qualification tests, notices and evidence. The audit verified the recorded 204 mandatory passes and 13 conditional deferrals, benchmark thresholds and heap observations, zero reported npm advisories, all 24 clean axe scans, and the independent Firefox export results. It matched all 63 production inputs and 33 static output files, the lockfile, 18 immutable baseline sources, and 50 PNG chunk streams. It also verified the original evidence and trace hashes. The exact static output is preserved locally at `test-results/phase11-checkpoint/tpsAPblydJDdqVH0DyrBT.zip`, with every member verified against the static manifest. [Candidate files](PHASE-11-candidate-files.json) · [Archive and evidence checksums](PHASE-11-artifacts-SHA256.json)
+
+NOD-11-03 satisfies the owner's conditional acceptance. The nine original focused cases passed, and the consolidated rerun passed all 44 cases each in Chrome and Edge. Three additional Edge runs restored pointer activation of the original affected Connect to… control in an isolated test copy, with the existing timeout and two workers. All three passed in 37.3 seconds. No associated data loss, graph corruption or security failure was observed. The S3 rating reflects the intermittent, recoverable interaction stall and available keyboard alternative. Root cause remains unconfirmed. Reopen on recurrence and reassess release eligibility. [Defect register](PHASE-11-defects.md)
+
+DGS-02 NFR-06 and DGS-10 §10 define the mandatory desktop editing matrix as Chrome and Edge on Windows. NFR-08 and RG-07 require independent SVG/PNG verification, satisfied by the recorded Firefox results on Windows. Under the Phase 11 instructions, an additional operating system or font environment is a diagnostic comparison when available. Additional operating-system font environments remain unverified. This leaves cross-platform typography documented as a limitation without modifying the supported release matrix.
+
+The supplied Ubuntu log reported 181/182 tests passing with a 5-second history-test timeout. A test-only 15-second timeout now covers that case's 50-commit workload and full undo and redo comparisons. The exact local `npm run test:coverage` command passed 182/182 in 15.19 seconds with the same coverage percentages. Lint and typecheck also passed. The production inputs and static candidate are byte-identical to the tested build. Hosted GitHub Actions for the checkpoint remains unrun. [Coverage disposition](PHASE-11-defects.md)
+
+Owner actions are to complete the Windows Narrator or equivalent live session on the fingerprinted candidate and submit the checklist results, then supply the five anonymized, unassisted pilot sessions. Track any recurrence of the Edge stall in NOD-11-03. Final predeployment reconciliation precedes any separate authorization for Phase 12. [Screen-reader checklist](PHASE-11-screen-reader.md) · [Pilot instructions](PHASE-11-pilot.md)

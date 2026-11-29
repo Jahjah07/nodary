@@ -20,7 +20,8 @@ function value<T>(result: Result<T>): T {
   return result.value;
 }
 
-test("DM-24 / CI-30 restores every checkpoint across 50 mixed reference-workload transactions", async () => {
+// Coverage instrumentation exceeded the default timeout on Ubuntu. The runtime performance gates are measured separately.
+test("DM-24 / CI-30 restores every checkpoint across 50 mixed reference-workload transactions", { timeout: 15_000 }, async () => {
   const repo = createMemoryDocumentRepository();
   value(await repo.create(reference));
   const record = value(await repo.open(reference.document.id));

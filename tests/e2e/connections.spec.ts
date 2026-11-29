@@ -1,3 +1,4 @@
+import { text as streamText } from "node:stream/consumers";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -80,7 +81,7 @@ async function move(page: Page, from: Point, dx: number, dy: number) {
 }
 const points = async (edge: Locator) => (await edge.getAttribute("points"))!.split(" ").map((pair) => pair.split(",").map(Number));
 
-test("CI-18/19 creates branching flow, preserves attachment during transforms, and rejects invalid or cancelled links", async ({ page }, info) => {
+test("AC-01/03 / CI-18/19 creates branching flow, preserves attachment during transforms, and rejects invalid or cancelled links", async ({ page }, info) => {
   await open(page, "Approval flow");
   const start = await insert(page, "Start / End", "flow.terminator", 155, 180);
   const decision = await insert(page, "Decision", "flow.decision", 440, 180);
@@ -101,12 +102,32 @@ test("CI-18/19 creates branching flow, preserves attachment during transforms, a
   await expect(next).toHaveAttribute("data-route", "straight");
   expect(await points(next)).toHaveLength(2);
   expect((await points(branch)).length).toBeGreaterThanOrEqual(2);
+  for (const [edge, label] of [[branch, "Yes"], [next, "No"]] as const) {
+    const id = (await edge.getAttribute("data-edge-id"))!;
+    await inspector(page).getByLabel("Find an object").selectOption(id);
+    const input = inspector(page).getByRole("textbox", { name: "Label", exact: true });
+    await input.fill(label);
+    await input.press("Control+Enter");
+    await expect(page.locator(".diagram-edge-label").filter({ hasText: label })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const exportDialog = page.getByRole("dialog", { name: "Export diagram" });
+  await exportDialog.getByLabel("Format").selectOption("svg");
+  const downloading = page.waitForEvent("download");
+  await exportDialog.getByRole("button", { name: "Download", exact: true }).click();
+  const exported = await downloading;
+  const markup = await streamText(await exported.createReadStream());
+  expect(markup).toMatch(/<tspan[^>]*>Yes<\/tspan>/);
+  expect(markup).toMatch(/<tspan[^>]*>No<\/tspan>/);
+  await exportDialog.getByRole("button", { name: "Close", exact: true }).click();
   if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("straight-orthogonal.png") });
   await canvas(page).press("Escape");
   if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("branching-flow.png") });
 
   const oldPoints = await points(branch);
   const initialOtherPaths = [await points(incoming), await points(next)];
+  const originalNodeId = await readId(yes);
+  const originalEdgeId = await branch.getAttribute("data-edge-id");
   const body = await center(yes);
   await move(page, body, -30, 75);
   const moved = await points(branch);
@@ -116,6 +137,9 @@ test("CI-18/19 creates branching flow, preserves attachment during transforms, a
   await move(page, await center(page.locator("[data-resize='w']")), -25, 0);
   const resized = await points(branch);
   expect(resized.at(-1)![0]).toBeCloseTo(moved.at(-1)![0] - 25);
+  expect(await readId(yes)).toBe(originalNodeId);
+  await expect(branch).toHaveAttribute("data-edge-id", originalEdgeId!);
+  await expect(branch).toHaveAttribute("data-target", originalNodeId);
   expect(resized.at(-1)![1]).toBeCloseTo(moved.at(-1)![1]);
   expect([await points(incoming), await points(next)]).toEqual(initialOtherPaths);
   if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("after-transform.png") });
@@ -165,6 +189,18 @@ test("CI-18/19 creates branching flow, preserves attachment during transforms, a
   await expect(paths(page)).toHaveCount(5);
   expect(await paths(page).evaluateAll((edges) => edges.map((edge) => edge.getAttribute("data-edge-id")))).toEqual(remainingEdges);
   expect(await page.locator(".react-flow__node").evaluateAll((items) => items.map((item) => item.getAttribute("data-id")))).toEqual(shapeIds);
+  const links = await paths(page).evaluateAll((edges) => edges.map((edge) =>
+    [edge.getAttribute("data-edge-id"), edge.getAttribute("data-source"), edge.getAttribute("data-target")]));
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(paths(page)).toHaveCount(5);
+  expect(await paths(page).evaluateAll((edges) => edges.map((edge) =>
+    [edge.getAttribute("data-edge-id"), edge.getAttribute("data-source"), edge.getAttribute("data-target")]))).toEqual(links);
+  const decisionId = await readId(decision);
+  await inspector(page).getByLabel("Find an object").selectOption(decisionId);
+  await canvas(page).press("Delete");
+  await expect(decision).toHaveCount(0);
+  await expect(paths(page)).toHaveCount(0);
 });
 
 test("CI-20 connects by keyboard and reconnects both ends while retaining the same edge", async ({ page }, info) => {

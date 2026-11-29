@@ -1,6 +1,7 @@
 import type { DocumentRepository } from "./document-repository";
 import { beginSave, settleSave, type DocumentSession } from "./document-session";
 import { fail } from "../core/validation";
+import { benchmarkEnd, benchmarkStart } from "./benchmark";
 
 export function hasPendingContent(session: DocumentSession) {
   return session.editor.generation !== session.acknowledgedGeneration || !!session.pending;
@@ -16,6 +17,7 @@ export function createAutosave(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let flight: Promise<void> | undefined;
   let first: number | undefined, last = 0;
+  let idleEdit: number | undefined;
   let disposed = false;
   function schedule() {
     clearTimeout(timer);
@@ -34,7 +36,12 @@ export function createAutosave(
     const capture = saving.pending;
     if (!capture) return Promise.resolve();
     publish(saving);
-    flight = Promise.resolve().then(() => repository.save(capture.id, capture.document, capture.revision))
+    const pendingSince = idleEdit;
+    idleEdit = undefined;
+    flight = Promise.resolve().then(() => {
+      benchmarkEnd("PF-05", pendingSince);
+      return repository.save(capture.id, capture.document, capture.revision);
+    })
       .catch(() => fail({ code: "STORAGE_UNAVAILABLE", message: "Browser storage is unavailable. Retry or download a backup.", path: [] }))
       .then((result) => {
         const current = read();
@@ -50,6 +57,7 @@ export function createAutosave(
   return {
     edited() {
       last = Date.now();
+      if (first === undefined && !flight) idleEdit = benchmarkStart();
       first ??= last;
       schedule();
     },

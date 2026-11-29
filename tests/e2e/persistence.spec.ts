@@ -43,6 +43,57 @@ async function read(page: Page) {
 }
 const stored = async (page: Page, id: string) => (await read(page)).rows.find((row) => row.id === id)!;
 
+test("PE-01 / UX-01 / UX-03 verifies each creation path, sorted library actions and durable direct routes", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("No diagrams yet")).toBeVisible();
+  await expect(button(page, "Import JSON")).toBeEnabled();
+  const created: StoredDocument[] = [];
+  for (const [start, title, expectedNodes] of [
+    ["Blank diagram", "Starter blank", 0], ["Basic process flowchart", "Starter flow", 6], ["IT architecture", "Starter systems", 10],
+  ] as const) {
+    await button(page, "New diagram").click();
+    const dialog = page.getByRole("dialog", { name: "New diagram" });
+    await dialog.getByRole("radio", { name: start, exact: true }).check();
+    await dialog.getByRole("textbox", { name: "Diagram name" }).fill(title);
+    await dialog.getByRole("button", { name: "Create diagram", exact: true }).click();
+    await expect(status(page)).toHaveText("Saved locally");
+    const href = page.url();
+    const id = new URL(href).searchParams.get("id")!;
+    const snapshot = await stored(page, id);
+    expect(snapshot.revision).toBe(1);
+    expect(snapshot.id).toBe(snapshot.content.id);
+    expect(snapshot.content.nodes).toHaveLength(expectedNodes);
+    expect(created.some((previous) => previous.id === id)).toBe(false);
+    created.push(snapshot);
+    expect((await page.goto(href))?.status()).toBe(200);
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.locator(".projection .diagram-node")).toHaveCount(expectedNodes);
+    await library(page).click();
+  }
+  const rows = page.getByRole("row").filter({ has: page.getByRole("cell") });
+  await expect(rows.getByRole("link")).toHaveText(created.map((row) => row.title).reverse());
+  await button(page, "Rename diagram Starter blank").click();
+  const rename = page.getByRole("dialog", { name: "Rename diagram" });
+  await rename.getByRole("textbox", { name: "Diagram name" }).fill("Renamed starter");
+  await rename.getByRole("button", { name: "Rename diagram", exact: true }).click();
+  await expect(rows.getByRole("link").first()).toHaveText("Renamed starter");
+  await button(page, "Duplicate diagram Starter flow").click();
+  await page.getByRole("dialog", { name: "Duplicate diagram" }).getByRole("button", { name: "Duplicate diagram", exact: true }).click();
+  await expect(rows.getByRole("link").first()).toHaveText("Starter flow (copy)");
+  const copyId = new URL(await rows.getByRole("link").first().getAttribute("href") ?? "", page.url()).searchParams.get("id")!;
+  const copy = await stored(page, copyId);
+  expect(copy.id).not.toBe(created[1].id);
+  expect(copy.content.nodes.map((node) => node.type)).toEqual(created[1].content.nodes.map((node) => node.type));
+  expect(copy.content.nodes.some(({ id }) => created[1].content.nodes.some((node) => node.id === id))).toBe(false);
+  await button(page, "Delete diagram Starter flow (copy)").click();
+  await page.getByRole("dialog", { name: "Delete diagram" }).getByRole("button", { name: "Delete diagram", exact: true }).click();
+  await expect(rows.getByRole("link", { name: "Starter flow (copy)", exact: true })).toHaveCount(0);
+  expect(await stored(page, created[1].id)).toEqual(created[1]);
+  await page.goto(`/editor/?id=${copyId}`);
+  await expect(page.getByRole("status").filter({ hasText: "Diagram not found." })).toBeVisible();
+  await expect(library(page)).toBeVisible();
+});
+
 async function injectFaults(page: Page) {
   await page.addInitScript(() => {
     const native = IDBObjectStore.prototype.put;

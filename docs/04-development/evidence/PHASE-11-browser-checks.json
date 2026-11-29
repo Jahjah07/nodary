@@ -1,0 +1,966 @@
+{
+  "buildId": "tpsAPblydJDdqVH0DyrBT",
+  "initialAxe": {
+    "chromium": {
+      "connection": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 6
+          }
+        ]
+      },
+      "editor": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 22
+          }
+        ]
+      },
+      "export": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 12
+          }
+        ]
+      },
+      "import-error": {
+        "violations": [
+          {
+            "rule": "aria-allowed-role",
+            "impact": "minor",
+            "targets": 1
+          },
+          {
+            "rule": "listitem",
+            "impact": "serious",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 1
+          }
+        ]
+      },
+      "library": {
+        "violations": [],
+        "incomplete": []
+      },
+      "new-diagram": {
+        "violations": [],
+        "incomplete": []
+      },
+      "properties": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "aria-prohibited-attr",
+            "impact": "serious",
+            "targets": 1
+          },
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 24
+          }
+        ]
+      },
+      "recovery": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "aria-prohibited-attr",
+            "impact": "serious",
+            "targets": 1
+          },
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 23
+          }
+        ]
+      }
+    },
+    "chrome": {
+      "connection": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 6
+          }
+        ]
+      },
+      "editor": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 22
+          }
+        ]
+      },
+      "export": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 12
+          }
+        ]
+      },
+      "import-error": {
+        "violations": [
+          {
+            "rule": "aria-allowed-role",
+            "impact": "minor",
+            "targets": 1
+          },
+          {
+            "rule": "listitem",
+            "impact": "serious",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 1
+          }
+        ]
+      },
+      "library": {
+        "violations": [],
+        "incomplete": []
+      },
+      "new-diagram": {
+        "violations": [],
+        "incomplete": []
+      },
+      "properties": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "aria-prohibited-attr",
+            "impact": "serious",
+            "targets": 1
+          },
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 24
+          }
+        ]
+      },
+      "recovery": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "aria-prohibited-attr",
+            "impact": "serious",
+            "targets": 1
+          },
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 23
+          }
+        ]
+      }
+    },
+    "edge": {
+      "connection": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 6
+          }
+        ]
+      },
+      "editor": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 22
+          }
+        ]
+      },
+      "export": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 12
+          }
+        ]
+      },
+      "import-error": {
+        "violations": [
+          {
+            "rule": "aria-allowed-role",
+            "impact": "minor",
+            "targets": 1
+          },
+          {
+            "rule": "listitem",
+            "impact": "serious",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 1
+          }
+        ]
+      },
+      "library": {
+        "violations": [],
+        "incomplete": []
+      },
+      "new-diagram": {
+        "violations": [],
+        "incomplete": []
+      },
+      "properties": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "aria-prohibited-attr",
+            "impact": "serious",
+            "targets": 1
+          },
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 24
+          }
+        ]
+      },
+      "recovery": {
+        "violations": [
+          {
+            "rule": "region",
+            "impact": "moderate",
+            "targets": 1
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "aria-prohibited-attr",
+            "impact": "serious",
+            "targets": 1
+          },
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 23
+          }
+        ]
+      }
+    }
+  },
+  "finalAxe": {
+    "chromium": {
+      "connection": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 6
+          }
+        ]
+      },
+      "editor": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 22
+          }
+        ]
+      },
+      "export": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 12
+          }
+        ]
+      },
+      "import-error": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 1
+          }
+        ]
+      },
+      "library": {
+        "violations": [],
+        "incomplete": []
+      },
+      "new-diagram": {
+        "violations": [],
+        "incomplete": []
+      },
+      "properties": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 24
+          }
+        ]
+      },
+      "recovery": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 23
+          }
+        ]
+      }
+    },
+    "chrome": {
+      "connection": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 6
+          }
+        ]
+      },
+      "editor": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 22
+          }
+        ]
+      },
+      "export": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 12
+          }
+        ]
+      },
+      "import-error": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 1
+          }
+        ]
+      },
+      "library": {
+        "violations": [],
+        "incomplete": []
+      },
+      "new-diagram": {
+        "violations": [],
+        "incomplete": []
+      },
+      "properties": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 24
+          }
+        ]
+      },
+      "recovery": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 23
+          }
+        ]
+      }
+    },
+    "edge": {
+      "connection": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 6
+          }
+        ]
+      },
+      "editor": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 22
+          }
+        ]
+      },
+      "export": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 12
+          }
+        ]
+      },
+      "import-error": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 1
+          }
+        ]
+      },
+      "library": {
+        "violations": [],
+        "incomplete": []
+      },
+      "new-diagram": {
+        "violations": [],
+        "incomplete": []
+      },
+      "properties": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 24
+          }
+        ]
+      },
+      "recovery": {
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "impact": "serious",
+            "targets": 23
+          }
+        ]
+      }
+    }
+  },
+  "computedContrast": {
+    "chromium": [
+      {
+        "target": "Library heading",
+        "text": 17.062933971317335
+      },
+      {
+        "target": "Primary button",
+        "text": 6.287528596095884
+      },
+      {
+        "target": "Import diagnostic",
+        "text": 6.4700447145121895
+      },
+      {
+        "target": "Properties label editor",
+        "text": 17.85253496299567,
+        "control": 4.758842787868666
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "In progress",
+        "text": 7.090048300172369,
+        "control": 3.1858232404059073
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "In progress",
+        "text": 7.090048300172369,
+        "control": 3.1858232404059073
+      },
+      {
+        "target": "Pending",
+        "text": 8.310050481211189,
+        "control": 4.829404522659002
+      },
+      {
+        "target": "Export format",
+        "text": 17.85253496299567,
+        "control": 4.758842787868666
+      },
+      {
+        "target": "Recovery save status",
+        "text": 6.4700447145121895
+      }
+    ],
+    "chrome": [
+      {
+        "target": "Library heading",
+        "text": 17.062933971317335
+      },
+      {
+        "target": "Primary button",
+        "text": 6.287528596095884
+      },
+      {
+        "target": "Import diagnostic",
+        "text": 6.4700447145121895
+      },
+      {
+        "target": "Properties label editor",
+        "text": 17.85253496299567,
+        "control": 4.758842787868666
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "In progress",
+        "text": 7.090048300172369,
+        "control": 3.1858232404059073
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "In progress",
+        "text": 7.090048300172369,
+        "control": 3.1858232404059073
+      },
+      {
+        "target": "Pending",
+        "text": 8.310050481211189,
+        "control": 4.829404522659002
+      },
+      {
+        "target": "Export format",
+        "text": 17.85253496299567,
+        "control": 4.758842787868666
+      },
+      {
+        "target": "Recovery save status",
+        "text": 6.4700447145121895
+      }
+    ],
+    "edge": [
+      {
+        "target": "Library heading",
+        "text": 17.062933971317335
+      },
+      {
+        "target": "Primary button",
+        "text": 6.287528596095884
+      },
+      {
+        "target": "Import diagnostic",
+        "text": 6.4700447145121895
+      },
+      {
+        "target": "Properties label editor",
+        "text": 17.85253496299567,
+        "control": 4.758842787868666
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "In progress",
+        "text": 7.090048300172369,
+        "control": 3.1858232404059073
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "Completed",
+        "text": 7.130310076434003,
+        "control": 5.0155974781114745
+      },
+      {
+        "target": "In progress",
+        "text": 7.090048300172369,
+        "control": 3.1858232404059073
+      },
+      {
+        "target": "Pending",
+        "text": 8.310050481211189,
+        "control": 4.829404522659002
+      },
+      {
+        "target": "Export format",
+        "text": 17.85253496299567,
+        "control": 4.758842787868666
+      },
+      {
+        "target": "Recovery save status",
+        "text": 6.4700447145121895
+      }
+    ]
+  },
+  "defaultRegistryTextContrast": [
+    {
+      "type": "flow.terminator",
+      "contrast": 16.255323536598112
+    },
+    {
+      "type": "flow.process",
+      "contrast": 14.632526513219647
+    },
+    {
+      "type": "flow.decision",
+      "contrast": 16.03251765156285
+    },
+    {
+      "type": "flow.input_output",
+      "contrast": 14.489308027033958
+    },
+    {
+      "type": "flow.document",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "flow.data_store",
+      "contrast": 16.255323536598112
+    },
+    {
+      "type": "flow.subprocess",
+      "contrast": 14.632526513219647
+    },
+    {
+      "type": "flow.on_page_connector",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.user",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.device",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.website",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.application",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.server",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.database",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.cloud",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.network",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.security",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.identity",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.email",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.storage",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.api",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "arch.integration",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "general.rectangle",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "general.rounded_rectangle",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "general.ellipse",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "general.diamond",
+      "contrast": 17.85253496299567
+    },
+    {
+      "type": "general.text",
+      "contrast": 17.062933971317335
+    },
+    {
+      "type": "general.note",
+      "contrast": 16.03251765156285
+    },
+    {
+      "type": "general.boundary",
+      "contrast": 16.259940691574062
+    }
+  ],
+  "pixels": {
+    "chromium": [
+      {
+        "diagram": "flowchart",
+        "width": 1712,
+        "height": 1364,
+        "overTolerance": 512,
+        "fraction": 0.00021925617343163318
+      },
+      {
+        "diagram": "architecture",
+        "width": 2420,
+        "height": 1532,
+        "overTolerance": 123,
+        "fraction": 3.317653151500766e-05
+      }
+    ],
+    "chrome": [
+      {
+        "diagram": "flowchart",
+        "width": 1712,
+        "height": 1364,
+        "overTolerance": 0,
+        "fraction": 0,
+        "independentVersion": "159.0"
+      },
+      {
+        "diagram": "architecture",
+        "width": 2420,
+        "height": 1532,
+        "overTolerance": 0,
+        "fraction": 0,
+        "independentVersion": "159.0"
+      }
+    ],
+    "edge": [
+      {
+        "diagram": "flowchart",
+        "width": 1712,
+        "height": 1364,
+        "overTolerance": 0,
+        "fraction": 0
+      },
+      {
+        "diagram": "architecture",
+        "width": 2420,
+        "height": 1532,
+        "overTolerance": 0,
+        "fraction": 0
+      }
+    ]
+  },
+  "browserZoom": {
+    "chrome": {
+      "dpr": 1.25,
+      "cssWidth": 1152,
+      "pinch": 1
+    },
+    "edge": {
+      "dpr": 1.25,
+      "cssWidth": 1152,
+      "pinch": 1
+    }
+  },
+  "reportStats": {
+    "phase11-axe-initial": {
+      "startTime": "2026-11-28T14:16:49.259Z",
+      "duration": 16373.071999999998,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 3,
+      "flaky": 0
+    },
+    "phase11-qualification-initial": {
+      "startTime": "2026-11-28T14:34:09.635Z",
+      "duration": 155827.35700000002,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 6,
+      "flaky": 0
+    },
+    "phase11-qualification-final": {
+      "startTime": "2026-11-29T06:56:57.900Z",
+      "duration": 78511.96800000001,
+      "expected": 8,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "phase11-trace-initial": {
+      "startTime": "2026-11-28T14:15:48.547Z",
+      "duration": 59708.466,
+      "expected": 15,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

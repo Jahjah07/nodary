@@ -42,4 +42,4 @@ Phase 10 embeds the same full notice as escaped text in the `desc` element of ea
 | Lucide ISC and listed Feather MIT attribution | `database`, `monitor`, `server` |
 | Lucide ISC | `app-window`, `boxes`, `cable`, `cloud`, `globe`, `hard-drive`, `key-round`, `mail`, `network`, `shield`, `user-round` |
 
-Standalone export notice handling is a Phase 10 dependency. The broader release distribution audit remains open.
+The static candidate ships the runtime and vendored notices from the locked packages in [THIRD-PARTY-LICENSES.txt](public/THIRD-PARTY-LICENSES.txt) and the preserved [Lucide and Feather terms](public/LUCIDE-LICENSE.txt). It does not distribute the build toolchain or native image-processing binaries in `out/`. The Phase 11 accessibility tool axe-core 4.10.3 (MPL-2.0) is fetched into ignored local evidence storage for the audit. It is absent from the app bundle and dependency lock. [Phase 11 audit evidence](docs/04-development/evidence/PHASE-11.md#security-privacy-and-license-review)

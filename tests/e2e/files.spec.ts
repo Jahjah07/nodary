@@ -204,6 +204,12 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     await x.fill("-170");
     await x.press("Enter");
     await expect(x).toHaveValue("-170");
+    if (stem === "architecture") {
+      await picker.selectOption((await edges(page).first().getAttribute("data-edge-id"))!);
+      await label.fill("Service requests");
+      await label.press("Control+Enter");
+      await expect(page.locator(".diagram-edge-label").filter({ hasText: "Service requests" })).toBeVisible();
+    }
     await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
     await pick(page, "Fit diagram").click();
     if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath(`completed-${stem}.png`) });
@@ -228,6 +234,7 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     expect(bounds).toMatchObject({ xmlns: "http://www.w3.org/2000/svg", parsed: true, edges: source.document.edges.length });
     expect(bounds.view![0]).toBeLessThanOrEqual(-202);
     expect(bounds.text).toContain(value.split(" ")[0]);
+    if (stem === "architecture") expect(bounds.text).toContain("Service requests");
     expect(bounds.arrows).toBeGreaterThan(0);
 
     await pick(page, "Zoom out").click();
@@ -236,6 +243,8 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     await page.mouse.wheel(61, 43);
     const translated = await send(page, info, "svg", `shifted-${stem}.svg`);
     expect(translated.bytes.equals(svg.bytes)).toBe(true);
+    const panned = JSON.parse((await send(page, info, "json", `shifted-${stem}.json`)).bytes.toString()) as PortableDiagram;
+    expect(panned.document).toEqual(source.document);
 
     await pick(page, "Export").click();
     const modal = exportDialog(page);
@@ -350,6 +359,9 @@ test("CL-18/19 / PE-31 all production registry types share SVG and PNG paint", a
   await page.reload();
   await expect(main(page)).toBeVisible();
   expect(await page.locator(".projection [data-component]").evaluateAll((items) => new Set(items.map((item) => item.getAttribute("data-component"))).size)).toBe(29);
+  for (const type of ["flow.process", "flow.decision", "arch.server", "arch.database"]) {
+    await expect(page.locator(`.projection [data-component="${type}"]`)).toHaveCount(1);
+  }
   const routes = await edges(page).evaluateAll((items) => items.map((item) =>
     [item.getAttribute("points"), item.getAttribute("stroke-dasharray")]));
   const marks = await page.locator("[data-edge-arrow]").count();
@@ -587,4 +599,76 @@ test("PE-06/25/27 import rollback retains existing documents and export needs no
   expect(sizeOfPng((await send(page, info, "png", "no-storage.png")).bytes)[0]).toBeGreaterThan(100);
   await expect(page.getByText("Save failed", { exact: true })).toBeVisible();
   expect(remote).toEqual([]);
+});
+
+test("NFR-04 / DM-03 / AC-06 keeps synthetic document data local across the complete file workflow", async ({ page, context, baseURL }, info) => {
+  test.setTimeout(60_000);
+  const marker = "NodaryLocalPrivacyCanary";
+  const payload = `<script>${marker}</script> & 日本語`;
+  const local = new URL(baseURL!);
+  const alternate = new URL(baseURL!);
+  alternate.hostname = "localhost";
+  const violations: string[] = [];
+  const observations = { assets: 0, navigation: 0, requestsWithBody: 0 };
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const authorized = url.origin === local.origin || url.origin === alternate.origin;
+    const carriesData = [url.href, request.postData(), ...Object.values(request.headers())].some((value) => value?.includes(marker));
+    if (request.postData()) observations.requestsWithBody++;
+    if (!authorized || carriesData || request.method() !== "GET") {
+      violations.push(`${request.method()} ${request.resourceType()} ${authorized ? "local" : "external"}`);
+      await route.abort();
+      return;
+    }
+    if (request.isNavigationRequest()) observations.navigation++;
+    else observations.assets++;
+    await route.continue();
+  });
+  page.on("console", (message) => { if (message.text().includes(marker)) violations.push("console contains diagram text"); });
+  page.on("pageerror", () => violations.push("unexpected page error"));
+  page.on("websocket", () => violations.push("unexpected WebSocket"));
+  await page.goto("/");
+  await create(page, "IT architecture");
+  const id = new URL(page.url()).searchParams.get("id")!;
+  const nodeId = (await nodes(page).first().locator("..").getAttribute("data-id"))!;
+  await page.getByRole("combobox", { name: "Find an object" }).selectOption(nodeId);
+  const label = page.getByRole("textbox", { name: "Label", exact: true });
+  await label.fill(payload);
+  await label.press("Control+Enter");
+  const rendered = nodes(page).first().locator(".diagram-label");
+  const withoutWhitespace = (value: string | null) => value?.replace(/\s+/g, "");
+  await expect.poll(async () => withoutWhitespace(await rendered.textContent())).toBe(withoutWhitespace(payload));
+  await expect(nodes(page).first().locator("script")).toHaveCount(0);
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect.poll(async () => withoutWhitespace(await rendered.textContent())).toBe(withoutWhitespace(payload));
+  const exported = await send(page, info, "json", "privacy.json");
+  const nativeSvg = await send(page, info, "svg", "privacy.svg");
+  expect(nativeSvg.bytes.toString()).toContain("&lt;");
+  expect(nativeSvg.bytes.toString()).not.toContain("<script>");
+  expect(sizeOfPng((await send(page, info, "png", "privacy.png")).bytes)[0]).toBeGreaterThan(0);
+  await library(page).click();
+  await pick(page, "Import JSON").click();
+  const modal = page.getByRole("dialog", { name: "Import JSON" });
+  const file = modal.getByLabel("JSON file");
+  await file.setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"__proto__":{}}') });
+  await expect(modal.getByRole("alert")).toContainText("UNSAFE_KEY");
+  await modal.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await importBytes(page, exported.bytes);
+  const copy = await send(page, info, "json", "privacy-copy.json");
+  const original = JSON.parse(exported.bytes.toString()) as PortableDiagram;
+  const imported = JSON.parse(copy.bytes.toString()) as PortableDiagram;
+  expect(imported.document.id).not.toBe(id);
+  expect(semantics(imported)).toEqual(semantics(original));
+  await page.goto(new URL(`/editor/?id=${id}`, alternate).href);
+  await expect(page.getByText("Diagram not found.", { exact: true })).toBeVisible();
+  await page.goto(new URL(`/editor/?id=${id}`, local).href);
+  await expect.poll(async () => withoutWhitespace(await rendered.textContent())).toBe(withoutWhitespace(payload));
+  expect(violations).toEqual([]);
+  expect(observations.requestsWithBody).toBe(0);
+  expect(observations.assets).toBeGreaterThan(0);
+  expect(observations.navigation).toBeGreaterThan(0);
+  await info.attach("Privacy observations", { body: JSON.stringify(observations), contentType: "application/json" });
 });

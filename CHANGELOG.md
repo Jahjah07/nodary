@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 11 qualification — 29 November 2026
+
+- Preserved import error announcements and list semantics, improved named controls and strengthened form-control contrast.
+- Verified the static candidate in Chrome, Edge and Chromium, and measured the reference workload and native export fidelity. Recorded the dependency and license audit, defect dispositions and exact-candidate pilot instructions. Phase 11 remains blocked pending human usability evidence and Edge reliability disposition. [Phase 11 evidence](docs/04-development/evidence/PHASE-11.md)
+
 ## Phase 10 — 28 November 2026
 
 - Added validated native JSON import with independent identities and add-only storage, and creation from the two original starter templates.

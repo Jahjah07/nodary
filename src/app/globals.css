@@ -4,6 +4,7 @@
   --app: #f8fafc;
   --panel: #fff;
   --line: #e2e8f0;
+  --control-border: #64748b;
   --muted: #f1f5f9;
   --ink: #0f172a;
   --secondary: #475569;
@@ -78,7 +79,7 @@ a { text-decoration: none; }
 .workspace-dialog label, .inspector label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
 .workspace-dialog label + label { margin-top: 14px; }
 .workspace-dialog input, .workspace-dialog select, .inspector select {
-  width: 100%; min-width: 0; padding: 7px 9px; background: var(--panel); border: 1px solid #94a3b8; border-radius: 6px;
+  width: 100%; min-width: 0; padding: 7px 9px; background: var(--panel); border: 1px solid var(--control-border); border-radius: 6px;
 }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .workspace-dialog [role="alert"], .editor-error { color: #b91c1c; margin-top: 8px; }
@@ -189,10 +190,10 @@ kbd { font: 12px/1.4 system-ui, sans-serif; padding: 2px 4px; border-radius: 4px
 .property-controls legend { padding: 0 4px; color: var(--secondary); font-size: 12px; }
 .property-field label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
 .property-field input:not([type="color"]), .property-field textarea { min-width: 0; width: 100%; padding: 6px 8px; color: inherit;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+  background: var(--panel); border: 1px solid var(--control-border); border-radius: 5px; font: inherit; }
 .property-field textarea { min-height: 48px; resize: vertical; }
 .property-color { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 6px; align-items: end; }
-.property-color input[type="color"] { width: 32px; min-height: 32px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.property-color input[type="color"] { width: 32px; min-height: 32px; border: 1px solid var(--control-border); border-radius: 5px; background: var(--panel); }
 .property-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
 .property-field [aria-invalid="true"] { border-color: #B91C1C; }
 .property-field [role="alert"], .property-contrast { color: #991B1B; font-size: 12px; margin: 4px 0 0; }

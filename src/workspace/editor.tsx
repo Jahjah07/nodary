@@ -119,7 +119,7 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
       </span>
       <button className="icon-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts" onClick={() => help.current?.showModal()}><CircleHelp size={19} /></button>
     </header>
-    <div className="editor-toolbar" role="group" aria-label="Editor toolbar">
+    <section className="editor-toolbar" aria-label="Editor toolbar">
       <button ref={left} className="icon-button" title="Component library" aria-label="Component library" aria-expanded={open.components}
         aria-controls={open.components ? "components-panel" : undefined} onClick={() => togglePanel("components")}><PanelLeft size={18} /></button>
       <span className="header-divider" />
@@ -140,7 +140,7 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
       {!isSample && onExport && <ExportDialog capture={onExport} />}
       <button ref={right} className="icon-button right-toggle" title="Properties" aria-label="Properties" aria-expanded={open.properties}
         aria-controls={open.properties ? "properties-panel" : undefined} onClick={() => togglePanel("properties")}><PanelRight size={18} /></button>
-    </div>
+    </section>
     {recovery}
     <main className="editor-main">
       {open.components && <Sidebar panel="components" close={() => closePanel("components")}>

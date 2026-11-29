@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import { useRef, useState } from "react";
+import { benchmarkEnd, benchmarkStart } from "../application/benchmark";
 import type { DiagramDocument, Viewport } from "../core/contracts";
 import type { Immutable } from "../core/immutable";
 import { buildScene, type Scene } from "../core/scene";
@@ -38,12 +39,14 @@ export function ExportDialog({ capture }: { capture(): ExportSnapshot | undefine
     setFilename(current.document.title);
     setStatus("");
     setProblem("");
+    const start = benchmarkStart();
     try { setScene(buildScene(current.document, measureLabel)); }
     catch {
       setScene(undefined);
       setFormat("json");
       setProblem("The visual scene could not be generated. You can still download editable JSON.");
     }
+    benchmarkEnd("PF-export-scene", start);
     dialog.current?.showModal();
   }
   async function generate() {
@@ -65,21 +68,33 @@ export function ExportDialog({ capture }: { capture(): ExportSnapshot | undefine
     };
     try {
       if (format === "json") {
+        const start = benchmarkStart();
         const result = backupData(snapshot.document, snapshot.viewport);
         if ("error" in result) setProblem(result.error ?? "Editable JSON could not be generated.");
         else {
-          handoff(new Blob([result.bytes], { type: "application/json;charset=utf-8" }),
-            result.omit ? "The invalid viewport was omitted." : undefined);
+          const blob = new Blob([result.bytes], { type: "application/json;charset=utf-8" });
+          benchmarkEnd("PF-07", start);
+          handoff(blob, result.omit ? "The invalid viewport was omitted." : undefined);
           return;
         }
       } else if (scene) {
+        const start = benchmarkStart();
         const svg = serializeSvg(scene, snapshot.document.title, format === "png" && pixels?.ok ? pixels.value : undefined);
         if (!svg.ok) setProblem(svg.issues[0].message);
-        else if (format === "svg") { handoff(new Blob([svg.value.text], { type: "image/svg+xml;charset=utf-8" })); return; }
+        else if (format === "svg") {
+          const blob = new Blob([svg.value.text], { type: "image/svg+xml;charset=utf-8" });
+          benchmarkEnd("PF-08", start);
+          handoff(blob);
+          return;
+        }
         else if (pixels?.ok) {
           const png = await rasterizePng(svg.value.text, pixels.value, controller.signal);
           if (!png.ok) setProblem(png.issues[0].message);
-          else if (!controller.signal.aborted) { handoff(png.value); return; }
+          else if (!controller.signal.aborted) {
+            benchmarkEnd("PF-09", start);
+            handoff(png.value);
+            return;
+          }
         }
       }
       setStatus("");

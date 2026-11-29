@@ -107,7 +107,7 @@ test("CL-01/02/04/26 full registry renders and keyboard inserts offline", async 
   }
 });
 
-test("CI-05 drag uses world coordinates at two zooms, independent snap, and rejects outside drop", async ({ page }) => {
+test("AC-FR-02-02 / CI-05 drag uses world coordinates at two zooms, independent snap, and rejects outside drop", async ({ page }) => {
   await open(page);
   const box = (await surface(page).boundingBox())!;
   await tile(page, "flow.process").click();
@@ -116,6 +116,11 @@ test("CI-05 drag uses world coordinates at two zooms, independent snap, and reje
   await expect.poll(async () => Number((await position(page).textContent())!.split(", ")[0])).toBeCloseTo(210 - 160 * rectangleHotspot.x, 6);
   await expect.poll(async () => Number((await position(page).textContent())!.split(", ")[1])).toBeCloseTo(235 - 64 * rectangleHotspot.y, 6);
   await controls(page).getByRole("button", { name: "Zoom in" }).click();
+  const second = { x: Math.round(box.x + box.width * .65), y: Math.round(box.y + box.height * .67) };
+  const worldPoint = await world(page, second.x, second.y);
+  const secondHotspot = await drag(page, "general.rectangle", second.x, second.y);
+  await expect.poll(async () => Number((await position(page).textContent())!.split(", ")[0])).toBeCloseTo(worldPoint.x - 160 * secondHotspot.x, 5);
+  await expect.poll(async () => Number((await position(page).textContent())!.split(", ")[1])).toBeCloseTo(worldPoint.y - 64 * secondHotspot.y, 5);
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await page.getByRole("button", { name: "Snap", exact: true }).click();
   await expect(page.locator(".canvas-grid")).toHaveCount(0);
@@ -129,6 +134,61 @@ test("CI-05 drag uses world coordinates at two zooms, independent snap, and reje
   await expect(component(page, "arch.database")).toHaveCount(0);
   await expect(component(page, "arch.server")).toHaveAttribute("data-selected", "true");
   await expect(page.locator(".drop-preview")).toHaveCount(0);
+});
+
+test("CI-04 / CI-09 inserts after a panel resize and uses inspector alternatives at minimum zoom", async ({ page }) => {
+  await open(page, "Compact controls");
+  await tile(page, "flow.process").press("Enter");
+  const baseline = await position(page).innerText();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const palette = page.getByRole("button", { name: "Component library", exact: true });
+  if (!await tile(page, "flow.decision").isVisible()) await palette.click();
+  const props = page.getByRole("button", { name: "Properties", exact: true });
+  if (!await position(page).isVisible()) await props.click();
+  await expect(position(page)).toHaveText(baseline);
+  if (!await tile(page, "flow.decision").isVisible()) await palette.click();
+  const area = (await surface(page).boundingBox())!;
+  const drop = { x: Math.round(area.x + area.width * .69), y: Math.round(area.y + area.height * .62) };
+  const expected = await world(page, drop.x, drop.y);
+  const hotspot = await drag(page, "flow.decision", drop.x, drop.y);
+  if (!await position(page).isVisible()) await props.click();
+  const spec = componentFor("flow.decision");
+  await expect.poll(async () => Number((await position(page).textContent())!.split(", ")[0])).toBeCloseTo(expected.x - spec.defaultSize.width * hotspot.x, 5);
+  await expect.poll(async () => Number((await position(page).textContent())!.split(", ")[1])).toBeCloseTo(expected.y - spec.defaultSize.height * hotspot.y, 5);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (let i = 0; i < 12 && await page.getByLabel("Zoom level").textContent() !== "25%"; i++) {
+    await controls(page).getByRole("button", { name: "Zoom out" }).click();
+  }
+  await expect(page.getByLabel("Zoom level")).toHaveText("25%");
+  const picker = properties(page).getByRole("combobox", { name: "Find an object" });
+  const connectors = component(page, "flow.on_page_connector");
+  for (let i = 0; i < 2; i++) await tile(page, "flow.on_page_connector").press("Enter");
+  await expect(connectors).toHaveCount(2);
+  const small = connectors.first();
+  const id = (await small.locator("..").getAttribute("data-id"))!;
+  const otherId = (await connectors.last().locator("..").getAttribute("data-id"))!;
+  await surface(page).press("Control+a");
+  const handle = (nodeId: string) => page.locator(`[data-node-id="${nodeId}"][data-port="top"]`);
+  await expect(handle(id)).toBeVisible();
+  await expect(handle(otherId)).toBeVisible();
+  const a = (await handle(id).boundingBox())!, b = (await handle(otherId).boundingBox())!;
+  expect(Math.min(a.x + a.width, b.x + b.width)).toBeGreaterThan(Math.max(a.x, b.x));
+  expect(Math.min(a.y + a.height, b.y + b.height)).toBeGreaterThan(Math.max(a.y, b.y));
+  await picker.selectOption(id);
+  const width = properties(page).getByRole("textbox", { name: "Width", exact: true });
+  await width.fill("72");
+  await width.press("Enter");
+  await expect(width).toHaveValue("72");
+  await expect(small.locator("ellipse")).toHaveAttribute("rx", "36");
+  await properties(page).getByRole("button", { name: "Connect to…" }).press("Enter");
+  const connect = page.getByRole("dialog", { name: "Connect to…" });
+  await connect.getByLabel("Source point").selectOption("right");
+  const decision = component(page, "flow.decision");
+  await connect.getByLabel("Target component").selectOption((await decision.locator("..").getAttribute("data-id"))!);
+  await connect.getByLabel("Target point").selectOption("left");
+  await connect.getByRole("button", { name: "Connect", exact: true }).press("Enter");
+  await expect(page.locator(".connection-line")).toHaveCount(1);
+  await expect(page.locator(".connection-line")).toHaveAttribute("data-source", id);
 });
 
 test("CI-10/11/12/13 and UX-05 move, preview, cancel, nudge and resize", async ({ page }, info) => {

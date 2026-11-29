@@ -187,8 +187,8 @@
         "T-11-03",
         "T-11-04"
       ],
-      "status": "not_started",
-      "gate_status": "not_run",
+      "status": "blocked",
+      "gate_status": "blocked",
       "depends_on_phase": "10"
     },
     {
@@ -1235,7 +1235,7 @@
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
       ],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
     },
     {
@@ -1258,7 +1258,7 @@
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
       ],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
     },
     {
@@ -1281,7 +1281,7 @@
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
       ],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
     },
     {
@@ -1304,7 +1304,7 @@
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
       ],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
     },
     {
@@ -1329,7 +1329,7 @@
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
         "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up"
       ],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
     },
     {
@@ -1342,15 +1342,18 @@
       ],
       "verification": "AC-01–08,AC-FR-01–15",
       "deliverable": "Execute every mandatory parent, feature and specialist scenario per DGS-10; evidence with test ID, commit and environment; no unexecuted mandatory checks treated as passes.",
-      "status": "not_started",
-      "verification_status": "not_run",
+      "status": "blocked",
+      "verification_status": "blocked",
       "dependencies": [
         "T-10-05"
       ],
       "priority": "must",
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
+      ],
       "commit": null,
-      "blocker": null
+      "blocker": "Owner-requested UX-17 human workflow verification is pending."
     },
     {
       "id": "T-11-02",
@@ -1364,13 +1367,16 @@
       ],
       "verification": "UX-17,CL-25–26,CI-32,PE-24,PE-30",
       "deliverable": "Test malformed imports, markup, remote network requests, keyboard-only editing, contrast/focus, licenses and actual Chrome/Edge desktop; use synthetic data only.",
-      "status": "not_started",
-      "verification_status": "not_run",
+      "status": "implemented",
+      "verification_status": "pass",
       "dependencies": [
         "T-11-01"
       ],
       "priority": "must",
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
+      ],
       "commit": null,
       "blocker": null
     },
@@ -1385,13 +1391,16 @@
       ],
       "verification": "CI-35,PE-40,CL-21,DM-24",
       "deliverable": "Measure reference graph on approved hardware/browser, save/export timings and memory; independently inspect vector and PNG; compare approved DGS-10 thresholds, fix regressions.",
-      "status": "not_started",
-      "verification_status": "not_run",
+      "status": "implemented",
+      "verification_status": "pass",
       "dependencies": [
         "T-11-02"
       ],
       "priority": "must",
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11.md#reference-performance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
+      ],
       "commit": null,
       "blocker": null
     },
@@ -1405,15 +1414,18 @@
       ],
       "verification": "AC-01–08",
       "deliverable": "Run pilot tasks and gate review; classify defects, fix and rerun impacted tests; record explicit optional deferrals, approve candidate only with all mandatory gates satisfied.",
-      "status": "not_started",
-      "verification_status": "not_run",
+      "status": "blocked",
+      "verification_status": "blocked",
       "dependencies": [
         "T-11-03"
       ],
       "priority": "must",
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11.md#overall-qualification",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
+      ],
       "commit": null,
-      "blocker": null
+      "blocker": "Five representative pilot participants and Edge reliability disposition are pending."
     },
     {
       "id": "T-12-01",
@@ -1484,49 +1496,49 @@
       "id": "AC-01",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-02",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-03",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-04",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-05",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-06",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-07",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-08",
       "source": "DGS-01",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-01-01",
@@ -1562,13 +1574,13 @@
       "id": "AC-FR-02-01",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-02-02",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-02-03",
@@ -1580,7 +1592,7 @@
       "id": "AC-FR-03-01",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-03-02",
@@ -1604,25 +1616,25 @@
       "id": "AC-FR-04-01",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-04-02",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-04-03",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-05-01",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-05-02",
@@ -1658,7 +1670,7 @@
       "id": "AC-FR-06-03",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-06-04",
@@ -1718,13 +1730,13 @@
       "id": "AC-FR-09-01",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-09-02",
       "source": "DGS-02",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "AC-FR-09-03",
@@ -1862,73 +1874,73 @@
       "id": "AC-FR-16-01",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-16-02",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-16-03",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-17-01",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-17-02",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-17-03",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-18-01",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-18-02",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-19-01",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-19-02",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "AC-FR-19-03",
       "source": "DGS-02",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "UX-01",
       "source": "DGS-04",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "UX-02",
@@ -1940,7 +1952,7 @@
       "id": "UX-03",
       "source": "DGS-04",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "UX-04",
@@ -2024,13 +2036,13 @@
       "id": "UX-17",
       "source": "DGS-04",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "blocked"
     },
     {
       "id": "UX-18",
       "source": "DGS-04",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "DM-01",
@@ -2048,7 +2060,7 @@
       "id": "DM-03",
       "source": "DGS-05",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "DM-04",
@@ -2300,7 +2312,7 @@
       "id": "CL-21",
       "source": "DGS-06",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "CL-22",
@@ -2324,7 +2336,7 @@
       "id": "CL-25",
       "source": "DGS-06",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "CL-26",
@@ -2354,7 +2366,7 @@
       "id": "CI-04",
       "source": "DGS-07",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "CI-05",
@@ -2366,7 +2378,7 @@
       "id": "CI-06",
       "source": "DGS-07",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "CI-07",
@@ -2384,7 +2396,7 @@
       "id": "CI-09",
       "source": "DGS-07",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "CI-10",
@@ -2540,19 +2552,19 @@
       "id": "CI-35",
       "source": "DGS-07",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "CI-36",
       "source": "DGS-07",
       "applicability": "conditional",
-      "status": "not_run"
+      "status": "not_applicable"
     },
     {
       "id": "PE-01",
       "source": "DGS-08",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "id": "PE-02",
@@ -2786,7 +2798,7 @@
       "id": "PE-40",
       "source": "DGS-08",
       "applicability": "mandatory",
-      "status": "not_run"
+      "status": "pass"
     }
   ],
   "technicalSpikes": [

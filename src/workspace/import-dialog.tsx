@@ -1,5 +1,6 @@
 import { FileUp } from "lucide-react";
 import { useRef, useState } from "react";
+import { benchmarkEnd, benchmarkStart } from "../application/benchmark";
 import { readNativeFile } from "../application/portable-file";
 import type { PortableDiagram } from "../core/contracts";
 import type { Issue } from "../core/validation";
@@ -36,7 +37,9 @@ export function ImportDialog({ disabled, save }: { disabled: boolean; save(value
     setFailure("");
     setStatus(file ? "Validating file…" : "");
     if (!file) return;
+    const start = benchmarkStart();
     const result = await readNativeFile(file, measureLabel);
+    benchmarkEnd("PF-06-parse", start);
     if (request.current !== sequence) return;
     if (!result.ok) { setIssues(result.issues); setStatus(""); return; }
     setSnapshot(result.value);
@@ -49,7 +52,9 @@ export function ImportDialog({ disabled, save }: { disabled: boolean; save(value
     setFailure("");
     setStatus("Creating diagram…");
     try {
+      const start = benchmarkStart();
       const failure = await save(snapshot);
+      benchmarkEnd("PF-06-create", start);
       if (failure) { setStatus(""); setFailure(failure); }
       else dialog.current?.close();
     } finally { writing.current = false; setBusy(false); }
@@ -67,9 +72,9 @@ export function ImportDialog({ disabled, save }: { disabled: boolean; save(value
         <label>JSON file<input ref={picker} type="file" accept=".json,application/json" disabled={busy}
           onChange={(event) => void validate(event.target.files?.[0])} /></label>
         {status && <p role="status">{status}</p>}
-        {issues.length > 0 && <ul role="alert" className="file-diagnostics">
+        {issues.length > 0 && <div role="alert"><ul className="file-diagnostics">
           {issues.map(({ code, path, message }, i) => <li key={i}>{path.length ? `${diagnosticPath(path)} · ` : ""}{code} · {message}</li>)}
-        </ul>}
+        </ul></div>}
         {failure && <p role="alert">{failure}</p>}
         <div className="dialog-actions">
           <button type="button" className="button" disabled={busy} onClick={() => { reset(); dialog.current?.close(); }}>Cancel</button>

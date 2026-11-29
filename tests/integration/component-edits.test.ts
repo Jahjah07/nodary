@@ -78,6 +78,27 @@ test("CI-10 snaps the selected ancestor once and retains bridge edges and offset
   expect(noop.state).toBe(next);
 });
 
+test("CI-06 snaps an off-grid parent's child in world space at a negative half-grid tie", () => {
+  const input = sampleDiagram();
+  const child = input.document.nodes[2];
+  const initial = indexHierarchy(input.document);
+  if (!initial.ok) throw Error("Expected a valid sample hierarchy.");
+  input.document.groups[0].position.x -= initial.value.get(child.id)!.world.x + 31;
+  input.document.settings.gridVisible = false;
+  input.document.settings.snapToGrid = true;
+  const start = opened(input);
+  const move = { kind: "move", ids: [child.id], reference: child.id, delta: { x: 21, y: 0 } } as const;
+  const snap = apply(start, move);
+  const unsnapped = apply(dispatcher.dispatch(start, { type: "toggle", payload: "snapToGrid" }).state, move);
+  const grid = indexHierarchy(snap.document), free = indexHierarchy(unsnapped.document);
+  if (!grid.ok || !free.ok) throw Error("Expected validated outcomes.");
+  expect(grid.value.get(child.id)!.world.x).toBe(0);
+  expect(free.value.get(child.id)!.world.x).toBe(-10);
+  expect(snap.document.nodes[2].parentId).toBe(child.parentId);
+  expect(snap.document.settings.gridVisible).toBe(false);
+  expect(unsnapped.document.settings.gridVisible).toBe(false);
+});
+
 test("CI-11/12/13 resize and nudge validate fractional positions, fixed sides, circle floor and aspect", () => {
   const start = apply(opened(), { kind: "insert", id: id(1), type: "flow.on_page_connector", position: { x: 13.25, y: -31.75 } });
   const node = start.document.nodes[0];

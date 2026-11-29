@@ -5,6 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 import { createAutosave, hasPendingContent } from "../application/autosave";
+import { benchmarkEnd, benchmarkStart } from "../application/benchmark";
 import { copyDiagram, createWithFreshIds, remapDiagram } from "../application/document-lifecycle";
 import { validatePortableFile } from "../application/portable-file";
 import { starterTemplates, type StartPoint } from "../application/starter-templates";
@@ -248,7 +249,9 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
   function apply(applyEdit: (state: CommandState) => Outcome, selection?: readonly string[]) {
     const current = active();
     if (!session || !current || current.token !== session.token || operation.current) return "Wait for the current document action to finish.";
+    const start = benchmarkStart();
     const edited = editSession(current, applyEdit);
+    benchmarkEnd("PF-03", start);
     if (edited.outcome.status === "rejected") return edited.outcome.issues[0].message;
     const selected = selection && viewSession(edited.session, edited.session.editor.view.viewport, selection);
     const next = selected?.ok ? selected.value : edited.session;

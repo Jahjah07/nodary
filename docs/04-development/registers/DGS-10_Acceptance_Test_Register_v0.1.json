@@ -22,12 +22,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "e2e_manual",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/connections.spec.ts",
+        "tests/qualification/visual.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -46,12 +52,19 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "e2e_manual",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/files.spec.ts",
+        "tests/e2e/properties.spec.ts",
+        "tests/qualification/visual.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -70,12 +83,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "e2e_manual",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/connections.spec.ts",
+        "tests/e2e/hierarchy.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -94,12 +113,20 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "e2e_manual",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/integration/editor-history.test.ts",
+        "tests/e2e/history.spec.ts",
+        "tests/e2e/hierarchy.spec.ts",
+        "tests/e2e/properties.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -119,12 +146,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "e2e_manual",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/persistence.spec.ts",
+        "tests/e2e/properties.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -144,12 +177,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "e2e_manual",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/files.spec.ts",
+        "tests/unit/portable-file.test.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -169,12 +208,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "visual_security_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/files.spec.ts",
+        "tests/qualification/visual.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -193,12 +238,24 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "performance_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
-      "defectIds": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/workspace.spec.ts",
+        "tests/e2e/history.spec.ts",
+        "tests/e2e/static-shell.spec.ts",
+        "tests/qualification/accessibility.spec.ts",
+        "tests/qualification/browser-zoom.spec.ts",
+        "tests/qualification/performance.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
+      "defectIds": [
+        "NOD-11-03"
+      ],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -225,7 +282,8 @@
         "tests/e2e/history.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -256,7 +314,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -288,7 +347,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -319,7 +379,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -350,7 +411,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -376,12 +438,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/files.spec.ts",
+        "tests/e2e/workspace.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -403,12 +471,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/components.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -437,7 +510,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -468,12 +542,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/connections.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -505,7 +584,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -542,7 +622,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -579,7 +660,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -604,12 +686,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/components.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -630,12 +717,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/files.spec.ts",
+        "tests/e2e/components.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -656,12 +749,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/components.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -684,17 +782,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/integration/property-edits.test.ts",
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64; Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6; Node 22.14.0, Vitest 5.1.2; static build oY-8_c6Kjm_sMwAt3UHEj",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -723,7 +821,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -760,10 +859,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -793,7 +893,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -826,7 +927,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -859,7 +961,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -886,17 +989,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/integration/edge-edits.test.ts",
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64, Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6; Node 22.14.0, Vitest 5.1.2; static build gI-m-jx3xslSsTOW-0264",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -925,7 +1028,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -960,7 +1064,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -991,7 +1096,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -1026,10 +1132,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1062,7 +1169,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -1098,7 +1206,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -1134,7 +1243,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -1170,7 +1280,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -1206,7 +1317,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -1229,17 +1341,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/integration/property-edits.test.ts",
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64; Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6; Node 22.14.0, Vitest 5.1.2; static build oY-8_c6Kjm_sMwAt3UHEj",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -1258,17 +1370,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/integration/property-edits.test.ts",
-        "tests/e2e/properties.spec.ts"
+        "tests/e2e/properties.spec.ts",
+        "tests/qualification/visual.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64; Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6; Node 22.14.0, Vitest 5.1.2; static build oY-8_c6Kjm_sMwAt3UHEj",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -1293,7 +1406,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -1324,7 +1438,8 @@
         "tests/e2e/history.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -1355,7 +1470,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -1387,7 +1503,8 @@
         "tests/integration/editor-history.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -1418,7 +1535,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -1451,7 +1569,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -1482,7 +1601,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -1514,7 +1634,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -1546,7 +1667,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -1578,10 +1700,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1610,10 +1733,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1642,10 +1766,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1675,10 +1800,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1708,10 +1834,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1740,10 +1867,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1773,10 +1901,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1803,7 +1932,8 @@
         "tests/e2e/history.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -1836,7 +1966,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -1867,7 +1998,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -1895,10 +2027,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1923,10 +2056,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1951,10 +2085,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -1969,13 +2104,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-16 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-16-02",
@@ -1988,13 +2126,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-16 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-16-03",
@@ -2007,13 +2148,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-16 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-17-01",
@@ -2026,13 +2170,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-17 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-17-02",
@@ -2045,13 +2192,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-17 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-17-03",
@@ -2064,13 +2214,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-17 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-18-01",
@@ -2083,13 +2236,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-18 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-18-02",
@@ -2102,13 +2258,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-18 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-19-01",
@@ -2121,13 +2280,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-19 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-19-02",
@@ -2140,13 +2302,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-19 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "AC-FR-19-03",
@@ -2159,13 +2324,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-19 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "UX-01",
@@ -2180,16 +2348,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "component_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/e2e/workspace.spec.ts"
+        "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -2214,10 +2383,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -2234,17 +2404,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "component_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/e2e/workspace.spec.ts",
+        "tests/e2e/persistence.spec.ts",
         "tests/e2e/static-shell.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -2265,7 +2436,8 @@
         "tests/e2e/workspace.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -2294,7 +2466,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -2321,7 +2494,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -2349,9 +2523,12 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-07.md#ux-07-browser-verification"
+        "docs/04-development/evidence/PHASE-07.md#ux-07-browser-verification",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
-      "defectIds": [],
+      "defectIds": [
+        "NOD-11-03"
+      ],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
       "environment": "Windows 11 x64, Node 22.14.0, Vitest 5.1.2, Playwright 1.65.1, Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6, static build 6NhpwqUi9vBu4LTeL_gwc",
       "applicabilityDecision": null
@@ -2380,7 +2557,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -2406,9 +2584,12 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
-      "defectIds": [],
+      "defectIds": [
+        "NOD-11-03"
+      ],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
       "environment": "Windows 11 x64, Node 22.14.0, Vitest 5.1.2, Playwright 1.65.1, Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6, static build 6NhpwqUi9vBu4LTeL_gwc",
       "applicabilityDecision": null
@@ -2432,7 +2613,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -2460,7 +2642,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up"
+        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -2486,7 +2669,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -2516,10 +2700,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#partial-evidence-and-release-limits",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -2543,10 +2728,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -2568,7 +2754,8 @@
         "tests/e2e/workspace.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -2594,10 +2781,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -2615,16 +2803,23 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "accessibility_manual_e2e",
-      "status": "not_run",
+      "status": "blocked",
       "testIds": [
-        "tests/e2e/workspace.spec.ts"
+        "tests/qualification/accessibility.spec.ts",
+        "tests/e2e/workspace.spec.ts",
+        "tests/e2e/history.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11-pilot.md",
+        "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility"
       ],
-      "defectIds": [],
+      "defectIds": [
+        "NOD-11-01",
+        "NOD-11-02"
+      ],
       "commit": null,
-      "environment": "Windows 11 x64, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -2638,13 +2833,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "component_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-16–19 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "DM-01",
@@ -2664,7 +2862,8 @@
         "tests/unit/portable-parity.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations"
+        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2691,7 +2890,8 @@
         "tests/unit/graph.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations"
+        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2711,16 +2911,19 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "unit_integration",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/unit/portable-parity.test.ts"
+        "tests/unit/portable-file.test.ts",
+        "tests/unit/portable-parity.test.ts",
+        "tests/e2e/files.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64, Node 22.14.0, Vitest 5.1.2, Phase 02 worktree",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -2747,7 +2950,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -2772,7 +2976,8 @@
         "tests/unit/graph.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations"
+        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2800,7 +3005,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2828,7 +3034,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2857,7 +3064,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2886,7 +3094,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2914,7 +3123,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -2940,7 +3150,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -2966,7 +3177,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -2992,7 +3204,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -3018,7 +3231,8 @@
         "tests/unit/graph.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations"
+        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -3047,7 +3261,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -3074,10 +3289,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3101,10 +3317,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3130,7 +3347,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -3162,10 +3380,11 @@
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
         "docs/04-development/evidence/PHASE-09.md#partial-evidence-and-release-limits",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3193,10 +3412,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3219,7 +3439,8 @@
         "tests/unit/graph.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations"
+        "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
@@ -3246,10 +3467,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3272,10 +3494,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3298,7 +3521,8 @@
         "tests/integration/editor-history.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#fifty-transaction-production-history"
+        "docs/04-development/evidence/PHASE-08.md#fifty-transaction-production-history",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -3325,7 +3549,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3352,7 +3577,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3379,10 +3605,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3404,7 +3631,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3431,7 +3659,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3457,7 +3686,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3484,7 +3714,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -3515,7 +3746,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-07.md#acceptance",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -3541,7 +3773,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3567,7 +3800,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3593,7 +3827,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3622,7 +3857,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3651,7 +3887,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3677,7 +3914,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3703,7 +3941,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3732,7 +3971,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -3758,7 +3998,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -3790,10 +4031,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3818,10 +4060,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3845,10 +4088,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3866,14 +4110,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "visual_security_e2e",
-      "status": "not_run",
-      "testIds": [],
+      "status": "pass",
+      "testIds": [
+        "tests/qualification/visual.spec.ts"
+      ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -3895,10 +4142,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3921,10 +4169,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3947,10 +4196,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -3967,12 +4217,20 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "accessibility_manual_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/qualification/accessibility.spec.ts",
+        "tests/e2e/components.spec.ts",
+        "tests/e2e/properties.spec.ts",
+        "tests/e2e/history.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -3995,7 +4253,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4024,7 +4283,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -4051,7 +4311,8 @@
         "tests/unit/workspace-scene.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -4083,7 +4344,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -4104,16 +4366,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "unit_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
-        "tests/e2e/workspace.spec.ts"
+        "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -4135,7 +4398,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4155,16 +4419,19 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "unit_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
+        "tests/integration/component-edits.test.ts",
+        "tests/e2e/history.spec.ts",
         "tests/e2e/workspace.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": "Windows 11 x64, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45",
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -4185,7 +4452,8 @@
         "tests/e2e/workspace.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -4214,7 +4482,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -4234,12 +4503,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "unit_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/e2e/components.spec.ts",
+        "tests/qualification/accessibility.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -4261,7 +4536,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4291,7 +4567,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up"
+        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4317,7 +4594,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4343,7 +4621,8 @@
         "tests/e2e/components.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture"
+        "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4372,7 +4651,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4398,7 +4678,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4425,7 +4706,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4451,7 +4733,8 @@
         "tests/e2e/properties.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#acceptance"
+        "docs/04-development/evidence/PHASE-06.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4478,9 +4761,12 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
-      "defectIds": [],
+      "defectIds": [
+        "NOD-11-03"
+      ],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
       "environment": "Windows 11 x64, Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6; Node 22.14.0, Vitest 5.1.2; static build gI-m-jx3xslSsTOW-0264",
       "applicabilityDecision": null
@@ -4505,9 +4791,12 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
-      "defectIds": [],
+      "defectIds": [
+        "NOD-11-03"
+      ],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
       "environment": "Windows 11 x64, Chrome 158.0.8127.38, Edge 158.0.4370.45, Chromium 159.0.8154.6; Node 22.14.0, Vitest 5.1.2; static build gI-m-jx3xslSsTOW-0264",
       "applicabilityDecision": null
@@ -4531,7 +4820,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -4557,7 +4847,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -4584,7 +4875,8 @@
         "tests/e2e/connections.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-05.md#acceptance"
+        "docs/04-development/evidence/PHASE-05.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "c694948bfded506c1fec422714e49387c72ff361",
@@ -4611,7 +4903,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -4638,7 +4931,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -4665,7 +4959,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -4691,7 +4986,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -4717,7 +5013,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -4743,7 +5040,8 @@
         "tests/e2e/hierarchy.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#acceptance"
+        "docs/04-development/evidence/PHASE-07.md#acceptance",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
@@ -4772,7 +5070,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -4800,7 +5099,8 @@
         "tests/unit/commands.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -4825,7 +5125,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -4854,7 +5155,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -4883,7 +5185,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
-        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -4911,10 +5214,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -4931,12 +5235,17 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "performance_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/qualification/performance.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -4950,13 +5259,16 @@
       "relatedTaskIds": [],
       "finalVerificationTask": null,
       "plannedTestLevel": "unit_e2e",
-      "status": "not_run",
+      "status": "not_applicable",
       "testIds": [],
-      "evidence": [],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
       "environment": null,
-      "applicabilityDecision": null
+      "applicabilityDecision": "FR-16–19 functionality is deferred under the approved MVP baseline. The static candidate contains no applicable feature from this case."
     },
     {
       "id": "PE-01",
@@ -4971,18 +5283,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "integration_e2e",
-      "status": "not_run",
+      "status": "pass",
       "testIds": [
         "tests/e2e/persistence.spec.ts",
-        "tests/e2e/history.spec.ts"
+        "tests/e2e/files.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#partial-evidence-and-release-limits",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
       ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     },
     {
@@ -5004,7 +5316,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5029,7 +5342,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5056,7 +5370,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5082,7 +5397,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5111,10 +5427,11 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#partial-evidence-and-release-limits",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5137,7 +5454,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5162,7 +5480,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5188,7 +5507,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5213,7 +5533,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5239,7 +5560,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5265,7 +5587,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5290,7 +5613,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5316,7 +5640,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5342,7 +5667,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5367,7 +5693,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5393,7 +5720,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5419,7 +5747,8 @@
         "tests/integration/autosave.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5444,7 +5773,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5471,7 +5801,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5498,7 +5829,8 @@
         "tests/integration/indexed-repository.test.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5524,7 +5856,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5551,10 +5884,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5579,10 +5913,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5606,10 +5941,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5633,10 +5969,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5662,7 +5999,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#editable-backup-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5690,10 +6028,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5717,10 +6056,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5745,10 +6085,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5772,10 +6113,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5799,10 +6141,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5826,10 +6169,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5854,10 +6198,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5882,10 +6227,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5910,10 +6256,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5937,10 +6284,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5963,10 +6311,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
-      "commit": null,
+      "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "environment": "Windows 11 x64, Node.js 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45, Firefox 159.0 standalone local files, static build 7jXMnJvb-RO6fraXTKRua",
       "applicabilityDecision": null
     },
@@ -5989,7 +6338,8 @@
         "tests/e2e/persistence.spec.ts"
       ],
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence"
+        "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
+        "docs/04-development/evidence/PHASE-11-traceability.json"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -6009,12 +6359,18 @@
       ],
       "finalVerificationTask": "T-11-01",
       "plannedTestLevel": "performance_e2e",
-      "status": "not_run",
-      "testIds": [],
-      "evidence": [],
+      "status": "pass",
+      "testIds": [
+        "tests/qualification/performance.spec.ts",
+        "tests/e2e/files.spec.ts"
+      ],
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+      ],
       "defectIds": [],
       "commit": null,
-      "environment": null,
+      "environment": "Windows 11 x64 build 26200, Node 22.14.0, Chromium 159.0.8154.6, Chrome 158.0.8127.38, Edge 158.0.4370.45; normal static build tpsAPblydJDdqVH0DyrBT",
       "applicabilityDecision": null
     }
   ],
@@ -6142,8 +6498,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-02",
@@ -6152,8 +6511,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-03",
@@ -6162,8 +6524,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-04",
@@ -6172,8 +6537,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-05",
@@ -6182,8 +6550,11 @@
       "unit": "ms",
       "statistic": "max",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-06",
@@ -6192,8 +6563,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-07",
@@ -6202,8 +6576,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-08",
@@ -6212,8 +6589,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-09",
@@ -6222,8 +6602,11 @@
       "unit": "ms",
       "statistic": "p95",
       "mandatory": true,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     },
     {
       "id": "PF-10",
@@ -6232,70 +6615,103 @@
       "unit": "MiB",
       "statistic": "max diagnostic",
       "mandatory": false,
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-benchmarks.json",
+        "docs/04-development/evidence/PHASE-11.md#reference-performance"
+      ]
     }
   ],
   "releaseGates": [
     {
       "id": "RG-01",
       "title": "All 205 mandatory scenarios pass",
-      "status": "not_run",
-      "evidence": []
+      "status": "blocked",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-02",
       "title": "Applicable conditional scenarios pass; deferrals approved",
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-03",
       "title": "Eight technical spikes passed or formally resolved and revalidated",
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-01.md#owner-closure",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-04",
       "title": "All eight NFRs verified including performance thresholds",
-      "status": "not_run",
-      "evidence": []
+      "status": "blocked",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-pilot.md",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-05",
       "title": "All 15 Must features and 56 planned mandatory tasks complete by release closure",
       "status": "not_run",
-      "evidence": []
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-06",
       "title": "Zero open critical/high release-blocking defects",
-      "status": "not_run",
-      "evidence": []
+      "status": "blocked",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-defects.md",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-07",
       "title": "Actual Chrome and Edge compatibility and independent export verification",
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-browser-checks.json",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-08",
       "title": "Dependency and asset license/security review",
-      "status": "not_run",
-      "evidence": []
+      "status": "pass",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11.md#security-privacy-and-license-review",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-09",
       "title": "Pilot usability target met or approved documented disposition before release",
-      "status": "not_run",
-      "evidence": []
+      "status": "blocked",
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-pilot.md",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     },
     {
       "id": "RG-10",
       "title": "Production build, deployment approval, smoke and rollback evidence",
       "status": "not_run",
-      "evidence": []
+      "evidence": [
+        "docs/04-development/evidence/PHASE-11-candidate-files.json",
+        "docs/04-development/evidence/PHASE-11.md#release-gate-assessment"
+      ]
     }
   ]
 }

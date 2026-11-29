@@ -156,6 +156,16 @@ test("CI-14/15/16 direct and inspector drafts preserve Unicode, IME, native undo
     await page.getByRole("button", { name: "Fit diagram" }).click();
     await page.screenshot({ path: info.outputPath("multiline-fit.png") });
   }
+  await enter(field(page, "Stroke colour"), "#344D69");
+  await expect(process.locator("rect").first()).toHaveAttribute("stroke", "#344D69");
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(process).toBeVisible();
+  await select(page, process);
+  for (const [name, value] of [["Label", original], ["Fill colour", "#E0ECFF"], ["Stroke colour", "#344D69"],
+    ["Font size", "24"], ["Text alignment", "left"], ["Width", "250"], ["Height", "300"]]) {
+    await expect(field(page, name)).toHaveValue(value);
+  }
 });
 
 test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and edge properties", async ({ page }, info) => {
@@ -298,6 +308,10 @@ test("CL-14/15 styles architecture statuses and a boundary without replacing cus
   await expect(user.locator("[data-status]")).toHaveCount(0);
   await select(page, user);
   await expect(field(page, "Status")).toHaveValue("not_specified");
+  await field(page, "Status").selectOption("completed");
+  await expect(user.locator("[data-status] text")).toHaveText("Completed");
+  await field(page, "Status").selectOption("not_specified");
+  await expect(user.locator("[data-status]")).toHaveCount(0);
   await select(page, data);
   await field(page, "Status").selectOption("not_specified");
   await expect(data.locator("[data-status]")).toHaveCount(0);
@@ -320,4 +334,25 @@ test("CL-14/15 styles architecture statuses and a boundary without replacing cus
   await label(page, "Order data");
   await canvas(page).press("Escape");
   if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("styled-architecture.png") });
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  for (const [node, state, words] of [[web, "completed", "Completed"], [api, "in_progress", "In progress"],
+    [data, "pending", "Pending"], [user, "not_specified", ""]] as const) {
+    await select(page, node);
+    await expect(field(page, "Status")).toHaveValue(state);
+    if (words) await expect(node.locator("[data-status] text")).toHaveText(words);
+    else await expect(node.locator("[data-status]")).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Duplicate diagram Service platform" }).click();
+  await page.getByRole("dialog", { name: "Duplicate diagram" }).getByRole("button", { name: "Duplicate diagram", exact: true }).click();
+  await expect(page.getByText("Independent copy created in the diagram library.")).toBeVisible();
+  await page.getByRole("link", { name: "Back to diagram library" }).click();
+  await page.getByRole("link", { name: "Service platform (copy)", exact: true }).click();
+  for (const [node, state, words] of [[web, "completed", "Completed"], [api, "in_progress", "In progress"],
+    [data, "pending", "Pending"], [user, "not_specified", ""]] as const) {
+    await select(page, node);
+    await expect(field(page, "Status")).toHaveValue(state);
+    if (words) await expect(node.locator("[data-status] text")).toHaveText(words);
+    else await expect(node.locator("[data-status]")).toHaveCount(0);
+  }
 });

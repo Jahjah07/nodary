@@ -160,7 +160,7 @@ export function PropertyControls({ items, generation, busy, onEdit }: {
   const item = items[0];
   const lowContrast = single && "fill" in item.style &&
     contrast(item.style.text.color, item.style.fill, "fillOpacity" in item.style ? item.style.fillOpacity : 1) < 4.5;
-  return <div className="property-controls" aria-label="Editable properties" key={JSON.stringify(ids)}>
+  return <div className="property-controls" role="group" aria-label="Editable properties" key={JSON.stringify(ids)}>
     {fieldsInOrder.slice(0, 12).map(field)}
     {lowContrast && <p className="property-contrast">Low text contrast against the current fill.</p>}
     {single && "position" in item && <fieldset><legend>{item.parentId ? "Parent-relative geometry" : "World geometry"}</legend>

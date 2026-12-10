@@ -9,11 +9,13 @@ type Commit = (field: PropertyField, value: string | number, generation: number)
 const names: Record<PropertyField, string> = {
   label: "Label", fill: "Fill colour", fillOpacity: "Fill opacity", stroke: "Stroke colour", strokeWidth: "Stroke width",
   strokeStyle: "Stroke style", "text.color": "Text colour", "text.fontSize": "Font size", "text.align": "Text alignment",
+  "text.fontFamily": "Font family", "text.fontWeight": "Bold", "text.fontStyle": "Italic",
   status: "Status", route: "Connector route", arrows: "Arrow direction", x: "X", y: "Y", width: "Width", height: "Height",
 };
 const options: Partial<Record<PropertyField, readonly (readonly [string, string])[]>> = {
   strokeStyle: [["solid", "Solid"], ["dashed", "Dashed"]],
   "text.align": [["left", "Left"], ["center", "Center"], ["right", "Right"]],
+  "text.fontFamily": [["sans", "Sans Serif"], ["serif", "Serif"], ["mono", "Monospace"]],
   route: [["orthogonal", "Orthogonal"], ["straight", "Straight"]],
   arrows: [["none", "None"], ["forward", "Forward"], ["both", "Both"]],
   status: Object.entries(componentRegistry.statuses).map(([key, status]) => [key, status.label] as const),
@@ -38,6 +40,7 @@ function Field({ field, name, current, generation, busy, commit, dismiss, autoFo
   const value = draft?.value ?? initial;
   const color = colorFields.has(field), numeric = numericFields.has(field), multiline = field === "label";
   const choices = options[field];
+  const toggle = field === "text.fontWeight" ? "bold" : field === "text.fontStyle" ? "italic" : undefined;
 
   useEffect(() => { if (autoFocus) input.current?.focus(); }, [autoFocus]);
 
@@ -110,6 +113,9 @@ function Field({ field, name, current, generation, busy, commit, dismiss, autoFo
   return <form ref={form} className="property-field" data-invalid={!!error}
     onSubmit={(event) => { event.preventDefault(); submit(value, draft?.generation ?? generation); }}
     onBlur={blur} onKeyDown={key}>
+    {toggle ? <button type="button" className="button" disabled={busy}
+      aria-pressed={current === undefined ? "mixed" : current === toggle}
+      onClick={() => submit(current === toggle ? "normal" : toggle, generation)}>{name}</button> :
     <div className={color ? "property-color" : undefined}>
       <label>{name}
         {choices ? <select value={initial} disabled={busy} aria-invalid={!!error} onChange={(event) => submit(event.target.value, generation)}>
@@ -120,9 +126,9 @@ function Field({ field, name, current, generation, busy, commit, dismiss, autoFo
       </label>
       {color && <input type="color" aria-label={`Pick ${name.toLowerCase()}`} disabled={busy}
         value={colorPattern.test(value) ? value : "#000000"} onChange={(event) => change(event.target.value)} />}
-    </div>
+    </div>}
     {error && <p role="alert">{error}</p>}
-    {!choices && (draft || dismiss) && <div className="property-actions">
+    {!choices && !toggle && (draft || dismiss) && <div className="property-actions">
       <button type="submit" className="button" disabled={busy}>Apply</button>
       <button type="button" className="button" onClick={cancel}>Cancel</button>
     </div>}
@@ -131,8 +137,9 @@ function Field({ field, name, current, generation, busy, commit, dismiss, autoFo
 
 const fieldsInOrder: PropertyField[] = [
   "label", "status", "route", "arrows", "fill", "fillOpacity", "stroke", "strokeWidth", "strokeStyle",
-  "text.color", "text.fontSize", "text.align", "x", "y", "width", "height",
+  "text.color", "text.fontFamily", "text.fontSize", "text.align",
 ];
+const geometryFields = ["x", "y", "width", "height"] as const;
 
 function contrast(color: string, fill: string, opacity: number) {
   const rgb = (value: string) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
@@ -161,10 +168,12 @@ export function PropertyControls({ items, generation, busy, onEdit }: {
   const lowContrast = single && "fill" in item.style &&
     contrast(item.style.text.color, item.style.fill, "fillOpacity" in item.style ? item.style.fillOpacity : 1) < 4.5;
   return <div className="property-controls" role="group" aria-label="Editable properties" key={JSON.stringify(ids)}>
-    {fieldsInOrder.slice(0, 12).map(field)}
+    {fieldsInOrder.map(field)}
+    {capabilities.every((values) => values.includes("text.fontWeight") && values.includes("text.fontStyle")) &&
+      <div className="property-typography">{field("text.fontWeight")}{field("text.fontStyle")}</div>}
     {lowContrast && <p className="property-contrast">Low text contrast against the current fill.</p>}
     {single && "position" in item && <fieldset><legend>{item.parentId ? "Parent-relative geometry" : "World geometry"}</legend>
-      {fieldsInOrder.slice(12).map(field)}
+      {geometryFields.map(field)}
     </fieldset>}
   </div>;
 }

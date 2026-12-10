@@ -5,7 +5,7 @@
 - Tasks completed: 50/56. Phases passed: 11/13.
 - Mandatory scenarios passed: 204/205. UX-17 is blocked on human verification. All 13 conditional scenarios are documented as non-applicable.
 - Spikes passed: 8/8. Release gates passed: 5/10.
-- V0.1 internal connected-editor milestone achieved under owner-approved CR-05. The checksummed V0.2 candidate is ready for local review. Phase 11 qualification is blocked.
+- V0.1 internal connected-editor milestone achieved under owner-approved CR-05. V0.2 now includes CR-06 label typography. The earlier checksummed checkpoint predates this change. Phase 11 qualification is blocked. [CR-06 revalidation](docs/04-development/evidence/V0.2-CR-06.md)
 
 | Phase | Title | Tasks | Implementation | Gate |
 |---|---|---:|---|---|

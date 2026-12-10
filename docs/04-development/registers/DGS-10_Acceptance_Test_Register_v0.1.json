@@ -60,7 +60,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": null,
@@ -215,7 +216,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": null,
@@ -2732,7 +2734,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -2923,7 +2926,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": null,
@@ -2955,7 +2959,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md#acceptance-evidence-and-limitations",
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -3294,7 +3299,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -3472,7 +3478,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -3863,7 +3870,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
         "docs/04-development/evidence/PHASE-07.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4121,7 +4129,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": null,
@@ -4684,7 +4693,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4739,7 +4749,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -6094,7 +6105,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -6122,7 +6134,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -6207,7 +6220,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -6320,7 +6334,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",

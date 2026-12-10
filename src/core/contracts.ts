@@ -51,7 +51,13 @@ export const positionSchema = z.strictObject({
 });
 export const sizeSchema = z.strictObject({ width: number(1, limits.size), height: number(1, limits.size) });
 const lineStyle = z.enum(["solid", "dashed"]);
-const textStyle = z.strictObject({ color: colorSchema, fontSize: number(8, 72), align: z.enum(["left", "center", "right"]) });
+const textStyle = z.strictObject({
+  color: colorSchema, fontSize: number(8, 72), align: z.enum(["left", "center", "right"]),
+  fontFamily: z.enum(["sans", "serif", "mono"]).optional(),
+  fontWeight: z.enum(["normal", "bold"]).optional(),
+  fontStyle: z.enum(["normal", "italic"]).optional(),
+});
+export type TextStyle = z.infer<typeof textStyle>;
 const sharedStyle = { stroke: colorSchema, strokeStyle: lineStyle, text: textStyle };
 export const nodeStyleSchema = z.strictObject({ ...sharedStyle, strokeWidth: number(0, 8), fill: colorSchema });
 export const groupStyleSchema = nodeStyleSchema.extend({ fillOpacity: number(0, 1) });

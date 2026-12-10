@@ -1,21 +1,22 @@
 import { createElement } from "react";
 import { makeComponent, type ComponentType } from "../core/component-edits";
-import { approximate, diagramFont, iconVectors, labelLayout, visualOf, type Measure } from "../core/visual";
+import { approximate, diagramFont, iconVectors, labelFont, labelLayout, visualOf, type Measure, type Typography } from "../core/visual";
 
 let context: CanvasRenderingContext2D | null | undefined;
-function textMetrics(text: string, size: number) {
+function textMetrics(text: string, size: number, style?: Typography) {
   if (typeof document === "undefined") return;
   if (context === undefined) context = document.createElement("canvas").getContext("2d");
   if (!context) return;
-  context.font = `${size}px ${diagramFont}`;
+  const { fontFamily, fontStyle, fontWeight } = labelFont(style);
+  context.font = `${fontStyle ?? "normal"} ${fontWeight ?? "normal"} ${size}px ${fontFamily}`;
   context.textBaseline = "alphabetic";
   context.textAlign = "left";
   return context.measureText(text);
 }
 export const measureLabel: Measure = Object.assign(
-  (text: string, size: number) => textMetrics(text, size)?.width ?? approximate(text, size),
-  { ink(text: string, size: number) {
-    const result = textMetrics(text, size);
+  (text: string, size: number, style?: Typography) => textMetrics(text, size, style)?.width ?? approximate(text, size),
+  { ink(text: string, size: number, style?: Typography) {
+    const result = textMetrics(text, size, style);
     if (!result) return;
     return { left: result.actualBoundingBoxLeft, right: result.actualBoundingBoxRight,
       ascent: result.actualBoundingBoxAscent, descent: result.actualBoundingBoxDescent };
@@ -25,11 +26,13 @@ export const measureLabel: Measure = Object.assign(
 type GraphicItem = Parameters<typeof visualOf>[0];
 type Layout = ReturnType<typeof labelLayout>;
 
-export function DiagramLabel({ style, layout, boundary }: { style: GraphicItem["style"]["text"]; layout: Layout; boundary?: boolean }) {
-  if (!layout.lines.length) return null;
-  return <text className={boundary ? "frame-title" : "diagram-label"} fill={style.color}
-    fontFamily={diagramFont} fontSize={style.fontSize} xmlSpace="preserve">
-    {layout.placements.map((line, i) => <tspan key={i} x={line.x} y={line.y}>{line.text}</tspan>)}
+export function DiagramLabel({ style, placements, className }: {
+  style: GraphicItem["style"]["text"]; placements: readonly { text: string; x: number; y: number }[]; className?: string;
+}) {
+  if (!placements.length) return null;
+  return <text className={className} fill={style.color}
+    {...labelFont(style)} fontSize={style.fontSize} xmlSpace="preserve">
+    {placements.map((line, i) => <tspan key={i} x={line.x} y={line.y}>{line.text}</tspan>)}
   </text>;
 }
 
@@ -64,7 +67,7 @@ export function ComponentGraphic({ item, selected, tile, label, hideTitle }: {
     </g>}
     {tile && outline.kind === "none" && <text x={width / 2} y={height / 2} dominantBaseline="central"
       fontFamily={diagramFont} fontSize={height * .65} textAnchor="middle" fill={style.text.color}>T</text>}
-    {!tile && !hideTitle && <DiagramLabel style={style.text} layout={layout} boundary={frame} />}
+    {!tile && !hideTitle && <DiagramLabel style={style.text} placements={layout.placements} className={frame ? "frame-title" : "diagram-label"} />}
     {!tile && status && <g data-status={"status" in item ? item.status : undefined} transform={`translate(${status.box.x} ${status.box.y})`}>
       <rect width={status.box.width} height={status.box.height} rx={4} fill="#FFFFFF" />
       <circle cx={11.5} cy={status.box.height / 2} r={3.5} fill={status.marker} />

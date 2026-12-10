@@ -204,13 +204,34 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     await x.fill("-170");
     await x.press("Enter");
     await expect(x).toHaveValue("-170");
+    const font = page.getByRole("combobox", { name: "Font family", exact: true });
+    const styled: [string, Record<string, string>][] = [];
     if (stem === "architecture") {
+      await font.selectOption("mono");
+      await pick(page, "Bold").click();
+      styled.push([value, { "font-family": "Courier New, Liberation Mono, monospace", "font-weight": "bold" }]);
+      const frameId = (await groups(page).first().locator("..").getAttribute("data-id"))!;
+      await picker.selectOption(frameId);
+      const frameTitle = await page.getByRole("textbox", { name: "Boundary title" }).inputValue();
+      await font.selectOption("serif");
+      await pick(page, "Italic").click();
+      styled.push([frameTitle, { "font-family": "Times New Roman, Liberation Serif, serif", "font-style": "italic" }]);
       await picker.selectOption((await edges(page).first().getAttribute("data-edge-id"))!);
       await label.fill("Service requests");
       await label.press("Control+Enter");
       await expect(page.locator(".diagram-edge-label").filter({ hasText: "Service requests" })).toBeVisible();
+      await pick(page, "Bold").click();
+      await pick(page, "Italic").press("Space");
+      styled.push(["Service requests", { "font-weight": "bold", "font-style": "italic" }]);
     }
     await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+    if (stem === "architecture") {
+      await page.reload();
+      for (const [words, attrs] of styled) {
+        const text = page.locator(".projection .diagram-node text, .frame-title, .diagram-edge-label text").filter({ hasText: words });
+        for (const [name, value] of Object.entries(attrs)) await expect(text).toHaveAttribute(name, value);
+      }
+    }
     await pick(page, "Fit diagram").click();
     if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath(`completed-${stem}.png`) });
 
@@ -218,6 +239,11 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     const source = JSON.parse(json.bytes.toString("utf8")) as PortableDiagram;
     expect(Object.keys(source)).toEqual(["document", "viewport"]);
     expect(source.document.nodes.find((node) => node.id === id)?.label).toBe(value);
+    if (stem === "architecture") {
+      expect(source.document.nodes.find((node) => node.id === id)?.style.text).toMatchObject({ fontFamily: "mono", fontWeight: "bold" });
+      expect(source.document.groups[0].style.text).toMatchObject({ fontFamily: "serif", fontStyle: "italic" });
+      expect(source.document.edges[0].style.text).toMatchObject({ fontWeight: "bold", fontStyle: "italic" });
+    }
     const svg = await send(page, info, "svg", `export-${stem}.svg`, stem === "flowchart" ? "CON.svg.svg" : `export-${stem}.svg`);
     expect(svg.filename).toBe(stem === "flowchart" ? "_CON.svg" : "export-architecture.svg");
     const markup = svg.bytes.toString("utf8");
@@ -236,6 +262,13 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     expect(bounds.text).toContain(value.split(" ")[0]);
     if (stem === "architecture") expect(bounds.text).toContain("Service requests");
     expect(bounds.arrows).toBeGreaterThan(0);
+    const exportedStyles = await page.evaluate(({ markup, styled }) => {
+      const svg = new DOMParser().parseFromString(markup, "image/svg+xml");
+      const labels = Array.from(svg.querySelectorAll("text"));
+      return styled.map(([words, attrs]) => Object.fromEntries(Object.keys(attrs).map((name) =>
+        [name, labels.find((text) => text.textContent === words)?.getAttribute(name)])));
+    }, { markup, styled });
+    expect(exportedStyles).toEqual(styled.map(([, attrs]) => attrs));
 
     await pick(page, "Zoom out").click();
     const canvas = (await main(page).boundingBox())!;
@@ -307,6 +340,13 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
             }));
         expect(shapesFit).toBe(true);
         await expect(viewer.locator("svg")).toContainText("Public application");
+        for (const [words, attrs] of styled) {
+          const text = viewer.locator("svg text").filter({ hasText: words });
+          for (const [name, value] of Object.entries(attrs)) {
+            const computed = await text.evaluate((item, property) => getComputedStyle(item).getPropertyValue(property), name);
+            expect(computed.replaceAll('"', "")).toBe(name === "font-weight" ? "700" : value);
+          }
+        }
         expect(remote).toEqual([]);
         await viewer.screenshot({ path: info.outputPath("firefox-standalone.png") });
         await viewer.goto(pathToFileURL(png.path).href);
@@ -354,6 +394,7 @@ test("CL-18/19 / PE-31 all production registry types share SVG and PNG paint", a
     Object.assign(fixture.document.edges[i], { arrows, route: i === 0 ? "straight" : "orthogonal", label: `Mode ${arrows}` });
   }
   fixture.document.edges[0].style.strokeStyle = "dashed";
+  Object.assign(fixture.document.edges[0].style.text, { fontFamily: "mono", fontWeight: "bold", fontStyle: "italic" });
   await page.goto("/");
   await importBytes(page, Buffer.from(JSON.stringify(fixture)));
   await page.reload();

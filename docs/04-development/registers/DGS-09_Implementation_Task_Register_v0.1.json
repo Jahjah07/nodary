@@ -504,7 +504,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-02.md"
+        "docs/04-development/evidence/PHASE-02.md",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
       "blocker": null
@@ -886,7 +887,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#task-results"
+        "docs/04-development/evidence/PHASE-06.md#task-results",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
       "blocker": null
@@ -910,7 +912,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#task-results"
+        "docs/04-development/evidence/PHASE-06.md#task-results",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
       "blocker": null
@@ -933,7 +936,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-06.md#task-results"
+        "docs/04-development/evidence/PHASE-06.md#task-results",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
       "blocker": null
@@ -1049,7 +1053,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-08.md#task-results"
+        "docs/04-development/evidence/PHASE-08.md#task-results",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
       "blocker": null
@@ -1121,7 +1126,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#implementation-and-architecture"
+        "docs/04-development/evidence/PHASE-09.md#implementation-and-architecture",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
       "blocker": null
@@ -1233,7 +1239,8 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1279,7 +1286,8 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1302,7 +1310,8 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
-        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate"
+        "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1327,7 +1336,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up"
+        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1377,7 +1387,8 @@
         "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility",
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11-screen-reader.md",
-        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review",
+        "docs/04-development/evidence/V0.2-CR-06.md"
       ],
       "commit": null,
       "blocker": "DGS-10 §10 live Windows screen-reader spot check pending."

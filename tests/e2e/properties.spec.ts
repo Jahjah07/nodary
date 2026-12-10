@@ -197,6 +197,24 @@ test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and ed
   await expect(fix.locator("path")).toHaveAttribute("fill", "#FFE8D1");
   await expect(start.locator("rect")).not.toHaveAttribute("stroke", "#334155");
 
+  const bold = inspector(page).getByRole("button", { name: "Bold", exact: true });
+  await select(page, ship);
+  await bold.press("Space");
+  await expect(renderedLabel(ship)).toHaveAttribute("font-weight", "bold");
+  await clickShape(page, ship);
+  await page.keyboard.down("Shift");
+  await clickShape(page, fix);
+  await page.keyboard.up("Shift");
+  await expect(bold).toHaveAttribute("aria-pressed", "mixed");
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await expect(renderedLabel(fix)).toHaveAttribute("font-weight", "bold");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(bold).toHaveAttribute("aria-pressed", "mixed");
+  await expect(renderedLabel(fix)).not.toHaveAttribute("font-weight", "bold");
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(renderedLabel(fix)).toHaveAttribute("font-weight", "bold");
+
   await link(page, start, review);
   const yes = await link(page, review, ship);
   await label(page, "Approved");

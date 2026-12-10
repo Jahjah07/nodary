@@ -4,7 +4,7 @@ import type { Rect } from "./graph";
 import { dashPattern, unionBounds } from "./routes";
 import type { Scene } from "./scene";
 import { fail, ok, type Result } from "./validation";
-import { diagramFont, iconVectors, visualOf } from "./visual";
+import { diagramFont, iconVectors, labelFont, visualOf } from "./visual";
 
 const encoder = new TextEncoder();
 const maximumDimension = 2_100_000;
@@ -13,7 +13,7 @@ const maximumElements = 100_000;
 type Tag = "svg" | "title" | "desc" | "g" | "rect" | "path" | "ellipse" | "line" | "circle" | "polyline" | "polygon" | "text" | "tspan";
 type Attr = "xmlns" | "width" | "height" | "viewBox" | "x" | "y" | "x1" | "y1" | "x2" | "y2" | "cx" | "cy" | "r" | "rx" | "ry" |
   "d" | "points" | "transform" | "fill" | "fill-opacity" | "stroke" | "stroke-width" | "stroke-linejoin" | "stroke-linecap" |
-  "stroke-dasharray" | "font-family" | "font-size" | "dominant-baseline" | "xml:space";
+  "stroke-dasharray" | "font-family" | "font-size" | "font-weight" | "font-style" | "dominant-baseline" | "xml:space";
 type Attributes = Partial<Record<Attr, string | number>>;
 type MeasuredNode = Scene["nodes"][number] | Scene["groups"][number];
 const vectorTags: ReadonlySet<string> = new Set(["rect", "line", "path", "ellipse", "circle"]);
@@ -88,7 +88,9 @@ export function serializeSvg(scene: Scene, title: string, pixels?: Size): Result
   type TextStyle = MeasuredNode["item"]["style"]["text"];
   function label(style: TextStyle, placements: readonly { text: string; x: number; y: number }[]) {
     if (!placements.length) return;
-    element("text", { fill: style.color, "font-family": diagramFont, "font-size": style.fontSize, "xml:space": "preserve" }, () => {
+    const { fontFamily, fontWeight, fontStyle } = labelFont(style);
+    element("text", { fill: style.color, "font-family": fontFamily, "font-size": style.fontSize, "xml:space": "preserve",
+      ...(fontWeight && { "font-weight": fontWeight }), ...(fontStyle && { "font-style": fontStyle }) }, () => {
       for (const { text, x, y } of placements) element("tspan", { x, y }, () => append(xml(text)));
     });
   }

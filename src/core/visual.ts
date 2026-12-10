@@ -1,4 +1,4 @@
-import type { Boundary, Edge, Node, Position, Size } from "./contracts";
+import type { Boundary, Edge, Node, Position, Size, TextStyle } from "./contracts";
 import type { Rect } from "./graph";
 import type { Immutable } from "./immutable";
 import { componentFor, componentRegistry } from "./registry";
@@ -7,10 +7,24 @@ import vectors from "./assets/lucide-vectors.json";
 type Item = Immutable<Node | Boundary>;
 export type HandleId = Edge["source"]["handleId"];
 export const diagramFont = "Arial, Liberation Sans, sans-serif";
+export const fontStacks = {
+  sans: diagramFont,
+  serif: "Times New Roman, Liberation Serif, serif",
+  mono: "Courier New, Liberation Mono, monospace",
+} satisfies Record<NonNullable<TextStyle["fontFamily"]>, string>;
+export const defaultTypography = { fontFamily: "sans", fontWeight: "normal", fontStyle: "normal" } as const;
+export type Typography = Pick<TextStyle, keyof typeof defaultTypography>;
+export function labelFont(style: Typography = {}) {
+  return {
+    fontFamily: fontStacks[style.fontFamily ?? defaultTypography.fontFamily],
+    fontWeight: style.fontWeight === "bold" ? "bold" : undefined,
+    fontStyle: style.fontStyle === "italic" ? "italic" : undefined,
+  } as const;
+}
 export const normals = { top: { x: 0, y: -1 }, right: { x: 1, y: 0 }, bottom: { x: 0, y: 1 }, left: { x: -1, y: 0 } } as const;
 type Ink = { left: number; right: number; ascent: number; descent: number };
-export type Measure = ((text: string, size: number) => number) &
-  { ink?(text: string, size: number): Ink | undefined };
+export type Measure = ((text: string, size: number, style?: Typography) => number) &
+  { ink?(text: string, size: number, style?: Typography): Ink | undefined };
 export const approximate: Measure = (text, size) => [...text].length * size * .55;
 export const inset = (box: Rect, s: number): Rect => ({ x: box.x + s, y: box.y + s, width: box.width - 2 * s, height: box.height - 2 * s });
 const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
@@ -62,19 +76,19 @@ export function visualOf(item: Item) {
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const words = new Intl.Segmenter(undefined, { granularity: "word" });
-export function measuredInk(text: string, size: number, measure: Measure) {
-  const advance = measure(text, size);
-  const ink = measure.ink?.(text, size) ?? { left: 0, right: advance, ascent: size * .75, descent: size * .2 };
+export function measuredInk(text: string, size: number, measure: Measure, style?: Typography) {
+  const advance = measure(text, size, style);
+  const ink = measure.ink?.(text, size, style) ?? { left: 0, right: advance, ascent: size * .75, descent: size * .2 };
   const left = Math.max(0, ink.left);
   return { ...ink, left, width: left + Math.max(advance, ink.right), right: Math.max(advance, ink.right) };
 }
 
-export function wrapLines(text: string, width: number, fontSize: number, measure: Measure) {
+export function wrapLines(text: string, width: number, fontSize: number, measure: Measure, style?: Typography) {
   const lines: string[] = [];
   let widthFits = true;
   for (const paragraph of text ? text.replaceAll("\t", "    ").split("\n") : []) {
     let line = "";
-    const fits = (value: string) => measuredInk(value, fontSize, measure).width <= width;
+    const fits = (value: string) => measuredInk(value, fontSize, measure, style).width <= width;
     for (const { segment: word } of words.segment(paragraph)) {
       if (fits(line + word)) { line += word; continue; }
       if (line) { lines.push(line); line = ""; }
@@ -90,8 +104,8 @@ export function wrapLines(text: string, width: number, fontSize: number, measure
   return { lines, widthFits };
 }
 
-export function lineMetrics(lines: readonly string[], fontSize: number, measure: Measure) {
-  const ink = lines.map((line) => measuredInk(line, fontSize, measure));
+export function lineMetrics(lines: readonly string[], fontSize: number, measure: Measure, style?: Typography) {
+  const ink = lines.map((line) => measuredInk(line, fontSize, measure, style));
   const ascent = Math.max(fontSize * .75, ...ink.map((line) => line.ascent));
   const descent = Math.max(fontSize * .2, ...ink.map((line) => line.descent));
   const lineHeight = Math.max(fontSize * 1.25, ascent + descent);
@@ -101,9 +115,10 @@ export function lineMetrics(lines: readonly string[], fontSize: number, measure:
 export function labelLayout(item: Item, measure: Measure = approximate) {
   const shape = visualOf(item);
   const text = "title" in item ? item.title : item.label;
-  const { fontSize, align } = item.style.text;
-  const { lines, widthFits } = wrapLines(text, shape.region.width, fontSize, measure);
-  const { ink, lineHeight, baseline } = lineMetrics(lines, fontSize, measure);
+  const style = item.style.text;
+  const { fontSize, align } = style;
+  const { lines, widthFits } = wrapLines(text, shape.region.width, fontSize, measure, style);
+  const { ink, lineHeight, baseline } = lineMetrics(lines, fontSize, measure, style);
   const height = lines.length * lineHeight;
   const statusFits = !shape.status || (measuredInk(shape.status.label, 11, measure).width + 25 <= shape.status.box.width && shape.status.box.height >= 13.75);
   const heightLimit = item.type === "general.boundary" ? item.size.height - 16 - item.style.strokeWidth : shape.region.height;

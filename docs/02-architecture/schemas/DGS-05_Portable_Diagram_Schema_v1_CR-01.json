@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DGS-05 portable diagram v1 — structural reference with CR-01",
-  "description": "Owner-approved CR-01 text amendment to the immutable v1 baseline. Retains schemaVersion 1. Canonical title trimming and exact UTC/identifier/color patterns follow DGS-05. Graph and registry invariants remain runtime checks.",
+  "title": "DGS-05 portable diagram v1 — working structural reference",
+  "description": "Includes CR-01 canonical text checks and the V0.2 whole-label typography amendment. Retains schemaVersion 1. Canonical title trimming and exact UTC/identifier/color patterns follow DGS-05. Graph and registry invariants remain runtime checks.",
   "type": "object",
   "properties": {
     "document": {
@@ -110,6 +110,15 @@
             "center",
             "right"
           ]
+        },
+        "fontFamily": {
+          "enum": ["sans", "serif", "mono"]
+        },
+        "fontWeight": {
+          "enum": ["normal", "bold"]
+        },
+        "fontStyle": {
+          "enum": ["normal", "italic"]
         }
       },
       "required": [

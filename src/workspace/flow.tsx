@@ -3,7 +3,7 @@
 import { ConnectionMode, EdgeLabelRenderer, Handle, Position as Port, ReactFlow, type Edge as FlowEdge, type EdgeProps, type Node as FlowNode, type NodeProps } from "@xyflow/react";
 import type { Boundary, Node, Position, Viewport } from "../core/contracts";
 import type { Immutable } from "../core/immutable";
-import { diagramFont, visualOf } from "../core/visual";
+import { visualOf } from "../core/visual";
 import { dashPattern } from "../core/routes";
 import { ComponentGraphic, DiagramLabel } from "./component-graphic";
 import type { Scene } from "./scene";
@@ -19,7 +19,7 @@ function DiagramObject({ data }: NodeProps<SceneNode>) {
     <ComponentGraphic item={item} selected={selected} label={data.label} hideTitle={frame} />
     {frame && item.title && <EdgeLabelRenderer><svg className="boundary-title-layer" data-frame-id={item.id}
       width={data.rect.width} height={data.rect.height} style={{ left: data.rect.x, top: data.rect.y, zIndex: 1 + data.layer }}>
-      <DiagramLabel style={item.style.text} layout={data.label} boundary />
+      <DiagramLabel style={item.style.text} placements={data.label.placements} className="frame-title" />
     </svg></EdgeLabelRenderer>}
     {visualOf(item).anchors.map(({ id, position }) => <Handle className="projection-port" key={id} id={id}
       type="source" position={ports[id]} isConnectable={false}
@@ -45,10 +45,7 @@ export function Connector({ data }: Pick<EdgeProps<SceneConnector>, "data">) {
       left: label.box.x, top: label.box.y, width: label.box.width, height: label.box.height,
     }} viewBox={`0 0 ${label.box.width} ${label.box.height}`}>
       <rect width={label.box.width} height={label.box.height} fill="white" />
-      <text fill={style.text.color} fontSize={style.text.fontSize} fontFamily={diagramFont}
-        xmlSpace="preserve">
-        {label.placements.map((line, i) => <tspan key={i} x={line.x} y={line.y}>{line.text}</tspan>)}
-      </text>
+      <DiagramLabel style={style.text} placements={label.placements} />
     </svg></EdgeLabelRenderer>}
   </>;
 }

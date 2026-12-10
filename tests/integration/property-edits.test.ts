@@ -72,6 +72,38 @@ test("CI-17 applies only a compatible mixed field and rejects values outside the
     issues: [{ code: "INVALID_TEXT", codePoint: "U+FFFF" }] });
 });
 
+test("CL-12 / CI-15 / CI-17 typography uses formatted metrics and rejects an invalid bulk edit atomically", () => {
+  const fixture = sampleDiagram();
+  const [node] = fixture.document.nodes;
+  const [edge] = fixture.document.edges;
+  node.label = "Fit test";
+  edge.label = "Connector labels";
+  const state = stateOf(fixture);
+  const measure: Measure = (text, size, style) => [...text].length * size * (style?.fontWeight === "bold" ? 2 : .55);
+  const dispatcher = componentDispatcher(measure);
+  const applyBold = (ids: string[]) => dispatcher.dispatch(state, {
+    type: "property", expectedGeneration: state.generation, payload: { ids, field: "text.fontWeight", value: "bold" },
+  });
+  const bold = applyBold([node.id, edge.id]);
+  expect(bold.status).toBe("committed");
+  expect(bold.state.history.past).toHaveLength(1);
+  expect(buildScene(bold.state.document, measure).nodes[0].label.lines.length).toBeGreaterThan(1);
+  expect(buildScene(bold.state.document, measure).edges[0].label!.lines.length).toBeGreaterThan(1);
+  const restored = dispatcher.undo(bold.state).state.document;
+  expect(restored).toMatchObject({ nodes: state.document.nodes, groups: state.document.groups, edges: state.document.edges });
+  expect(restored.nodes[0].style.text).toEqual(node.style.text);
+  expect(restored.edges[0].style.text).toEqual(edge.style.text);
+
+  const oversized = componentDispatcher((text, size, style) =>
+    style?.fontWeight === "bold" && text.includes("C") ? 240 : measure(text, size, style));
+  const rejected = oversized.dispatch(state, {
+    type: "property", expectedGeneration: state.generation,
+    payload: { ids: [node.id, edge.id], field: "text.fontWeight", value: "bold" },
+  });
+  expect(rejected).toMatchObject({ status: "rejected", issues: [{ code: "CONTENT_DOES_NOT_FIT" }] });
+  expect(rejected.state).toBe(state);
+});
+
 test("CL-14/15 exercises all architecture statuses and preserves the underlying custom paint", () => {
   const fixture = blankDiagram(id(0), "Status matrix", "architecture", new Date(0).toISOString());
   fixture.document.nodes = componentRegistry.components.filter(({ type }) => type.startsWith("arch."))

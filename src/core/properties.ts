@@ -3,10 +3,11 @@ import { expandParents, indexHierarchy, moveTransformRoots, resizeObject, type C
 import type { Immutable } from "./immutable";
 import { componentFor } from "./registry";
 import { fail, limits, ok } from "./validation";
-import { approximate, labelLayout, visualBounds, wrapLines, type Measure } from "./visual";
+import { approximate, defaultTypography, labelLayout, visualBounds, wrapLines, type Measure } from "./visual";
 
 export type PropertyItem = Immutable<Node | Boundary | Edge>;
-const commonStyles = ["stroke", "strokeWidth", "strokeStyle", "text.color", "text.fontSize", "text.align"] as const;
+const typographyFields = ["text.fontFamily", "text.fontWeight", "text.fontStyle"] as const;
+const commonStyles = ["stroke", "strokeWidth", "strokeStyle", "text.color", "text.fontSize", "text.align", ...typographyFields] as const;
 export type PropertyField = typeof commonStyles[number] | "fill" | "fillOpacity" | "label" |
   "status" | "route" | "arrows" | "x" | "y" | "width" | "height";
 export type PropertyEdit = { ids: readonly string[]; field: PropertyField; value: string | number };
@@ -14,7 +15,8 @@ export type PropertyEdit = { ids: readonly string[]; field: PropertyField; value
 export function propertyFields(item: PropertyItem, single: boolean): PropertyField[] {
   if ("source" in item) return [...commonStyles, "route", "arrows", ...(single ? ["label" as const] : [])];
   const component = componentFor(item.type);
-  return [...component.editableStyleFields, ...(component.supportsStatus ? ["status" as const] : []),
+  return [...component.editableStyleFields, ...(component.editableStyleFields.includes("text.fontSize") ? typographyFields : []),
+    ...(component.supportsStatus ? ["status" as const] : []),
     ...(single ? ["label", "x", "y"] as const : []),
     ...(single && component.resizable ? ["width", "height"] as const : [])];
 }
@@ -25,6 +27,9 @@ export function propertyValue(item: PropertyItem, field: PropertyField): string 
     case "text.color": return item.style.text.color;
     case "text.fontSize": return item.style.text.fontSize;
     case "text.align": return item.style.text.align;
+    case "text.fontFamily": return item.style.text.fontFamily ?? defaultTypography.fontFamily;
+    case "text.fontWeight": return item.style.text.fontWeight ?? defaultTypography.fontWeight;
+    case "text.fontStyle": return item.style.text.fontStyle ?? defaultTypography.fontStyle;
     case "x": case "y": return "position" in item ? item.position[field] : "";
     case "width": case "height": return "size" in item ? item.size[field] : "";
     case "status": return "status" in item ? item.status : "";
@@ -72,7 +77,8 @@ export function applyPropertyEdit(draft: DiagramDocument, edit: PropertyEdit, me
   if (!items.length || items.length !== ids.length || items.some((item) => !propertyFields(item, ids.length === 1).includes(field))) {
     return reject("This property is unavailable for the current selection.", "INVALID_CAPABILITY");
   }
-  if (items.every((item) => propertyValue(item, field) === value)) return ok(undefined);
+  const changed = items.filter((item) => propertyValue(item, field) !== value);
+  if (!changed.length) return ok(undefined);
   const metrics = containmentMetrics(measure);
   if (field === "x" || field === "y" || field === "width" || field === "height") {
     const item = items[0] as Node | Boundary;
@@ -102,14 +108,16 @@ export function applyPropertyEdit(draft: DiagramDocument, edit: PropertyEdit, me
     return ok(undefined);
   }
 
-  for (const item of items) {
+  for (const item of changed) {
     let target: object = item.style;
     let key: string = field;
     if (field === "label") { target = item; key = "title" in item ? "title" : "label"; }
     else if (field === "status" || field === "route" || field === "arrows") target = item;
     else if (field.startsWith("text.")) { target = item.style.text; key = field.slice(5); }
     const set = target as Record<string, string | number>;
-    set[key] = value;
+    if (target === item.style.text && defaultTypography[key as keyof typeof defaultTypography] === value) {
+      delete set[key];
+    } else set[key] = value;
   }
   const valid = parseStructure({ document: draft, viewport: null });
   if (!valid.ok) {
@@ -117,14 +125,14 @@ export function applyPropertyEdit(draft: DiagramDocument, edit: PropertyEdit, me
     return issue.code === "INVALID_FIELD" ? reject("Enter a supported value within the field’s range.") : valid;
   }
   const frames = new Set<string>();
-  const changesFit = ["label", "strokeWidth", "text.fontSize", "status"].includes(field);
+  const changesFit = ["label", "strokeWidth", "text.fontSize", "status", ...typographyFields].includes(field);
   if (!changesFit) return ok(undefined);
   const index = indexHierarchy(draft);
   if (!index.ok) return index;
-  for (const item of items) {
+  for (const item of changed) {
     if ("source" in item) {
-      if (!wrapLines(item.label, 232, item.style.text.fontSize, measure).widthFits) {
-        return reject("A label character cannot fit at this font size.", "CONTENT_DOES_NOT_FIT");
+      if (!wrapLines(item.label, 232, item.style.text.fontSize, measure, item.style.text).widthFits) {
+        return reject("A label character cannot fit with these font settings.", "CONTENT_DOES_NOT_FIT");
       }
       continue;
     }

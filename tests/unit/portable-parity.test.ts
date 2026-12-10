@@ -23,10 +23,22 @@ describe("DGS-05 DM-01–04/21, original fixtures and CR-01 reference parity", (
     verify(fixture, true);
   });
 
+  test("DGS-05 DM-03 preserves allowlisted V0.2 typography on all label types", () => {
+    const fixture = copy();
+    const { nodes, groups, edges } = fixture.document;
+    const formatting = { fontFamily: "mono", fontWeight: "bold", fontStyle: "italic" };
+    for (const item of [nodes[0], groups[0], edges[0]]) Object.assign(item.style.text, formatting);
+    verify(fixture, true);
+    expect(parseStructure(fixture)).toEqual({ ok: true, value: fixture });
+  });
+
   const variants: [string, (value: ReturnType<typeof copy>) => void][] = [
     ["unknown graph field", (value) => Object.assign(value.document.nodes[0], { measured: {} })],
     ["unknown envelope field", (value) => Object.assign(value, { history: [] })],
     ["unknown nested style", (value) => Object.assign(value.document.nodes[0].style.text, { font: "custom" })],
+    ["arbitrary font stack", (value) => Object.assign(value.document.nodes[0].style.text, { fontFamily: "url(https://example.test/font)" })],
+    ["invalid font weight", (value) => Object.assign(value.document.groups[0].style.text, { fontWeight: 700 })],
+    ["invalid font style", (value) => Object.assign(value.document.edges[0].style.text, { fontStyle: "oblique" })],
     ["wrong version", (value) => { value.document.schemaVersion = 2; }],
     ["invalid UUID variant", (value) => { value.document.id = "00000000-0000-4000-1000-000000000001"; }],
     ["UUID trailing newline", (value) => { value.document.id += "\n"; }],

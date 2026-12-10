@@ -129,9 +129,10 @@ export function halfPath(points: readonly Position[]) {
 
 export function edgeLabel(edge: Pick<Edge, "label" | "style">, points: readonly Position[], measure: Measure = approximate) {
   if (!edge.label) return null;
-  const { fontSize, align } = edge.style.text;
-  const { lines } = wrapLines(edge.label, 232, fontSize, measure);
-  const { ink, baseline, lineHeight } = lineMetrics(lines, fontSize, measure);
+  const style = edge.style.text;
+  const { fontSize, align } = style;
+  const { lines } = wrapLines(edge.label, 232, fontSize, measure, style);
+  const { ink, baseline, lineHeight } = lineMetrics(lines, fontSize, measure, style);
   const width = Math.max(...ink.map((line) => line.width)) + 8;
   const height = lines.length * lineHeight + 4;
   const center = halfPath(points);

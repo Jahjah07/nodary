@@ -49,36 +49,38 @@ export function EndpointDialog({ scene, editor, start, onEdge, close }: {
   }
 
   return <dialog ref={dialog} className="workspace-dialog" aria-labelledby="endpoint-title" onClose={close}>
-    <div className="dialog-heading"><h2 id="endpoint-title">{title}</h2></div>
-    <form ref={form} onSubmit={submit}>
-      {start.kind === "connect" && <label>Source point on {sourceName}
-        <select value={source.handleId} onChange={(event) => { setSource({ ...source, handleId: event.target.value as Endpoint["handleId"] }); setError(""); }}>
-          {handles.map((handle) => <option key={handle} value={handle}>{names[handle]}</option>)}
-        </select>
-      </label>}
-      <label>{start.kind === "connect" ? "Target component" : "Replacement component"}
-        <select value={target.nodeId} onChange={(event) => { setTarget({ ...target, nodeId: event.target.value }); setError(""); }}>
-          <option value="">Choose a component</option>
-          {eligible.map(({ item, rect }) => <option key={item.id} value={item.id}
-            disabled={item.id === (start.kind === "connect" ? source.nodeId :
-              editor.document.edges.find(({ id }) => id === start.id)?.[start.side === "source" ? "target" : "source"].nodeId)}>
-            {objectName(item, scene)} ({Math.round(rect.x)}, {Math.round(rect.y)})
-          </option>)}
-        </select>
-      </label>
-      <label>{start.kind === "connect" ? "Target point" : "Replacement point"}
-        <select disabled={!choices(target)} value={target.handleId}
-          onChange={(event) => { setTarget({ ...target, handleId: event.target.value as Endpoint["handleId"] }); setError(""); }}>
-          {handles.map((handle) => <option key={handle} value={handle}
-            disabled={!!target.nodeId && !candidateEdge(editor.document, targetEdit(draft, { ...target, handleId: handle })).ok}>
-            {names[handle]}
-          </option>)}
-        </select>
-      </label>
-      {(error || (validation && !validation.ok)) && <p role="alert">{error || (!validation?.ok && validation?.issues[0].message)}</p>}
+    <form ref={form} className="dialog-content" onSubmit={submit}>
+      <div className="dialog-heading"><h2 id="endpoint-title">{title}</h2></div>
+      <div className="dialog-body">
+        {start.kind === "connect" && <label>Source point on {sourceName}
+          <select value={source.handleId} onChange={(event) => { setSource({ ...source, handleId: event.target.value as Endpoint["handleId"] }); setError(""); }}>
+            {handles.map((handle) => <option key={handle} value={handle}>{names[handle]}</option>)}
+          </select>
+        </label>}
+        <label>{start.kind === "connect" ? "Target component" : "Replacement component"}
+          <select value={target.nodeId} onChange={(event) => { setTarget({ ...target, nodeId: event.target.value }); setError(""); }}>
+            <option value="">Choose a component</option>
+            {eligible.map(({ item, rect }) => <option key={item.id} value={item.id}
+              disabled={item.id === (start.kind === "connect" ? source.nodeId :
+                editor.document.edges.find(({ id }) => id === start.id)?.[start.side === "source" ? "target" : "source"].nodeId)}>
+              {objectName(item, scene)} ({Math.round(rect.x)}, {Math.round(rect.y)})
+            </option>)}
+          </select>
+        </label>
+        <label>{start.kind === "connect" ? "Target point" : "Replacement point"}
+          <select disabled={!choices(target)} value={target.handleId}
+            onChange={(event) => { setTarget({ ...target, handleId: event.target.value as Endpoint["handleId"] }); setError(""); }}>
+            {handles.map((handle) => <option key={handle} value={handle}
+              disabled={!!target.nodeId && !candidateEdge(editor.document, targetEdit(draft, { ...target, handleId: handle })).ok}>
+              {names[handle]}
+            </option>)}
+          </select>
+        </label>
+        {(error || (validation && !validation.ok)) && <p role="alert">{error || (!validation?.ok && validation?.issues[0].message)}</p>}
+      </div>
       <div className="dialog-actions">
         <button type="button" className="button" onClick={() => dialog.current?.close()}>Cancel</button>
-        <button type="submit" className="button primary" disabled={!validation?.ok}>{start.kind === "connect" ? "Connect" : "Reconnect"}</button>
+        <button type="submit" className="primary" disabled={!validation?.ok}>{start.kind === "connect" ? "Connect" : "Reconnect"}</button>
       </div>
     </form>
   </dialog>;

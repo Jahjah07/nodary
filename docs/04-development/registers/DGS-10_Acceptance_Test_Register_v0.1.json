@@ -29,7 +29,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance"
+        "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "defectIds": [],
       "commit": null,
@@ -1936,7 +1937,9 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#spacing-guides"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -2387,7 +2390,8 @@
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -2470,7 +2474,14 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-usage-ranking",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-side-alignment",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-snapping-to-guides"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -2498,7 +2509,9 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -2528,7 +2541,8 @@
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-07.md#ux-07-browser-verification",
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review"
+        "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "defectIds": [
         "NOD-11-03"
@@ -2562,7 +2576,13 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-05.md#acceptance",
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line",
+        "docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing",
+        "docs/04-development/evidence/V0.2-editor-usability.md#text-alignment-buttons"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -2648,7 +2668,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
         "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -2735,7 +2756,10 @@
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -2761,7 +2785,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "defectIds": [],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
@@ -2819,7 +2844,9 @@
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11-pilot.md",
         "docs/04-development/evidence/PHASE-11.md#accessibility-and-compatibility",
-        "docs/04-development/evidence/PHASE-11-screen-reader.md"
+        "docs/04-development/evidence/PHASE-11-screen-reader.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [
         "NOD-11-01",
@@ -2927,7 +2954,9 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "defectIds": [],
       "commit": null,
@@ -3562,7 +3591,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-library-follow-up"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3590,7 +3620,9 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-library-follow-up",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-usage-ranking"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -3871,7 +3903,9 @@
         "docs/04-development/evidence/PHASE-06.md#acceptance",
         "docs/04-development/evidence/PHASE-07.md#acceptance",
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4130,7 +4164,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11.md#consolidated-acceptance",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "defectIds": [],
       "commit": null,
@@ -4551,7 +4586,9 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#spacing-guides"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4582,7 +4619,8 @@
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
         "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4609,7 +4647,11 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-side-alignment",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-snapping-to-guides"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4636,7 +4678,10 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-04.md#acceptance-and-architecture",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-snapping-to-guides"
       ],
       "defectIds": [],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
@@ -4694,7 +4739,9 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4722,7 +4769,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -4750,7 +4798,9 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#acceptance",
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing",
+        "docs/04-development/evidence/V0.2-editor-usability.md#text-alignment-buttons"
       ],
       "defectIds": [],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
@@ -5175,7 +5225,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-03.md#acceptance-and-architecture",
         "docs/04-development/evidence/PHASE-08.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "defectIds": [],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
@@ -5633,7 +5684,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5660,7 +5712,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5687,7 +5740,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5713,7 +5767,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5740,7 +5795,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5767,7 +5823,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5793,7 +5850,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -5849,7 +5907,8 @@
       ],
       "evidence": [
         "docs/04-development/evidence/PHASE-09.md#acceptance-evidence",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-usage-ranking"
       ],
       "defectIds": [],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
@@ -6048,7 +6107,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -6076,7 +6136,9 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/PHASE-11-traceability.json"
+        "docs/04-development/evidence/PHASE-11-traceability.json",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -6135,7 +6197,10 @@
         "docs/04-development/evidence/PHASE-10.md#browser-and-export-evidence",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
         "docs/04-development/evidence/PHASE-11-traceability.json",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",

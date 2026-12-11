@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
+import { inspectorSummary } from "../inspector";
 
 test.use({ colorScheme: process.env.NODARY_COLOR_SCHEME === "dark" ? "dark" : "light" });
 
@@ -92,6 +93,25 @@ test("NFR-05 scans library, editor, properties, file dialogs and recovery states
   await picker.selectOption(first!);
   await expect(props.getByRole("button", { name: "Connect to…" })).toBeEnabled();
   await verify(props.getByRole("textbox", { name: "Label", exact: true }), "Properties label editor", true);
+  await verify(props.getByRole("combobox", { name: "Font family", exact: true }), "Font family", true);
+  const textAlignment = props.getByRole("group", { name: "Text alignment" });
+  const alignLeft = textAlignment.getByRole("button", { name: "Align left", exact: true });
+  await verify(alignLeft, "Text alignment button", true);
+  await alignLeft.press("Tab");
+  const alignCenter = textAlignment.getByRole("button", { name: "Align center", exact: true });
+  await expect(alignCenter).toBeFocused();
+  const alignmentFocus = await colors(alignCenter);
+  expect(alignmentFocus.outlineStyle).toBe("solid");
+  expect(contrast(alignmentFocus.outline, alignmentFocus.background)).toBeGreaterThanOrEqual(3);
+  await verify(page.getByRole("tab", { name: "Flowchart", exact: true }), "Palette category");
+  const summary = inspectorSummary(page, "Position & size");
+  await verify(summary, "Position & size disclosure");
+  await summary.press("Enter");
+  const summaryFocus = await colors(summary);
+  expect(summaryFocus.outlineStyle).toBe("solid");
+  expect(summaryFocus.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(contrast(summaryFocus.outline, summaryFocus.background)).toBeGreaterThanOrEqual(3);
+  await verify(props.getByRole("textbox", { name: "Width", exact: true }), "Expanded geometry field", true);
   const statuses = await page.locator(".diagram-node [data-status]").evaluateAll((items) => items.map((item) => ({
     label: item.querySelector("text")?.textContent, text: item.querySelector("text")!.getAttribute("fill")!,
     background: item.querySelector("rect")!.getAttribute("fill")!, marker: item.querySelector("circle")!.getAttribute("fill")!,
@@ -105,6 +125,14 @@ test("NFR-05 scans library, editor, properties, file dialogs and recovery states
     checks.push({ target: paint.label!, text, control });
   }
   await scan(page, info, "properties", violations);
+  await canvas.press("Enter");
+  const editLabel = page.getByRole("dialog", { name: "Edit label", exact: true });
+  await expect(editLabel.getByRole("textbox", { name: "Label", exact: true })).toBeFocused();
+  await verify(editLabel.getByRole("button", { name: "Apply", exact: true }), "Apply label");
+  await verify(editLabel.getByRole("button", { name: "Cancel", exact: true }), "Cancel label", true);
+  await scan(page, info, "edit-label", violations);
+  await page.keyboard.press("Escape");
+  await expect(canvas).toBeFocused();
   await props.getByRole("button", { name: "Connect to…" }).press("Enter");
   const connector = page.getByRole("dialog", { name: "Connect to…" });
   await expect(connector.getByLabel("Target component")).toBeVisible();
@@ -121,6 +149,7 @@ test("NFR-05 scans library, editor, properties, file dialogs and recovery states
   await page.keyboard.press("Escape");
   await expect(props.getByRole("button", { name: "Connect to…" })).toBeFocused();
   const exporter = button(page, "Export");
+  await verify(exporter, "Export toolbar button");
   await exporter.press("Enter");
   const exportDialog = page.getByRole("dialog", { name: "Export diagram" });
   await expect(exportDialog.getByLabel("Format")).toBeFocused();

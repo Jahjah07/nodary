@@ -1,7 +1,7 @@
 import Dexie, { type DexieOptions } from "dexie";
 import { z } from "zod";
 import { summaryOf, type DocumentRepository, type OpenDocument, type StoredDocument } from "../application/document-repository";
-import { idSchema, viewportSchema } from "../core/contracts";
+import { boundaryType, idSchema, nodeTypes, viewportSchema } from "../core/contracts";
 import { parsePortable } from "../core/graph";
 import { freeze } from "../core/immutable";
 import { fail, inspectJson, ok, type Issue, type IssueCode, type Result } from "../core/validation";
@@ -17,6 +17,7 @@ const blocked = issue("STORAGE_BLOCKED", "Storage is blocked by another tab. Clo
 const unavailable = issue("STORAGE_UNAVAILABLE", "Browser storage is unavailable. Check browser permissions and try again.");
 const corruptView = issue("INVALID_VIEWPORT", "The saved viewport is invalid. The diagram was fitted to the canvas.");
 const corruptPanels = issue("INVALID_PREFERENCE", "The saved panel preferences are invalid. Default panels are in use.");
+const corruptUsage = issue("INVALID_PREFERENCE", "The saved component counts are invalid. The component library is using its default order.");
 const rowSchema = z.strictObject({
   id: idSchema, title: z.string(), category: z.string(), schemaVersion: z.number(),
   createdAt: z.string(), updatedAt: z.string(), revision: z.number().int().positive(), content: z.unknown(),
@@ -24,6 +25,19 @@ const rowSchema = z.strictObject({
 const viewSchema = z.strictObject({ documentId: idSchema, viewport: viewportSchema });
 const panelsSchema = z.strictObject({ components: z.boolean(), properties: z.boolean() });
 const preferenceSchema = z.strictObject({ key: z.literal("panels"), value: panelsSchema });
+const usageKey = "component-usage";
+const componentTypeSchema = z.enum([...nodeTypes, boundaryType]);
+const usageSchema = z.strictObject({
+  key: z.literal(usageKey),
+  value: z.partialRecord(componentTypeSchema, z.number().int().nonnegative()),
+});
+
+function decodeUsage(raw: unknown): Result<z.infer<typeof usageSchema>["value"]> {
+  if (raw === undefined) return ok({});
+  if (inspectJson(raw)) return fail(corruptUsage);
+  const parsed = usageSchema.safeParse(raw);
+  return parsed.success ? ok(parsed.data.value) : fail(corruptUsage);
+}
 
 function decode(row: unknown, key?: string): Result<StoredDocument> {
   const parsed = rowSchema.safeParse(row);
@@ -201,6 +215,22 @@ export function createIndexedDocumentRepository(
         await db.table("preferences").put(parsed.data);
         return ok(undefined);
       });
+    },
+    getComponentUsage() {
+      return run(async (db) => decodeUsage(await db.table("preferences").get(usageKey)));
+    },
+    recordComponentUse(type) {
+      return run((db) => db.transaction("rw", db.table("preferences"), async () => {
+        if (!componentTypeSchema.safeParse(type).success) return fail(corruptUsage);
+        const table = db.table("preferences");
+        const usage = decodeUsage(await table.get(usageKey));
+        if (!usage.ok) return usage;
+        const count = usage.value[type] ?? 0;
+        if (count === Number.MAX_SAFE_INTEGER) return usage;
+        const value = { ...usage.value, [type]: count + 1 };
+        await table.put({ key: usageKey, value });
+        return ok(value);
+      }));
     },
   };
 }

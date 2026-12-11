@@ -4,7 +4,7 @@ import type { Rect } from "./graph";
 import { dashPattern, unionBounds } from "./routes";
 import type { Scene } from "./scene";
 import { fail, ok, type Result } from "./validation";
-import { diagramFont, iconVectors, labelFont, visualOf } from "./visual";
+import { diagramFont, iconVectors, labelFont, lineFont, visualOf, type LineTypography } from "./visual";
 
 const encoder = new TextEncoder();
 const maximumDimension = 2_100_000;
@@ -86,12 +86,17 @@ export function serializeSvg(scene: Scene, title: string, pixels?: Size): Result
   }
   const literal = (tag: Tag, value: string) => element(tag, {}, () => append(xml(value)));
   type TextStyle = MeasuredNode["item"]["style"]["text"];
-  function label(style: TextStyle, placements: readonly { text: string; x: number; y: number }[]) {
+  function label(style: TextStyle, placements: readonly { text: string; x: number; y: number; typography?: LineTypography | null }[]) {
     if (!placements.length) return;
     const { fontFamily, fontWeight, fontStyle } = labelFont(style);
     element("text", { fill: style.color, "font-family": fontFamily, "font-size": style.fontSize, "xml:space": "preserve",
       ...(fontWeight && { "font-weight": fontWeight }), ...(fontStyle && { "font-style": fontStyle }) }, () => {
-      for (const { text, x, y } of placements) element("tspan", { x, y }, () => append(xml(text)));
+      for (const { text, x, y, typography } of placements) {
+        const { fontFamily, fontWeight, fontStyle, fontSize } = lineFont(typography);
+        element("tspan", { x, y, ...(fontFamily && { "font-family": fontFamily }),
+          ...(fontWeight && { "font-weight": fontWeight }), ...(fontStyle && { "font-style": fontStyle }),
+          ...(fontSize !== undefined && { "font-size": fontSize }) }, () => append(xml(text)));
+      }
     });
   }
   let includesIcon = false;

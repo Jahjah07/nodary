@@ -9,7 +9,7 @@ import { benchmarkEnd, benchmarkStart } from "../application/benchmark";
 import { copyDiagram, createWithFreshIds, remapDiagram } from "../application/document-lifecycle";
 import { validatePortableFile } from "../application/portable-file";
 import { starterTemplates, type StartPoint } from "../application/starter-templates";
-import { summaryOf, type DocumentRepository, type DocumentSummary, type OpenDocument, type Panels } from "../application/document-repository";
+import { summaryOf, type ComponentUsage, type DocumentRepository, type DocumentSummary, type OpenDocument, type Panels } from "../application/document-repository";
 import { editSession, openSession, viewSession, type DocumentSession } from "../application/document-session";
 import type { CommandState, Outcome } from "../core/commands";
 import type { EdgeEdit } from "../core/edge-edits";
@@ -55,7 +55,10 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
   const [notice, setNotice] = useState("");
   const [warning, setWarning] = useState("");
   const [panelWarning, setPanelWarning] = useState("");
+  const [usageWarning, setUsageWarning] = useState("");
   const [panels, setPanels] = useState<Panels>(defaults);
+  const [componentUsage, setComponentUsage] = useState<ComponentUsage>({});
+  const usageUpdated = useRef(false);
   const panelEdited = useRef(false);
   const libraryRequest = useRef(0);
   const [sessionStore] = useState(() => createStore<EntryState>(() => ({ entry: undefined })));
@@ -74,6 +77,15 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
     if (!dirty) setNotice((current) => current === unfinishedDraft ? "" : current);
   }, []);
   const [blockedRoute, setBlockedRoute] = useState<string>();
+  const [discardRequest, setDiscardRequest] = useState<{ token: string; target?: string }>();
+  const discardDialog = useRef<HTMLDialogElement>(null);
+  const discardTrigger = useRef<HTMLButtonElement>(null);
+  const discardCancel = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!discardRequest) return;
+    discardDialog.current?.showModal();
+    discardCancel.current?.focus();
+  }, [discardRequest]);
   const viewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const queuedView = useRef<{ token: string; id: string; viewport: Viewport | null } | null>(null);
   const [reload, setReload] = useState(0);
@@ -99,6 +111,11 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
       if (!live || panelEdited.current) return;
       if (result.ok) setPanels(result.value ?? defaults);
       else if (result.issues[0].code === "INVALID_PREFERENCE") setPanelWarning(result.issues[0].message);
+    });
+    void repository.getComponentUsage?.().then((result) => {
+      if (!live || usageUpdated.current) return;
+      if (result.ok) setComponentUsage(result.value);
+      else if (result.issues[0].code === "INVALID_PREFERENCE") setUsageWarning(result.issues[0].message);
     });
     const unsubscribe = repository.onVersionChange?.((issue) => {
       setWarning(issue.message);
@@ -166,6 +183,7 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
     setNotice("");
     setWarning("");
     setBlockedRoute(undefined);
+    setDiscardRequest(undefined);
     setRoute(target);
     navigate(target);
   }
@@ -269,8 +287,21 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
 
   function edit(payload: ComponentEdit, selection: readonly string[] | undefined, expectedGeneration: number) {
     if (session?.editor.document.id === sampleId) return "Create a diagram to edit components.";
+    const generation = active()?.editor.generation;
     const issue = apply((state) => dispatcher.dispatch(state, { type: "component", payload, expectedGeneration }), selection);
-    return issue ?? sessionStore.getState().entry!.session!.editor;
+    if (issue !== null) return issue;
+    const editor = active()!.editor;
+    if (payload.kind === "insert" && editor.generation !== generation) {
+      void repository.recordComponentUse?.(payload.type).then((result) => {
+        if (result.ok) {
+          usageUpdated.current = true;
+          setComponentUsage(result.value);
+        }
+        setUsageWarning(result.ok ? "" : result.issues[0].code === "INVALID_PREFERENCE"
+          ? result.issues[0].message : "Component usage could not be saved to this browser.");
+      });
+    }
+    return editor;
   }
   function editEdge(payload: EdgeEdit, expectedGeneration: number) {
     if (session?.editor.document.id === sampleId) return "Create a diagram to edit connections.";
@@ -388,10 +419,7 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
       return null;
     } finally { setOperating(false); }
   }
-  async function reloadLatest() {
-    if (operation.current || !prepare()) return;
-    const current = active();
-    if (!current || (hasPendingContent(current) && !window.confirm("Discard your unsaved changes and reload the stored diagram?"))) return;
+  async function reloadLatest(current: DocumentSession) {
     setOperating(true);
     try {
       const result = await repository.open(current.editor.document.id);
@@ -404,6 +432,26 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
       accept(route);
       setReload((previous) => previous + 1);
     } finally { setOperating(false); }
+  }
+  function requestDiscard(trigger: HTMLButtonElement, target?: string) {
+    if (operation.current || !prepare()) return;
+    const current = active();
+    if (!current) return;
+    if (!target && !hasPendingContent(current)) {
+      void reloadLatest(current);
+      return;
+    }
+    discardTrigger.current = trigger;
+    setDiscardRequest({ token: current.token, target });
+  }
+  function discardChanges() {
+    const current = active();
+    const request = discardRequest;
+    discardDialog.current?.close();
+    if (!request || !current || current.token !== request.token || operation.current) return;
+    if (request.target) {
+      if (request.target === blockedRoute) void leave(request.target, false, true);
+    } else if (prepare()) void reloadLatest(current);
   }
   async function retry() {
     if (operation.current || !prepare()) return;
@@ -430,14 +478,15 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
     refresh={() => void refresh()} create={create} importDiagram={importDiagram} action={libraryAction} />;
   if (session) return <Editor key={session.token} session={session} onView={updateView} onEdit={edit} onEdge={editEdge} onHierarchy={editHierarchy}
     controls={controls} onDirty={updateDraftStatus} onLibrary={() => void leave("/")} onDocumentAction={editorAction} onBackup={backup} onExport={capture}
-    panelPreference={panels} onPanels={changePanels} busy={busy}
+    panelPreference={panels} onPanels={changePanels} componentUsage={componentUsage} busy={busy}
     recovery={<>
-      {(notice || warning || panelWarning) && <p className="storage-notice" role="status">{[notice, warning, panelWarning].filter(Boolean).join(" ")}</p>}
+      {(notice || warning || panelWarning || usageWarning) && <p className="storage-notice" role="status">
+        {[notice, warning, panelWarning, usageWarning].filter(Boolean).join(" ")}</p>}
       {(session.failure || blockedRoute) && <section className="storage-notice storage-recovery" aria-label="Storage recovery">
         <p role="alert">{session.issue?.message ?? "There are unsaved changes."} {blockedRoute && "Resolve the changes before leaving."}</p>
         <div className="document-actions">
           {session.failure === "conflict" ? <>
-            <button className="button" type="button" disabled={busy} onClick={() => void reloadLatest()}>Reload latest</button>
+            <button className="button" type="button" disabled={busy} onClick={(event) => requestDiscard(event.currentTarget)}>Reload latest</button>
             <button className="button" type="button" disabled={busy} onClick={() => void duplicateActive(true).then((problem) => {
               if (problem) setNotice(problem);
             })}>Save as independent copy</button>
@@ -447,11 +496,26 @@ export function Workspace({ initial, repository: provided }: { initial: "/" | "/
             setBlockedRoute(undefined);
             setNotice("Stayed in the editor. Your current diagram is still open.");
           }}>Stay in editor</button>
-          {blockedRoute && <button className="button" type="button" disabled={busy} onClick={() => {
-            if (window.confirm("Discard unsaved changes and leave this diagram?")) void leave(blockedRoute, false, true);
-          }}>Discard changes and leave</button>}
+          {blockedRoute && <button className="button" type="button" disabled={busy}
+            onClick={(event) => requestDiscard(event.currentTarget, blockedRoute)}>Discard changes and leave</button>}
         </div>
       </section>}
+      {discardRequest && <dialog ref={discardDialog} className="workspace-dialog" aria-labelledby="discard-title"
+        onClose={() => {
+          setDiscardRequest(undefined);
+          if (!operation.current) discardTrigger.current?.focus();
+        }}>
+        <form className="dialog-content" onSubmit={(event) => { event.preventDefault(); discardChanges(); }}>
+          <div className="dialog-heading"><h2 id="discard-title">Discard unsaved changes?</h2></div>
+          <div className="dialog-body"><p>{discardRequest.target
+            ? "Leave this diagram and discard the unsaved changes in this tab?"
+            : "Reload the saved diagram and discard the unsaved changes in this tab?"}</p></div>
+          <div className="dialog-actions">
+            <button ref={discardCancel} className="button" type="button" onClick={() => discardDialog.current?.close()}>Cancel</button>
+            <button className="primary danger" type="submit">{discardRequest.target ? "Discard and leave" : "Discard and reload"}</button>
+          </div>
+        </form>
+      </dialog>}
     </>}
     onHistory={(action) => session.editor.document.id === sampleId ? null : apply(dispatcher[action])}
     onProperty={(payload: PropertyEdit, expectedGeneration) => {

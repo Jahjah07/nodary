@@ -1,4 +1,5 @@
 import type { DiagramDocument, Viewport } from "../core/contracts";
+import type { ComponentType } from "../core/component-edits";
 import type { Immutable } from "../core/immutable";
 import type { Issue, Result } from "../core/validation";
 
@@ -8,6 +9,7 @@ export type DocumentSummary = Immutable<Pick<DiagramDocument, "id" | "title" | "
 export type StoredDocument = DocumentSummary & { readonly content: Immutable<DiagramDocument> };
 export type OpenDocument = { readonly record: StoredDocument; readonly viewport: Viewport | null; readonly warning?: Issue };
 export type Panels = { components: boolean; properties: boolean };
+export type ComponentUsage = Partial<Record<ComponentType, number>>;
 
 // DGS-05 §12 / DGS-08 §3. Repository revisions never enter portable graph data or history.
 export interface DocumentRepository {
@@ -20,6 +22,8 @@ export interface DocumentRepository {
   saveViewport(id: string, viewport: Viewport | null): Promise<Result<void>>;
   getPanels?(): Promise<Result<Panels | undefined>>;
   savePanels?(value: Panels): Promise<Result<void>>;
+  getComponentUsage?(): Promise<Result<ComponentUsage>>;
+  recordComponentUse?(type: ComponentType): Promise<Result<ComponentUsage>>;
   onVersionChange?(callback: (issue: Issue) => void): () => void;
 }
 

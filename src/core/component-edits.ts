@@ -13,7 +13,7 @@ export type ComponentType = Component["type"];
 export type SettingsKey = "gridVisible" | "snapToGrid";
 export type ComponentEdit =
   | { kind: "insert"; type: ComponentType; id: string; position: Position }
-  | { kind: "move"; ids: readonly string[]; reference: string; delta: Position; alignedAxis?: keyof Position }
+  | { kind: "move"; ids: readonly string[]; reference: string; delta: Position; alignedAxes?: readonly (keyof Position)[] }
   | { kind: "nudge"; ids: readonly string[]; reference: string; delta: Position }
   | { kind: "resize"; id: string; rect: Rect };
 
@@ -33,16 +33,19 @@ export function insertionPosition(type: ComponentType, world: Position, hotspot:
 
 export const resizeHandles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 export type ResizeHandle = typeof resizeHandles[number];
-export function resizeRect(rect: Rect, handle: ResizeHandle, delta: Position, square: boolean, snap: boolean): Rect {
+export function resizeRect(rect: Rect, handle: ResizeHandle, delta: Position, square: boolean, snap: boolean,
+  targets?: Partial<Position>): Rect {
   const left = handle.includes("w"), right = handle.includes("e"), top = handle.includes("n"), bottom = handle.includes("s");
   const fixedX = left ? rect.x + rect.width : rect.x;
   const fixedY = top ? rect.y + rect.height : rect.y;
   const moving = { x: (left ? rect.x : rect.x + rect.width) + delta.x, y: (top ? rect.y : rect.y + rect.height) + delta.y };
   const point = snap ? snapWorld(moving) : moving;
-  let width = left ? fixedX - point.x : right ? point.x - fixedX : rect.width;
-  let height = top ? fixedY - point.y : bottom ? point.y - fixedY : rect.height;
+  const edgeX = targets?.x ?? point.x, edgeY = targets?.y ?? point.y;
+  let width = left ? fixedX - edgeX : right ? edgeX - fixedX : rect.width;
+  let height = top ? fixedY - edgeY : bottom ? edgeY - fixedY : rect.height;
   if (square) {
-    const size = Math.abs(delta.x) >= Math.abs(delta.y) ? width : height;
+    const useWidth = targets?.x !== undefined || (targets?.y === undefined && Math.abs(delta.x) >= Math.abs(delta.y));
+    const size = useWidth ? width : height;
     width = height = size;
   }
   return { x: left ? fixedX - width : rect.x, y: top ? fixedY - height : rect.y, width, height };
@@ -80,8 +83,8 @@ export function componentDispatcher(measure?: Measure) {
         const delta = { ...edit.delta };
         if (edit.kind === "move" && draft.settings.snapToGrid && (delta.x || delta.y)) {
           const point = snapWorld({ x: reference.world.x + delta.x, y: reference.world.y + delta.y });
-          if (edit.alignedAxis !== "x") delta.x = point.x - reference.world.x;
-          if (edit.alignedAxis !== "y") delta.y = point.y - reference.world.y;
+          if (!edit.alignedAxes?.includes("x")) delta.x = point.x - reference.world.x;
+          if (!edit.alignedAxes?.includes("y")) delta.y = point.y - reference.world.y;
         }
         if (!delta.x && !delta.y) return ok(undefined);
         result = moveTransformRoots(draft, edit.ids, delta, metrics);

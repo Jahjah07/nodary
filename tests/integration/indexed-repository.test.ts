@@ -76,6 +76,27 @@ test("PE-21 distinguishes corrupt rows, invalid views and invalid allowlisted pr
   repository.close();
 });
 
+test("DGS-08 component counts accumulate across transactions and preserve invalid preferences", async () => {
+  const { repository, raw, dependencies } = fixture();
+  const peer = createIndexedDocumentRepository("test-documents", dependencies);
+  expect(value(await repository.getComponentUsage!())).toEqual({});
+  value(await repository.savePanels!({ components: false, properties: true }));
+  const increments = await Promise.all([
+    repository.recordComponentUse!("flow.process"), peer.recordComponentUse!("flow.process"), peer.recordComponentUse!("general.boundary"),
+  ]);
+  increments.forEach(value);
+  expect(value(await peer.getComponentUsage!())).toEqual({ "flow.process": 2, "general.boundary": 1 });
+  expect(value(await peer.getPanels!())).toEqual({ components: false, properties: true });
+  for (const invalid of [{ "flow.process": -1 }, { unknown: 3 }, { "flow.process": Number.MAX_SAFE_INTEGER + 1 }]) {
+    const record = { key: "component-usage", value: invalid };
+    await raw.table("preferences").put(record);
+    expect(await repository.getComponentUsage!()).toMatchObject(fault("INVALID_PREFERENCE"));
+    expect(await peer.recordComponentUse!("flow.process")).toMatchObject(fault("INVALID_PREFERENCE"));
+    expect(await raw.table("preferences").get(record.key)).toEqual(record);
+  }
+  raw.close(); repository.close(); peer.close();
+});
+
 test("PE-04/27 validates a complete remap and writes only the portable backup envelope", () => {
   const source = value(parsePortable(architecture));
   let counter = 0;

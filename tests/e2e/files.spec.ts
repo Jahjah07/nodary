@@ -1,3 +1,4 @@
+import { openInspectorSection } from "../inspector";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { expect, firefox, test, type Page, type TestInfo } from "@playwright/test";
@@ -200,6 +201,7 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
     await label.fill(value);
     await label.press("Control+Enter");
     await expect(label).toHaveValue(value);
+    await openInspectorSection(page, "Position & size");
     const x = page.getByRole("textbox", { name: "X", exact: true });
     await x.fill("-170");
     await x.press("Enter");
@@ -403,6 +405,7 @@ test("CL-18/19 / PE-31 all production registry types share SVG and PNG paint", a
   for (const type of ["flow.process", "flow.decision", "arch.server", "arch.database"]) {
     await expect(page.locator(`.projection [data-component="${type}"]`)).toHaveCount(1);
   }
+  await expect(edges(page)).toHaveCount(fixture.document.edges.length);
   const routes = await edges(page).evaluateAll((items) => items.map((item) =>
     [item.getAttribute("points"), item.getAttribute("stroke-dasharray")]));
   const marks = await page.locator("[data-edge-arrow]").count();
@@ -452,6 +455,7 @@ test("PE-34/36 reports explicit 1× fallback and produces the same PNG at differ
   await modal.getByRole("button", { name: "Close", exact: true }).click();
   await pick(page, "Insert Process").click();
   await pick(page, "Insert Decision").click();
+  await openInspectorSection(page, "Position & size");
   const x = page.getByRole("textbox", { name: "X", exact: true });
   await x.fill("4800");
   await x.press("Enter");
@@ -524,6 +528,7 @@ test("PE-28/35 retains the captured graph and keeps one native allocation while 
   const decision = page.locator('.projection [data-component="flow.decision"]');
   const decisionId = (await decision.locator("..").getAttribute("data-id"))!;
   await page.getByRole("combobox", { name: "Find an object" }).selectOption(decisionId);
+  await openInspectorSection(page, "Position & size");
   const x = page.getByRole("textbox", { name: "X", exact: true });
   await x.fill("60");
   await x.press("Enter");

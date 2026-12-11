@@ -104,6 +104,34 @@ test("CL-12 / CI-15 / CI-17 typography uses formatted metrics and rejects an inv
   expect(rejected.state).toBe(state);
 });
 
+test("CL-12 / CI-15 line formatting wraps with measured weight and survives edits to nearby lines", () => {
+  const fixture = sampleDiagram();
+  const node = fixture.document.nodes[0];
+  const state = stateOf(fixture);
+  const measure: Measure = (text, size, style) => text.length * size * (style?.fontWeight === "bold" ? 2 : .55);
+  const dispatcher = componentDispatcher(measure);
+  const apply = (current: CommandState, value: string, lineStyles?: PropertyEdit["lineStyles"]) =>
+    dispatcher.dispatch(current, { type: "property", expectedGeneration: current.generation,
+      payload: { ids: [node.id], field: "label", value, lineStyles } });
+  const heading = { fontWeight: "bold", fontSize: 22 } as const;
+  const details = { fontFamily: "serif", fontSize: 11.5 } as const;
+  const edited = apply(state, "Long bold heading\nDetails", [heading, details]);
+  expect(edited.status).toBe("committed");
+  const styled = edited.state.document.nodes[0];
+  const layout = labelLayout(styled, measure);
+  expect(layout.fits).toBe(true);
+  expect(layout.placements.length).toBeGreaterThan(2);
+  expect(layout.placements.slice(0, -1).every(({ typography }) => typography?.fontWeight === "bold" && typography.fontSize === 22)).toBe(true);
+  expect(layout.placements.at(-1)).toMatchObject({ text: "Details", typography: details, width: 7 * 11.5 * .55 });
+  expect(layout.height).toBe((layout.lines.length - 1) * 22 * 1.25 + 11.5 * 1.25);
+  expect(dispatcher.undo(edited.state).state.document.nodes[0]).toEqual(state.document.nodes[0]);
+  const inserted = apply(edited.state, "Long bold heading\nNew line\nDetails");
+  expect(inserted.state.document.nodes[0].style.text.lineStyles).toEqual([heading, null, details]);
+  expect(apply(inserted.state, "Long bold heading").state.document.nodes[0].style.text.lineStyles).toEqual([heading]);
+  expect(apply(state, "One line", [null, { fontWeight: "bold" }])).toMatchObject({ status: "rejected", state });
+  expect(apply(state, "One line", [{ fontSize: 73 }])).toMatchObject({ status: "rejected", state });
+});
+
 test("CL-14/15 exercises all architecture statuses and preserves the underlying custom paint", () => {
   const fixture = blankDiagram(id(0), "Status matrix", "architecture", new Date(0).toISOString());
   fixture.document.nodes = componentRegistry.components.filter(({ type }) => type.startsWith("arch."))

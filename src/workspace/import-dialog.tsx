@@ -60,22 +60,28 @@ export function ImportDialog({ disabled, save }: { disabled: boolean; save(value
     } finally { writing.current = false; setBusy(false); }
   }
   return <>
-    <button ref={trigger} type="button" className="button" disabled={disabled} onClick={() => { reset(); dialog.current?.showModal(); }}>
+    <button ref={trigger} type="button" className="button" disabled={disabled} onClick={() => {
+      reset();
+      dialog.current?.showModal();
+      picker.current?.focus();
+    }}>
       <FileUp size={16} /> Import JSON
     </button>
     <dialog ref={dialog} className="workspace-dialog" aria-labelledby="import-title"
       onCancel={(event) => { if (writing.current) event.preventDefault(); }}
       onClose={() => { reset(); trigger.current?.focus(); }}>
-      <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-        <h2 id="import-title">Import JSON</h2>
-        <p>Import a portable JSON file up to 10 MiB into a separate local diagram.</p>
-        <label>JSON file<input ref={picker} type="file" accept=".json,application/json" disabled={busy}
-          onChange={(event) => void validate(event.target.files?.[0])} /></label>
-        {status && <p role="status">{status}</p>}
-        {issues.length > 0 && <div role="alert"><ul className="file-diagnostics">
-          {issues.map(({ code, path, message }, i) => <li key={i}>{path.length ? `${diagnosticPath(path)} · ` : ""}{code} · {message}</li>)}
-        </ul></div>}
-        {failure && <p role="alert">{failure}</p>}
+      <form className="dialog-content" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+        <div className="dialog-heading"><h2 id="import-title">Import JSON</h2></div>
+        <div className="dialog-body">
+          <p>Import a portable JSON file up to 10 MiB into a separate local diagram.</p>
+          <label>JSON file<input ref={picker} type="file" accept=".json,application/json" disabled={busy}
+            onChange={(event) => void validate(event.target.files?.[0])} /></label>
+          {status && <p role="status">{status}</p>}
+          {issues.length > 0 && <div role="alert"><ul className="file-diagnostics">
+            {issues.map(({ code, path, message }, i) => <li key={i}>{path.length ? `${diagnosticPath(path)} · ` : ""}{code} · {message}</li>)}
+          </ul></div>}
+          {failure && <p role="alert">{failure}</p>}
+        </div>
         <div className="dialog-actions">
           <button type="button" className="button" disabled={busy} onClick={() => { reset(); dialog.current?.close(); }}>Cancel</button>
           <button type="submit" className="primary" disabled={busy || !snapshot}>Import diagram</button>

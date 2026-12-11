@@ -27,7 +27,10 @@ describe("DGS-05 DM-01–04/21, original fixtures and CR-01 reference parity", (
     const fixture = copy();
     const { nodes, groups, edges } = fixture.document;
     const formatting = { fontFamily: "mono", fontWeight: "bold", fontStyle: "italic" };
-    for (const item of [nodes[0], groups[0], edges[0]]) Object.assign(item.style.text, formatting);
+    nodes[0].label = groups[0].title = edges[0].label = "Heading\nDetails";
+    for (const item of [nodes[0], groups[0], edges[0]]) {
+      Object.assign(item.style.text, formatting, { lineStyles: [null, { fontWeight: "normal", fontSize: 12.5 }] });
+    }
     verify(fixture, true);
     expect(parseStructure(fixture)).toEqual({ ok: true, value: fixture });
   });
@@ -39,6 +42,8 @@ describe("DGS-05 DM-01–04/21, original fixtures and CR-01 reference parity", (
     ["arbitrary font stack", (value) => Object.assign(value.document.nodes[0].style.text, { fontFamily: "url(https://example.test/font)" })],
     ["invalid font weight", (value) => Object.assign(value.document.groups[0].style.text, { fontWeight: 700 })],
     ["invalid font style", (value) => Object.assign(value.document.edges[0].style.text, { fontStyle: "oblique" })],
+    ["arbitrary line font", (value) => Object.assign(value.document.nodes[0].style.text, { lineStyles: [{ fontFamily: "remote" }] })],
+    ["out-of-range line font size", (value) => Object.assign(value.document.edges[0].style.text, { lineStyles: [{ fontSize: 73 }] })],
     ["wrong version", (value) => { value.document.schemaVersion = 2; }],
     ["invalid UUID variant", (value) => { value.document.id = "00000000-0000-4000-1000-000000000001"; }],
     ["UUID trailing newline", (value) => { value.document.id += "\n"; }],

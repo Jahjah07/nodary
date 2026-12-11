@@ -131,14 +131,14 @@ export function edgeLabel(edge: Pick<Edge, "label" | "style">, points: readonly 
   if (!edge.label) return null;
   const style = edge.style.text;
   const { fontSize, align } = style;
-  const { lines } = wrapLines(edge.label, 232, fontSize, measure, style);
-  const { ink, baseline, lineHeight } = lineMetrics(lines, fontSize, measure, style);
+  const { lines, lineStyles } = wrapLines(edge.label, 232, fontSize, measure, style);
+  const { ink, baselines, height: textHeight } = lineMetrics(lines, fontSize, measure, style, lineStyles);
   const width = Math.max(...ink.map((line) => line.width)) + 8;
-  const height = lines.length * lineHeight + 4;
+  const height = textHeight + 4;
   const center = halfPath(points);
   const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
   const available = width - 8;
-  const placements = lines.map((text, i) => ({ text, x: 4 + ink[i].left +
-    (available - ink[i].width) * (align === "left" ? 0 : align === "right" ? 1 : .5), y: 2 + baseline + i * lineHeight }));
-  return { box, lines, placements, lineHeight, align };
+  const placements = lines.map((text, i) => ({ text, typography: lineStyles[i], x: 4 + ink[i].left +
+    (available - ink[i].width) * (align === "left" ? 0 : align === "right" ? 1 : .5), y: 2 + baselines[i] }));
+  return { box, lines, placements, align };
 }

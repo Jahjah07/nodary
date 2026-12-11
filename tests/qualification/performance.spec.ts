@@ -1,3 +1,4 @@
+import { openInspectorSection } from "../inspector";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 import fixture from "../fixtures/benchmark/DGS-10_Reference_Benchmark_100N_150E_v1.json";
@@ -165,6 +166,7 @@ test("DGS-10 PF-01–09 production reference qualification", async ({ browser, c
     const nodeId = await node.locator("..").getAttribute("data-id");
     const picker = page.getByRole("combobox", { name: "Find an object" });
     await picker.selectOption(nodeId!);
+    await openInspectorSection(page, "Position & size");
     const x = page.getByRole("textbox", { name: "X", exact: true });
     const baseline = Number(await x.inputValue());
     for (let i = -warmups; i < measured; i++) {
@@ -232,6 +234,7 @@ test("DGS-10 PF-10 uses equal graph and history checkpoints for retained heap", 
   }
   async function cycle() {
     await page.getByRole("combobox", { name: "Find an object" }).selectOption(nodeId);
+    await openInspectorSection(page, "Position & size");
     const x = page.getByRole("textbox", { name: "X", exact: true });
     const original = await x.inputValue();
     await x.fill(String(Number(original) + 1));

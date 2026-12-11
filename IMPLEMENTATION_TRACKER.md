@@ -5,7 +5,7 @@
 - Tasks completed: 50/56. Phases passed: 11/13.
 - Mandatory scenarios passed: 204/205. UX-17 is blocked on human verification. All 13 conditional scenarios are documented as non-applicable.
 - Spikes passed: 8/8. Release gates passed: 5/10.
-- V0.1 internal connected-editor milestone achieved under owner-approved CR-05. V0.2 now includes CR-06 label typography. The earlier checksummed checkpoint predates this change. Phase 11 qualification is blocked. [CR-06 revalidation](docs/04-development/evidence/V0.2-CR-06.md)
+- V0.1 internal connected-editor milestone achieved under owner-approved CR-05. V0.2 includes CR-06 typography, CR-07 per-line formatting and the editor usability pass. The earlier checksummed checkpoint predates these changes. Phase 11 qualification is blocked. [CR-06 revalidation](docs/04-development/evidence/V0.2-CR-06.md) · [Editor usability revalidation](docs/04-development/evidence/V0.2-editor-usability.md)
 
 | Phase | Title | Tasks | Implementation | Gate |
 |---|---|---:|---|---|
@@ -48,16 +48,16 @@
 | T-03-02 | React Flow projection adapter | Implemented | Pass, canonical IDs and parent-local projection | [Phase 03 evidence](docs/04-development/evidence/PHASE-03.md) |
 | T-03-03 | Viewport navigation and grid | Implemented | Pass, real browser pan/zoom and viewport controls | [Phase 03 evidence](docs/04-development/evidence/PHASE-03.md) |
 | T-03-04 | Selection and hit testing | Implemented | Pass, real browser selection and marquee | [Phase 03 evidence](docs/04-development/evidence/PHASE-03.md) |
-| T-03-05 | Keyboard/focus controller and responsive shell | Implemented | Pass, keyboard scope and responsive drawers | [Phase 03 evidence](docs/04-development/evidence/PHASE-03.md) |
+| T-03-05 | Keyboard/focus controller and responsive shell | Implemented | Pass, keyboard scope and responsive drawers | [Phase 03 evidence](docs/04-development/evidence/PHASE-03.md) · [Popup revalidation](docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts) |
 | T-04-01 | Component registry and local assets | Implemented | Pass, 29 canonical defaults and 14 licensed local vectors | [Phase 04 evidence](docs/04-development/evidence/PHASE-04.md) |
 | T-04-02 | Shared primitive geometry and scene | Implemented | Pass, exact primitives and 104 cardinal anchors | [Phase 04 evidence](docs/04-development/evidence/PHASE-04.md) |
-| T-04-03 | Component library insertion | Implemented | Pass, offline keyboard insertion and verified native click/drag | [Phase 04 evidence](docs/04-development/evidence/PHASE-04.md) |
-| T-04-04 | Move and resize interactions | Implemented | Pass, previews, fixed sides, circle constraints and atomic history | [Phase 04 evidence](docs/04-development/evidence/PHASE-04.md) |
+| T-04-03 | Component library insertion | Implemented | Pass, offline keyboard insertion and verified native click/drag | [Phase 04 evidence](docs/04-development/evidence/PHASE-04.md) · [Component library follow-up](docs/04-development/evidence/V0.2-editor-usability.md#component-library-follow-up) · [Usage ranking](docs/04-development/evidence/V0.2-editor-usability.md#component-usage-ranking) |
+| T-04-04 | Move and resize interactions | Implemented | Pass, previews, fixed sides, circle constraints and atomic history | [Phase 04 evidence](docs/04-development/evidence/PHASE-04.md) · [Alignment](docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides) · [Spacing](docs/04-development/evidence/V0.2-editor-usability.md#spacing-guides) · [Resize snapping](docs/04-development/evidence/V0.2-editor-usability.md#resize-snapping-to-guides) |
 | T-05-01 | Edge creation and graph constraints | Implemented | Pass, pointer and keyboard connect with canonical validation | [Phase 05 evidence](docs/04-development/evidence/PHASE-05.md) |
 | T-05-02 | Shared route and marker geometry | Implemented | Pass, 16 cardinal pairs, degeneracy, markers and labels | [Phase 05 evidence](docs/04-development/evidence/PHASE-05.md) |
 | T-05-03 | Edge renderer and reconnection | Implemented | Pass, both endpoint controls, cancellation and live attachment | [Phase 05 evidence](docs/04-development/evidence/PHASE-05.md) |
-| T-06-01 | Contextual properties and styles | Implemented | Pass, validated fields and mixed-value bulk transactions | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) |
-| T-06-02 | Text layout and content fit | Implemented | Pass, measured Unicode layout, atomic growth and invalid-resize rejection | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) |
+| T-06-01 | Contextual properties and styles | Implemented | Pass, validated fields and mixed-value bulk transactions | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) · [Inline property editing](docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing) · [Text alignment](docs/04-development/evidence/V0.2-editor-usability.md#text-alignment-buttons) |
+| T-06-02 | Text layout and content fit | Implemented | Pass, measured Unicode and mixed-size layout, atomic growth and invalid-resize rejection | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) · [Per-line formatting](docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography) · [Font size](docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line) |
 | T-06-03 | Architecture status and boundary title controls | Implemented | Pass, four statuses, title fitting and opacity | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) |
 | T-07-01 | Boundary scene and nesting | Implemented | Pass, nested rendering and live cross-boundary routing in Chrome and Edge | [Phase 07 evidence](docs/04-development/evidence/PHASE-07.md#task-results) |
 | T-07-02 | Group and explicit reparent operations | Implemented | Pass, sibling grouping and explicit world-preserving membership | [Phase 07 evidence](docs/04-development/evidence/PHASE-07.md#task-results) |
@@ -68,7 +68,7 @@
 | T-08-03 | End-to-end editor regression | Implemented | Pass, flowchart and nested architecture regression in Chrome, Edge and Chromium | [Phase 08 evidence](docs/04-development/evidence/PHASE-08.md#task-results) |
 | T-09-01 | Dexie repository and lifecycle | Implemented | Pass, durable library actions, independent copies, reload and atomic rollback | [Phase 09 evidence](docs/04-development/evidence/PHASE-09.md) |
 | T-09-02 | Autosave coordinator | Implemented | Pass, deadline scheduling, immutable saves, latest-generation retry and durable undo/redo | [Phase 09 evidence](docs/04-development/evidence/PHASE-09.md) |
-| T-09-03 | Cross-tab conflict and recovery | Implemented | Pass, one writer wins, no stale deletion or resurrection, guarded navigation | [Phase 09 evidence](docs/04-development/evidence/PHASE-09.md) |
+| T-09-03 | Cross-tab conflict and recovery | Implemented | Pass, one writer wins, no stale deletion or resurrection, guarded navigation | [Phase 09 evidence](docs/04-development/evidence/PHASE-09.md) · [Popup revalidation](docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts) |
 | T-09-04 | Viewport, upgrades and failure handling | Implemented | Pass, independent view writes and safe version and corruption handling | [Phase 09 evidence](docs/04-development/evidence/PHASE-09.md) |
 | T-09-05 | Editable backup recovery integration | Implemented | Pass, real browser JSON download from the latest graph after save failure | [Phase 09 evidence](docs/04-development/evidence/PHASE-09.md#editable-backup-evidence) |
 | T-10-01 | Bounded JSON import and portable export | Implemented | Pass, strict input checks, independent IDs, atomic import and native JSON round trips | [Phase 10 evidence](docs/04-development/evidence/PHASE-10.md) |

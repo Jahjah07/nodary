@@ -119,6 +119,21 @@
         },
         "fontStyle": {
           "enum": ["normal", "italic"]
+        },
+        "lineStyles": {
+          "description": "Optional typography overrides indexed by explicit newline-delimited label line. The array cannot refer beyond the label's line count.",
+          "type": "array",
+          "maxItems": 1001,
+          "items": {
+            "type": ["object", "null"],
+            "properties": {
+              "fontFamily": { "enum": ["sans", "serif", "mono"] },
+              "fontWeight": { "enum": ["normal", "bold"] },
+              "fontStyle": { "enum": ["normal", "italic"] },
+              "fontSize": { "type": "number", "minimum": 8, "maximum": 72 }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "required": [

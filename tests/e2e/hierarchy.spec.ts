@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { openInspectorSection } from "../inspector";
 
 test.use({ viewport: { width: 1600, height: 1060 } });
 const canvas = (page: Page) => page.getByRole("region", { name: "Diagram canvas" });
@@ -24,6 +25,8 @@ async function open(page: Page, name: string) {
   await expect(canvas(page)).toBeVisible();
 }
 async function setField(page: Page, name: string, value: string | number) {
+  if (["X", "Y", "Width", "Height"].includes(name)) await openInspectorSection(page, "Position & size");
+  if (name === "Fill colour") await openInspectorSection(page, "Appearance");
   const locator = field(page, name);
   await locator.fill(String(value));
   await locator.press(name === "Boundary title" || name === "Label" ? "Control+Enter" : "Enter");
@@ -59,6 +62,7 @@ async function shiftClick(page: Page, locator: Locator) {
 async function group(page: Page, a: string, b: string, title: string) {
   await picker(page).selectOption(a);
   await shiftClick(page, item(page, b));
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Group selection").click();
   const selected = frames(page).and(page.locator("[data-selected='true']"));
   await expect(selected).toHaveCount(1);
@@ -67,6 +71,7 @@ async function group(page: Page, a: string, b: string, title: string) {
 }
 async function reparent(page: Page, id: string, parentId: string) {
   await picker(page).selectOption(id);
+  await openInspectorSection(page, "Hierarchy");
   await parentPicker(page).selectOption(parentId);
   await expect(item(page, id)).toHaveAttribute("data-parent-id", parentId);
 }
@@ -90,6 +95,176 @@ async function connection(page: Page, from: string, to: string, source = "right"
   await expect(dialog).toHaveCount(0);
   await expect(edge(page, from, to)).toHaveCount(1);
 }
+
+test("CI-10 / FR-14 guides snap drags to the root center, boundary center and siblings", async ({ page }, info) => {
+  await open(page, "Alignment guides");
+  const moving = await insert(page, "Process", 180, 220);
+  const movingItem = item(page, moving);
+  const toolbar = page.getByRole("region", { name: "Editor toolbar" });
+  const guides = toolbar.getByRole("button", { name: "Alignment guides", exact: true });
+  const snap = toolbar.getByRole("button", { name: "Snap", exact: true });
+  const overlay = canvas(page).locator(".canvas-guides");
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
+  const begin = async (target: { x: number; y: number }) => {
+    const start = await center(movingItem);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(target.x, target.y, { steps: 5 });
+  };
+  const near = ({ x, y }: { x: number; y: number }) => ({ x: x - 3, y: y - 3 });
+  async function at(target: { x: number; y: number }) {
+    await expect.poll(async () => {
+      const actual = await center(movingItem);
+      return Math.hypot(actual.x - target.x, actual.y - target.y);
+    }).toBeLessThan(.1);
+  }
+
+  await expect(guides).toHaveAttribute("aria-pressed", "false");
+  await guides.press("Enter");
+  await expect(guides).toHaveAttribute("aria-pressed", "true");
+  await expect(snap).toHaveAttribute("aria-pressed", "false");
+  const root = await center(canvas(page));
+  const initial = await center(movingItem);
+  await begin(near(root));
+  await expect(overlay.locator("line")).toHaveCount(2);
+  await at(root);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(overlay).toHaveCount(0);
+  await at(initial);
+  await begin(near(root));
+  await page.mouse.up();
+  await expect(overlay).toHaveCount(0);
+  await at(root);
+  await undo.press("Enter");
+  await at(initial);
+
+  const parent = await boundary(page, "Lane", 100, 120, 680, 540);
+  const sibling = await insert(page, "Process", 533, 339);
+  await reparent(page, sibling, parent);
+  await reparent(page, moving, parent);
+  await snap.press("Enter");
+  const middle = await center(item(page, parent));
+  await begin(near(middle));
+  await expect(overlay.locator("line")).toHaveCount(2);
+  await at(middle);
+  await capture(page, info, "boundary-alignment-guides");
+  await page.mouse.up();
+  await at(middle);
+  await expect(movingItem).toHaveAttribute("data-parent-id", parent);
+  await undo.press("Enter");
+  await at(initial);
+  await snap.press("Enter");
+  const peer = await center(item(page, sibling));
+  const row = { x: initial.x + 44, y: peer.y };
+  await begin({ x: row.x, y: row.y - 3 });
+  await expect(overlay).toBeVisible();
+  const rowGuide = overlay.locator('line[data-axis="y"]');
+  await expect(rowGuide).toHaveCount(1);
+  expect(await rowGuide.getAttribute("y1")).toBe(await rowGuide.getAttribute("y2"));
+  await at(row);
+  await page.mouse.up();
+  await expect(overlay).toHaveCount(0);
+  await at(row);
+  await guides.press("Enter");
+  await begin({ x: row.x + 44, y: row.y + 3 });
+  await expect(overlay).toHaveCount(0);
+  await page.mouse.up();
+  await at({ x: row.x + 44, y: row.y + 3 });
+});
+
+test("CI-10 / FR-14 spacing guides label equal and unequal gaps during a drag", async ({ page }, info) => {
+  await open(page, "Spacing verification");
+  const left = await insert(page, "Process", 130, 320);
+  const right = await insert(page, "Process", 550, 320);
+  const moving = await insert(page, "Process", 310, 440);
+  const start = await center(item(page, moving));
+  const row = await center(item(page, left));
+  const guides = page.getByRole("button", { name: "Alignment guides", exact: true });
+  const overlay = canvas(page).locator(".spacing-guides");
+  const markers = overlay.locator('g[data-axis="x"]');
+  const labels = markers.locator("text");
+  const begin = async () => {
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 30, row.y - 3, { steps: 5 });
+  };
+  await begin();
+  await expect(overlay).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+
+  await guides.press("Enter");
+  await begin();
+  await expect(labels).toHaveText(["= 50", "= 50"]);
+  await expect(markers.filter({ hasText: "= 50" })).toHaveCount(2);
+  await page.mouse.move(start.x + 45, row.y - 3);
+  await expect(labels).toHaveText(["65", "35"]);
+  await expect(markers.and(page.locator('[data-matched="false"]'))).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(overlay).toHaveCount(0);
+  await expect.poll(() => center(item(page, moving))).toEqual(start);
+
+  const parent = await boundary(page, "Spacing lane", 100, 170, 690, 460);
+  for (const id of [left, right, moving]) await reparent(page, id, parent);
+  await begin();
+  await expect(labels).toHaveText(["= 50", "= 50"]);
+  await capture(page, info, "equal-spacing-guides");
+  await page.mouse.up();
+  await expect(overlay).toHaveCount(0);
+  await expect.poll(() => center(item(page, moving))).toEqual({ x: start.x + 30, y: row.y });
+});
+
+test("CI-12 / UX-05 resize guides snap to valid edges, preserve limits and update gaps", async ({ page }, info) => {
+  await open(page, "Resize verification");
+  await insert(page, "Process", 247.5, 130);
+  await insert(page, "Process", 520, 330);
+  await insert(page, "Process", 134, 60);
+  const moving = await insert(page, "Process", 200, 330);
+  const guides = page.getByRole("button", { name: "Alignment guides", exact: true });
+  const alignment = canvas(page).locator('.canvas-guides line[data-axis="x"]');
+  const gap = canvas(page).locator('.spacing-guides g[data-axis="x"] text');
+  const start = await center(canvas(page).locator('[data-resize="e"]'));
+  const original = (await item(page, moving).boundingBox())!;
+  await guides.press("Enter");
+
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 44, start.y, { steps: 5 });
+  await expect(alignment).toHaveCount(1);
+  await expect(alignment).not.toHaveAttribute("data-near");
+  await expect(gap).toHaveText(/112[.,]5/);
+  await expect.poll(async () => (await item(page, moving).boundingBox())!.width).toBe(207.5);
+  await capture(page, info, "resize-alignment-guides");
+  await page.mouse.move(start.x + 94, start.y);
+  await expect(gap).toHaveText("66");
+  await expect(alignment).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(alignment).toHaveCount(0);
+  await expect(gap).toHaveCount(0);
+  await expect.poll(() => item(page, moving).boundingBox()).toEqual(original);
+
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 62, start.y);
+  await expect(alignment).toHaveAttribute("data-near", "true");
+  await expect.poll(async () => (await item(page, moving).boundingBox())!.width).toBe(98);
+  await page.mouse.up();
+  await expect.poll(() => item(page, moving).boundingBox()).toEqual({ ...original, width: 98 });
+  await undo.press("Enter");
+  await expect.poll(() => item(page, moving).boundingBox()).toEqual(original);
+
+  await page.getByRole("button", { name: "Snap", exact: true }).press("Enter");
+  await move(page, start, 44, 0);
+  await expect(alignment).toHaveCount(0);
+  await expect(gap).toHaveCount(0);
+  await expect.poll(() => item(page, moving).boundingBox()).toEqual({ ...original, width: 207.5 });
+  await undo.press("Enter");
+  await expect.poll(() => item(page, moving).boundingBox()).toEqual(original);
+});
 
 test("UX-07/09 nests editable groups, connects at all three containment levels, and keeps live attachments", async ({ page }, info) => {
   test.setTimeout(60_000);
@@ -116,7 +291,8 @@ test("UX-07/09 nests editable groups, connects at all three containment levels, 
   await capture(page, info, "nested-boundaries");
   await expect(picker(page)).toHaveValue(storage);
   await expect(parentPicker(page)).toHaveValue(peer);
-  await expect(inspector(page).getByText("Parent-local position", { exact: true })).toBeVisible();
+  await openInspectorSection(page, "Position & size");
+  await expect(inspector(page).getByText("Relative to parent boundary", { exact: true })).toBeVisible();
   await capture(page, info, "membership-controls");
   await picker(page).selectOption(outer);
   await expect(parentPicker(page).locator(`option[value="${inside}"]`)).toBeDisabled();
@@ -190,6 +366,7 @@ test("UX-07/09 nests editable groups, connects at all three containment levels, 
   await inspector(page).getByRole("combobox", { name: "Status" }).selectOption("completed");
   await setField(page, "Fill colour", "#DBEAFE");
   await picker(page).selectOption(storage);
+  await openInspectorSection(page, "Hierarchy");
   await parentPicker(page).selectOption(peer);
   await expect(item(page, storage)).toHaveAttribute("data-parent-id", peer);
   await picker(page).selectOption(lineId!);
@@ -201,6 +378,7 @@ test("UX-07/09 nests editable groups, connects at all three containment levels, 
   const beforeDeletion = await records();
   const undo = page.getByRole("button", { name: "Undo", exact: true });
   const redo = page.getByRole("button", { name: "Redo", exact: true });
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Delete selection").click();
   await expect(item(page, decision)).toHaveCount(0);
   await expect(lines(page)).toHaveCount(1);
@@ -269,6 +447,7 @@ test("CI-24/25/26 expands ancestors on left and top, rejects shrink, and require
   await reparent(page, inner, outer);
   await picker(page).selectOption(b);
   await shiftClick(page, item(page, outside));
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Group selection").click();
   await expect(inspector(page).getByRole("alert")).toContainText("same parent boundary");
   await expect(frames(page)).toHaveCount(2);
@@ -295,6 +474,7 @@ test("CI-24/25/26 expands ancestors on left and top, rejects shrink, and require
   const subjectAfter = await center(item(page, a));
   await setField(page, "Boundary title", "Service boundary\nApplication group\nCompute and data\nOwnership");
   expect(await center(item(page, a))).toEqual(subjectAfter);
+  await openInspectorSection(page, "Position & size");
   const originalWidth = await field(page, "Width").inputValue();
   await field(page, "Width").fill("160");
   await field(page, "Width").press("Enter");
@@ -303,6 +483,7 @@ test("CI-24/25/26 expands ancestors on left and top, rejects shrink, and require
   await expect(field(page, "Width")).toHaveValue(originalWidth);
   const insideOrigin = await center(item(page, a));
   await picker(page).selectOption(a);
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Remove from boundary").click();
   await expect(item(page, a)).toHaveAttribute("data-parent-id", outer);
   expect(await center(item(page, a))).toEqual(insideOrigin);
@@ -324,6 +505,7 @@ test("CI-27/28 duplicates internal links only, ungroups without motion, and dele
   await shiftClick(page, item(page, a));
   const pointA = await center(item(page, a));
   const pointB = await center(item(page, b));
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Duplicate").click();
   await expect(frames(page)).toHaveCount(2);
   await expect(lines(page)).toHaveCount(3);
@@ -343,6 +525,7 @@ test("CI-27/28 duplicates internal links only, ungroups without motion, and dele
   await move(page, { x: copyBox.x + 67, y: copyBox.y + 13 }, 102, 236);
   await capture(page, info, "duplicated-groups");
   const before = await Promise.all([copiedA, copiedB].map((id) => center(item(page, id))));
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Ungroup").click();
   await expect(frames(page)).toHaveCount(1);
   for (const id of [copiedA, copiedB]) await expect(item(page, id)).toHaveAttribute("data-parent-id", "");
@@ -356,6 +539,7 @@ test("CI-27/28 duplicates internal links only, ungroups without motion, and dele
   await expect(lines(page)).toHaveCount(1);
   await expect(edge(page, copiedA, copiedB)).toHaveCount(1);
   await picker(page).selectOption(original);
+  await openInspectorSection(page, "Hierarchy");
   await button(page, "Delete selection").click();
   await expect(frames(page)).toHaveCount(0);
   await expect(item(page, a)).toHaveAttribute("data-parent-id", "");

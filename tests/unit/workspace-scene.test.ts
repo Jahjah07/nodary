@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { parsePortable } from "../../src/core/graph";
 import { clientToWorld } from "../../src/core/geometry";
 import { sampleDiagram } from "../../src/workspace/sample";
-import { buildScene, fitScene, hitTest, objectsIn, originView, zoomAt } from "../../src/workspace/scene";
+import { buildScene, fitScene, hitTest, movementGuides, objectsIn, originView, resizeGuides, spacingGuides, zoomAt } from "../../src/workspace/scene";
 
 test("T-03-02 projects the validated synthetic graph in world space without rewriting IDs or coordinates", () => {
   const source = sampleDiagram();
@@ -56,4 +56,84 @@ test("CI-07/08 resolves label, title, object and border targets and requires ful
   const box = client.bounds;
   expect(objectsIn(scene, { ...box, width: box.width - 1 })).toEqual([]);
   expect(objectsIn(scene, box)).toEqual([client.item.id]);
+});
+
+test("CI-10 movement guides match sibling edges and scope centers with a screen-space tolerance", () => {
+  const geometry = buildScene(sampleDiagram().document);
+  const [root, parent] = geometry.groups;
+  const child = geometry.nodes.find(({ item }) => item.parentId === parent.item.id)!;
+  const sibling = { ...geometry.nodes.find(({ item }) => item.parentId !== parent.item.id)!, rect: { x: 490, y: 215, width: 100, height: 80 } };
+  const scene = { nodes: [child, sibling], groups: [root, parent] };
+  const visible = { x: -200, y: -100, width: 1000, height: 800 };
+  const xOffset = sibling.rect.x - child.rect.x;
+  const edgeDelta = { x: xOffset - 4, y: 30 };
+  expect(movementGuides(scene, child, edgeDelta, visible, 1)).toEqual([]);
+  const sameParent = { ...sibling, item: { ...sibling.item, parentId: child.item.parentId } };
+  const scoped = { ...scene, nodes: [child, sameParent] };
+  expect(movementGuides(scoped, child, edgeDelta, visible, 1)).toMatchObject([{ axis: "x", coordinate: 490, offset: xOffset }]);
+  expect(movementGuides(scoped, child, edgeDelta, visible, 2)).toEqual([]);
+  const middle = { x: parent.rect.x + parent.rect.width / 2, y: parent.rect.y + parent.rect.height / 2 };
+  const delta = { x: middle.x - child.rect.x - child.rect.width / 2 - 2, y: middle.y - child.rect.y - child.rect.height / 2 - 2 };
+  expect(movementGuides(scene, child, delta, visible, 1)).toMatchObject([
+    { axis: "x", coordinate: middle.x, center: true }, { axis: "y", coordinate: middle.y, center: true },
+  ]);
+  const rootChild = { ...child, item: { ...child.item, parentId: null } };
+  const canvasCenter = { x: 300, y: 300 };
+  const rootDelta = { x: canvasCenter.x - child.rect.x - child.rect.width / 2, y: canvasCenter.y - child.rect.y - child.rect.height / 2 };
+  expect(movementGuides({ nodes: [rootChild], groups: [] }, rootChild, rootDelta, visible, 1)).toMatchObject([
+    { axis: "x", coordinate: 300, center: true }, { axis: "y", coordinate: 300, center: true },
+  ]);
+});
+
+test("CI-10 spacing markers compare actual horizontal and vertical sibling gaps", () => {
+  const scene = buildScene(sampleDiagram().document);
+  const [a, b, c, d] = scene.nodes;
+  const parentId = scene.groups[0].item.id;
+  const box = (node: typeof a, x: number, y: number, width: number, parent: string | null = parentId) =>
+    ({ ...node, item: { ...node.item, parentId: parent }, rect: { x, y, width, height: 30 } });
+  const left = box(a, 0, 0, 40);
+  const middle = box(b, 60, 5, 60);
+  const right = box(c, 140, 1, 80);
+  const outside = box(d, 55, 0, 4, null);
+  const row = { nodes: [left, middle, right, outside], groups: [] };
+  const marks = (scene: Parameters<typeof spacingGuides>[0], moving: typeof a, axis = "x") =>
+    spacingGuides(scene, moving).filter((gap) => gap.axis === axis)
+      .map(({ start, end, matched }) => [end - start, matched]);
+  expect(marks(row, middle)).toEqual([[20, true], [20, true]]);
+  expect(marks(row, right)).toEqual([[20, true], [20, true]]);
+  const uneven = box(b, 65, 5, 60);
+  expect(marks({ ...row, nodes: [left, uneven, right] }, uneven)).toEqual([[25, false], [15, false]]);
+  const below = box(c, 0, 100, 50);
+  const between = box(b, 3, 50, 52);
+  expect(marks({ nodes: [left, between, below], groups: [] }, left, "y")).toEqual([[20, true], [20, true]]);
+  const overlap = box(c, 110, 0, 80);
+  expect(marks({ nodes: [middle, overlap, outside], groups: [] }, middle)).toEqual([]);
+  const otherRow = box(c, 140, 40, 80);
+  expect(marks({ nodes: [left, middle, otherRow], groups: [] }, middle)).toEqual([[20, false]]);
+});
+
+test("CI-12 resize guides match changed sides to sibling sides within the object's scope", () => {
+  const scene = buildScene(sampleDiagram().document);
+  const [first, second, third] = scene.nodes;
+  const parent = scene.groups[0];
+  const previous = { x: 10, y: 35, width: 60, height: 30 };
+  const moving = { ...first, item: { ...first.item, parentId: parent.item.id }, rect: { ...previous, width: 85 } };
+  const peer = { ...second, item: { ...second.item, parentId: parent.item.id }, rect: { x: 100, y: 35, width: 60, height: 40 } };
+  const outsider = { ...third, item: { ...third.item, parentId: null }, rect: { ...peer.rect, x: 95 } };
+  const scoped = { nodes: [moving, peer, outsider], groups: [parent] };
+  expect(resizeGuides(scoped, moving, previous, 1)).toMatchObject([
+    { axis: "x", coordinate: 100, offset: 5, target: peer.rect },
+  ]);
+  expect(resizeGuides(scoped, moving, previous, 2)).toEqual([]);
+  expect(resizeGuides(scoped, moving, moving.rect, 1)).toEqual([]);
+  const centered = { ...moving, rect: { ...previous, width: 240 } };
+  expect(resizeGuides(scoped, centered, previous, 1)).toEqual([]);
+  const scope = { ...parent, rect: { x: 0, y: 0, width: 70, height: 200 } };
+  expect(resizeGuides({ nodes: [moving], groups: [scope] }, { ...moving, rect: { ...previous, width: 50 } }, previous, 1))
+    .toEqual([]);
+  const vertical = { ...moving, rect: { ...previous, height: 70 } };
+  const above = { ...peer, rect: { ...peer.rect, y: 65, height: 40 } };
+  expect(resizeGuides({ ...scoped, nodes: [vertical, above] }, vertical, previous, 1)).toMatchObject([
+    { axis: "y", coordinate: 105, offset: 0, target: above.rect },
+  ]);
 });

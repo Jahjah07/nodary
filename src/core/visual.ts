@@ -14,12 +14,22 @@ export const fontStacks = {
 } satisfies Record<NonNullable<TextStyle["fontFamily"]>, string>;
 export const defaultTypography = { fontFamily: "sans", fontWeight: "normal", fontStyle: "normal" } as const;
 export type Typography = Pick<TextStyle, keyof typeof defaultTypography>;
+export type LineStyles = NonNullable<TextStyle["lineStyles"]>;
+export type LineTypography = NonNullable<LineStyles[number]>;
 export function labelFont(style: Typography = {}) {
   return {
     fontFamily: fontStacks[style.fontFamily ?? defaultTypography.fontFamily],
     fontWeight: style.fontWeight === "bold" ? "bold" : undefined,
     fontStyle: style.fontStyle === "italic" ? "italic" : undefined,
   } as const;
+}
+export function lineFont(style: LineTypography | null | undefined) {
+  return {
+    fontFamily: style?.fontFamily ? fontStacks[style.fontFamily] : undefined,
+    fontWeight: style?.fontWeight,
+    fontStyle: style?.fontStyle,
+    fontSize: style?.fontSize,
+  };
 }
 export const normals = { top: { x: 0, y: -1 }, right: { x: 1, y: 0 }, bottom: { x: 0, y: 1 }, left: { x: -1, y: 0 } } as const;
 type Ink = { left: number; right: number; ascent: number; descent: number };
@@ -83,33 +93,52 @@ export function measuredInk(text: string, size: number, measure: Measure, style?
   return { ...ink, left, width: left + Math.max(advance, ink.right), right: Math.max(advance, ink.right) };
 }
 
-export function wrapLines(text: string, width: number, fontSize: number, measure: Measure, style?: Typography) {
+export function wrapLines(text: string, width: number, fontSize: number, measure: Measure,
+  style?: Typography & { lineStyles?: LineStyles }) {
   const lines: string[] = [];
+  const lineStyles: LineStyles[number][] = [];
   let widthFits = true;
-  for (const paragraph of text ? text.replaceAll("\t", "    ").split("\n") : []) {
+  for (const [index, paragraph] of (text ? text.replaceAll("\t", "    ").split("\n") : []).entries()) {
+    const override = style?.lineStyles?.[index] ?? null;
+    const typography = override ? { ...style, ...override } : style;
     let line = "";
-    const fits = (value: string) => measuredInk(value, fontSize, measure, style).width <= width;
+    const push = (value: string) => { lines.push(value); lineStyles.push(override); };
+    const fits = (value: string) => measuredInk(value, override?.fontSize ?? fontSize, measure, typography).width <= width;
     for (const { segment: word } of words.segment(paragraph)) {
       if (fits(line + word)) { line += word; continue; }
-      if (line) { lines.push(line); line = ""; }
+      if (line) { push(line); line = ""; }
       if (fits(word)) { line = word; continue; }
       for (const { segment } of graphemes.segment(word)) {
-        if (line && !fits(line + segment)) { lines.push(line); line = ""; }
+        if (line && !fits(line + segment)) { push(line); line = ""; }
         line += segment;
         if (!fits(line)) widthFits = false;
       }
     }
-    lines.push(line);
+    push(line);
   }
-  return { lines, widthFits };
+  return { lines, widthFits, lineStyles };
 }
 
-export function lineMetrics(lines: readonly string[], fontSize: number, measure: Measure, style?: Typography) {
-  const ink = lines.map((line) => measuredInk(line, fontSize, measure, style));
-  const ascent = Math.max(fontSize * .75, ...ink.map((line) => line.ascent));
-  const descent = Math.max(fontSize * .2, ...ink.map((line) => line.descent));
-  const lineHeight = Math.max(fontSize * 1.25, ascent + descent);
-  return { ink, lineHeight, baseline: ascent + (lineHeight - ascent - descent) / 2 };
+export function lineMetrics(lines: readonly string[], fontSize: number, measure: Measure, style: Typography, lineStyles: LineStyles) {
+  const sizes = lines.map((_, i) => lineStyles[i]?.fontSize ?? fontSize);
+  const metrics = new Map<number, Pick<Ink, "ascent" | "descent">>();
+  const ink = lines.map((line, i) => {
+    const size = sizes[i];
+    const row = measuredInk(line, size, measure, lineStyles[i] ? { ...style, ...lineStyles[i] } : style);
+    const common = metrics.get(size);
+    metrics.set(size, { ascent: Math.max(common?.ascent ?? size * .75, row.ascent),
+      descent: Math.max(common?.descent ?? size * .2, row.descent) });
+    return row;
+  });
+  let height = 0;
+  const baselines = sizes.map((size) => {
+    const { ascent, descent } = metrics.get(size)!;
+    const lineHeight = Math.max(size * 1.25, ascent + descent);
+    const baseline = height + ascent + (lineHeight - ascent - descent) / 2;
+    height += lineHeight;
+    return baseline;
+  });
+  return { ink, baselines, height };
 }
 
 export function labelLayout(item: Item, measure: Measure = approximate) {
@@ -117,18 +146,17 @@ export function labelLayout(item: Item, measure: Measure = approximate) {
   const text = "title" in item ? item.title : item.label;
   const style = item.style.text;
   const { fontSize, align } = style;
-  const { lines, widthFits } = wrapLines(text, shape.region.width, fontSize, measure, style);
-  const { ink, lineHeight, baseline } = lineMetrics(lines, fontSize, measure, style);
-  const height = lines.length * lineHeight;
+  const { lines, widthFits, lineStyles } = wrapLines(text, shape.region.width, fontSize, measure, style);
+  const { ink, baselines, height } = lineMetrics(lines, fontSize, measure, style, lineStyles);
   const statusFits = !shape.status || (measuredInk(shape.status.label, 11, measure).width + 25 <= shape.status.box.width && shape.status.box.height >= 13.75);
   const heightLimit = item.type === "general.boundary" ? item.size.height - 16 - item.style.strokeWidth : shape.region.height;
   const x = shape.region.x + (align === "left" ? 0 : align === "right" ? shape.region.width : shape.region.width/2);
-  const y = shape.region.y + baseline + (shape.topAligned ? 0 : (shape.region.height-height)/2);
+  const y = shape.region.y + (shape.topAligned ? 0 : (shape.region.height-height)/2);
   const placements = lines.map((text, i) => ({
-    text, x: x + ink[i].left - ink[i].width * (align === "left" ? 0 : align === "right" ? 1 : .5),
-    y: y + i * lineHeight, width: ink[i].width, left: ink[i].left, ascent: ink[i].ascent, descent: ink[i].descent,
+    text, typography: lineStyles[i], x: x + ink[i].left - ink[i].width * (align === "left" ? 0 : align === "right" ? 1 : .5),
+    y: y + baselines[i], width: ink[i].width, left: ink[i].left, ascent: ink[i].ascent, descent: ink[i].descent,
   }));
-  return { lines, placements, lineHeight, height, widthFits: (!text || (widthFits && shape.region.width > 0)) && statusFits,
+  return { lines, placements, height, widthFits: (!text || (widthFits && shape.region.width > 0)) && statusFits,
     fits: (!text || (widthFits && shape.region.width > 0 && height <= heightLimit)) && statusFits };
 }
 

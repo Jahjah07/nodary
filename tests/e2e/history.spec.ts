@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { inspectorSummary, openInspectorSection } from "../inspector";
 
 test.use({ viewport: { width: 1500, height: 990 } });
 const canvas = (page: Page) => page.getByRole("region", { name: "Diagram canvas" });
@@ -20,6 +21,7 @@ async function create(page: Page, name: string) {
   await expect(canvas(page)).toBeVisible();
 }
 async function setField(page: Page, name: string, value: string) {
+  await openInspectorSection(page, "Position & size");
   await field(page, name).fill(value);
   await field(page, name).press("Enter");
   await expect(field(page, name)).toHaveValue(value);
@@ -115,6 +117,7 @@ test("CI-11 / UX-11 coalesces repeated nudges, preserves redo on view changes, a
   await page.keyboard.up("ArrowUp");
   await expect(node).toHaveAttribute("data-selected", "false");
   await picker(page).press("End");
+  await openInspectorSection(page, "Position & size");
   await expect(field(page, "Y")).toHaveValue("173");
   await expect(redo(page)).toBeDisabled();
 
@@ -259,6 +262,7 @@ test("CI-32 keyboard alternatives edit a connected group with scoped focus", asy
   await picker(page).press("ArrowUp");
   const source = await picker(page).inputValue();
   expect(source).toMatch(/^[0-9a-f-]{36}$/i);
+  await inspectorSummary(page, "Position & size").press("Enter");
   const width = field(page, "Width");
   const wider = String(Number(await width.inputValue()) + 40);
   await width.press("Control+a");
@@ -286,6 +290,7 @@ test("CI-32 keyboard alternatives edit a connected group with scoped focus", asy
   await expect(edge).not.toHaveAttribute("data-target-handle", previousHandle!);
   await canvas(page).press("Control+a");
   await expect(inspector(page).getByText("3 objects selected")).toBeVisible();
+  await inspectorSummary(page, "Hierarchy").press("Enter");
   await inspector(page).getByRole("button", { name: "Group selection" }).press("Enter");
   await expect(page.locator(".diagram-frame")).toHaveCount(1);
   await canvas(page).press("Control+d");

@@ -91,7 +91,11 @@ export function DocumentActions({ title, run, disabled = false, includeRename = 
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { if (action) dialog.current?.showModal(); }, [action]);
+  useEffect(() => {
+    if (!action) return;
+    dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLElement>(action.kind === "rename" ? "input" : 'button[type="button"]')?.focus();
+  }, [action]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!action || submitting.current) return;
@@ -117,14 +121,17 @@ export function DocumentActions({ title, run, disabled = false, includeRename = 
         setAction(undefined);
         trigger.current?.focus();
       }}>
-      <form onSubmit={(event) => void submit(event)}>
-        <h2>{names[action.kind]} diagram</h2>
-        {action.kind === "rename" ? <label>Diagram name<input name="title" defaultValue={action.title} required /></label> :
-          <p>{action.kind === "delete" ? <>Permanently delete “{action.title}” and its saved view?</> : <>Create an independent copy of “{action.title}”?</>}</p>}
-        {error && <p role="alert">{error}</p>}
+      <form className="dialog-content" onSubmit={(event) => void submit(event)}>
+        <div className="dialog-heading"><h2>{names[action.kind]} diagram</h2></div>
+        <div className="dialog-body">
+          {action.kind === "rename" ? <label>Diagram name<input name="title" defaultValue={action.title} required /></label> :
+            <p>{action.kind === "delete" ? <>Permanently delete “{action.title}” and its saved view?</> : <>Create an independent copy of “{action.title}”?</>}</p>}
+          {error && <p role="alert">{error}</p>}
+        </div>
         <div className="dialog-actions">
           <button type="button" className="button" disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" className="primary" disabled={busy}>{busy ? "Working…" : `${names[action.kind]} diagram`}</button>
+          <button type="submit" className={action.kind === "delete" ? "primary danger" : "primary"}
+            disabled={busy}>{busy ? "Working…" : `${names[action.kind]} diagram`}</button>
         </div>
       </form>
     </dialog>}

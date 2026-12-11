@@ -7,6 +7,70 @@ const appearance = (page: Page) => page.getByRole("combobox", { name: "Appearanc
 const theme = (page: Page) => page.locator("html");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+test("DGS-04 UX-17 keeps dialog actions clear and reachable in light and dark modes", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+  async function opened(name: string, action: string) {
+    const popup = dialog(name);
+    await expect(popup.locator(".dialog-heading").getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(popup.locator(".dialog-actions").getByRole("button", { name: action, exact: true })).toBeInViewport({ ratio: 1 });
+    return popup;
+  }
+  await button(page, "Import JSON").click();
+  const importer = await opened("Import JSON", "Import diagram");
+  await expect(importer.getByLabel("JSON file")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Import JSON")).toBeFocused();
+
+  await button(page, "New diagram").click();
+  const create = await opened("New diagram", "Create diagram");
+  await create.getByRole("textbox", { name: "Diagram name" }).fill("Popup preview");
+  await create.getByRole("button", { name: "Create diagram", exact: true }).click();
+  const canvas = page.getByRole("region", { name: "Diagram canvas" });
+  await button(page, "Insert Process").click();
+  await canvas.press("Enter");
+  const label = await opened("Edit label", "Apply");
+  const input = label.getByRole("textbox", { name: "Label", exact: true });
+  await expect(input).toBeFocused();
+  await input.fill("Client Business System");
+  if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("edit-label-light.png") });
+  await label.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(label).toHaveCount(0);
+  await expect(canvas).toBeFocused();
+  await expect(canvas.getByText("Client Business System", { exact: true })).toBeVisible();
+
+  await button(page, "Connect to…").click();
+  await opened("Connect to…", "Connect");
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Connect to…")).toBeFocused();
+
+  await button(page, "Delete diagram Popup preview").click();
+  const remove = await opened("Delete diagram", "Delete diagram");
+  await expect(remove.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await expect(remove.getByRole("button", { name: "Delete diagram", exact: true })).toHaveClass(/\bdanger\b/);
+  await page.keyboard.press("Escape");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(theme(page)).toHaveAttribute("data-theme", "dark");
+  await page.setViewportSize({ width: 850, height: 350 });
+  await button(page, "Export").click();
+  const exporter = await opened("Export diagram", "Download");
+  await expect(exporter.getByLabel("Format")).toBeFocused();
+  expect(await exporter.locator(".dialog-body").evaluate((body) => body.scrollHeight > body.clientHeight)).toBe(true);
+  if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("export-dark.png") });
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Export")).toBeFocused();
+  await button(page, "Keyboard shortcuts").press("Enter");
+  const shortcuts = dialog("Keyboard shortcuts");
+  await expect(shortcuts).toBeVisible();
+  expect(await shortcuts.locator(".dialog-body").evaluate((body) => body.scrollHeight > body.clientHeight)).toBe(true);
+  await expect(shortcuts.getByRole("button", { name: "Close", exact: true })).toBeInViewport({ ratio: 1 });
+  await shortcuts.getByRole("button", { name: "Close", exact: true }).press("Enter");
+  await expect(button(page, "Keyboard shortcuts")).toBeFocused();
+});
+
 async function download(page: Page, format: "json" | "svg" | "png") {
   await button(page, "Export").click();
   const dialog = page.getByRole("dialog", { name: "Export diagram" });

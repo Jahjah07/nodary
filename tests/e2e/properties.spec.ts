@@ -1,15 +1,19 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { inspectorSummary, openInspectorSection } from "../inspector";
 
 test.use({ viewport: { width: 1520, height: 1050 } });
 const canvas = (page: Page) => page.getByRole("region", { name: "Diagram canvas" });
 const inspector = (page: Page) => page.getByRole("complementary", { name: "Properties" });
 const field = (page: Page, name: string) => name === "Label" || name === "Boundary title"
   ? inspector(page).getByRole("textbox", { name, exact: true })
-  : ["Find an object", "Connector route", "Arrow direction", "Stroke style", "Text alignment", "Status"].includes(name)
+  : ["Find an object", "Connector route", "Arrow direction", "Stroke style", "Font family", "Status", "Parent boundary"].includes(name)
     ? inspector(page).getByRole("combobox", { name, exact: true }) : inspector(page).getByLabel(name, { exact: true });
 const graphic = (page: Page, type: string) => page.locator(`.projection [data-component="${type}"]`);
 const picker = (page: Page) => field(page, "Find an object");
 const renderedLabel = (node: Locator) => node.locator(".diagram-label, .frame-title");
+const alignment = (page: Page) => inspector(page).getByRole("group", { name: "Text alignment" });
+const alignButton = (page: Page, side: "left" | "center" | "right") => alignment(page).getByRole("button", { name: `Align ${side}`, exact: true });
 const nodeId = (node: Locator) => node.locator("..").getAttribute("data-id");
 async function open(page: Page, name: string, category = "general") {
   await page.goto("/");
@@ -35,6 +39,7 @@ async function insert(page: Page, name: string, type: string, x: number, y: numb
   await page.getByRole("button", { name: `Insert ${name}`, exact: true }).click();
   const node = graphic(page, type);
   await expect(node).toHaveAttribute("data-selected", "true");
+  await openInspectorSection(page, "Position & size");
   await enter(field(page, "X"), String(x));
   await enter(field(page, "Y"), String(y));
   await expect(field(page, "Y")).toHaveValue(String(y));
@@ -58,6 +63,193 @@ async function clickShape(page: Page, node: Locator, clicks = 1) {
   const box = (await node.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { clickCount: clicks });
 }
+
+test("UX-08 / PE-28/29 line formatting is atomic, persists and exports with the label", async ({ page }) => {
+  await open(page, "Line formatting");
+  await page.getByRole("button", { name: "Insert Process", exact: true }).press("Enter");
+  await field(page, "Font family").selectOption("mono");
+  const bold = inspector(page).getByRole("button", { name: "Bold" });
+  const inspectorSize = field(page, "Font size");
+  const boldBox = await bold.boundingBox();
+  await inspectorSize.fill("16");
+  await expect(inspector(page).getByRole("button", { name: "Apply", exact: true })).toHaveCount(0);
+  expect(await bold.boundingBox()).toEqual(boldBox);
+  await inspectorSize.press("Enter");
+  const spans = renderedLabel(graphic(page, "flow.process")).locator("tspan");
+  await expect(spans.first()).toHaveCSS("font-size", "16px");
+  await inspectorSize.fill("17");
+  await inspectorSize.press("Tab");
+  await expect(spans.first()).toHaveCSS("font-size", "17px");
+  await inspectorSize.fill("18");
+  await inspectorSize.press("Escape");
+  await expect(inspectorSize).toHaveValue("17");
+  await bold.press("Enter");
+  await canvas(page).press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Edit label", exact: true });
+  const labelDialogElement = page.locator('dialog[aria-labelledby="label-edit-title"]');
+  const text = dialog.getByRole("textbox", { name: "Label", exact: true });
+  const lineSize = dialog.getByRole("textbox", { name: "Font size", exact: true });
+  await text.fill("Heading\nDetails");
+  const line = dialog.getByRole("combobox", { name: "Line", exact: true });
+  await expect(line).toHaveValue("0");
+  await lineSize.fill("24");
+  await line.selectOption("1");
+  await dialog.getByRole("combobox", { name: "Weight", exact: true }).selectOption("normal");
+  await dialog.getByRole("combobox", { name: "Font family", exact: true }).selectOption("serif");
+  await dialog.getByRole("combobox", { name: "Style", exact: true }).selectOption("italic");
+  await lineSize.fill("73");
+  await text.press("Control+Enter");
+  await expect(dialog.getByRole("alert")).toContainText("between 8 and 72 for line 2");
+  await expect(lineSize).toBeFocused();
+  await lineSize.fill("12.5");
+  await text.press("Control+Enter");
+  await expect(labelDialogElement).toHaveCount(0);
+  await expect(spans).toHaveText(["Heading", "Details"]);
+  await expect(spans.first()).toHaveCSS("font-size", "24px");
+  await expect(spans.last()).toHaveCSS("font-size", "12.5px");
+  await expect(spans.first()).toHaveCSS("font-weight", "700");
+  await expect(spans.last()).toHaveCSS("font-weight", "400");
+  await expect(spans.last()).toHaveCSS("font-style", "italic");
+  await expect(spans.last()).toHaveCSS("font-family", /Times New Roman/);
+  await canvas(page).press("Enter");
+  await dialog.getByRole("combobox", { name: "Line", exact: true }).selectOption("1");
+  await dialog.getByRole("combobox", { name: "Weight", exact: true }).selectOption("bold");
+  await page.keyboard.press("Escape");
+  await expect(labelDialogElement).toHaveCount(0);
+  await expect(spans.last()).toHaveCSS("font-weight", "400");
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect(spans).toHaveText(["Process"]);
+  await page.getByRole("button", { name: "Redo", exact: true }).press("Enter");
+  await expect(spans).toHaveText(["Heading", "Details"]);
+  await canvas(page).press("Enter");
+  await dialog.getByRole("combobox", { name: "Line", exact: true }).selectOption("1");
+  await dialog.getByRole("combobox", { name: "Weight", exact: true }).selectOption("");
+  await lineSize.fill("");
+  await dialog.getByRole("button", { name: "Apply", exact: true }).press("Enter");
+  await expect(spans.last()).toHaveCSS("font-weight", "700");
+  await expect(spans.last()).toHaveCSS("font-size", "17px");
+  await expect(spans).toHaveText(["Heading", "Details"]);
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect(spans.last()).toHaveCSS("font-weight", "400");
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(spans.last()).toHaveCSS("font-style", "italic");
+  await expect(spans.last()).toHaveCSS("font-size", "12.5px");
+
+  await page.getByRole("button", { name: "Export", exact: true }).press("Enter");
+  const exporter = page.getByRole("dialog", { name: "Export diagram", exact: true });
+  for (const format of ["svg", "json", "png"]) {
+    await exporter.getByLabel("Format").selectOption(format);
+    const [file] = await Promise.all([page.waitForEvent("download"), exporter.getByRole("button", { name: "Download", exact: true }).click()]);
+    const bytes = await readFile(await file.path());
+    if (format === "svg") expect(bytes.toString()).toMatch(/<tspan [^>]*font-family="Times New Roman[^"]*" font-weight="normal" font-style="italic" font-size="12.5">Details<\/tspan>/);
+    if (format === "json") expect(JSON.parse(bytes.toString()).document.nodes[0].style.text.lineStyles)
+      .toEqual([{ fontSize: 24 }, { fontFamily: "serif", fontWeight: "normal", fontStyle: "italic", fontSize: 12.5 }]);
+    if (format === "png") expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  }
+});
+
+test("DGS-04 UX-05/06/08/14 guides a flowchart from insertion to export", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page, "Request review", "flowchart");
+  await page.getByRole("button", { name: "Insert Start / End", exact: true }).press("Enter");
+  const start = graphic(page, "flow.terminator");
+  await expect(start).toHaveAttribute("data-selected", "true");
+  await expect(field(page, "Label")).toBeInViewport();
+  await expect(field(page, "Font family")).toBeInViewport();
+  await expect(field(page, "Width")).toBeHidden();
+  await expect(field(page, "Fill colour")).toBeHidden();
+  await expect(field(page, "Parent boundary")).toBeHidden();
+  await label(page, "Receive request");
+  const position = inspectorSummary(page, "Position & size");
+  const details = position.locator("..");
+  await position.press("Enter");
+  await expect(position).toBeFocused();
+  await expect(position).toHaveCSS("outline-style", "solid");
+  await expect(details).toHaveAttribute("open", "");
+  const width = field(page, "Width");
+  const initialWidth = await width.inputValue();
+  await width.fill("0");
+  await position.click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect(width).toBeFocused();
+  await expect(inspector(page).getByRole("alert")).toBeVisible();
+  await width.press("Escape");
+  await expect(width).toHaveValue(initialWidth);
+  await width.fill("200");
+  await position.click();
+  await expect(details).not.toHaveAttribute("open", "");
+  await expect(start.locator("rect")).toHaveAttribute("width", "200");
+
+  await openInspectorSection(page, "Position & size");
+  await enter(field(page, "X"), "65");
+  await enter(field(page, "Y"), "300");
+  const process = await insert(page, "Process", "flow.process", 300, 300);
+  await label(page, "Review request");
+  const decision = await insert(page, "Decision", "flow.decision", 550, 300);
+  await label(page, "Approve?");
+  const approved = await insert(page, "Document", "flow.document", 780, 175);
+  await label(page, "Send approval");
+  const returned = await insert(page, "Input / Output", "flow.input_output", 780, 470);
+  await label(page, "Request changes");
+  await link(page, start, process);
+  await link(page, process, decision);
+  await link(page, decision, approved);
+  await label(page, "Yes");
+  await link(page, decision, returned, "bottom", "left");
+  await label(page, "No");
+  await page.getByRole("button", { name: "Fit diagram" }).click();
+  await select(page, decision);
+  await expect(page.getByRole("button", { name: "Connect to…" })).toBeInViewport();
+  const exportButton = page.getByRole("button", { name: "Export", exact: true });
+  await expect(exportButton).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("editor-light.png"), animations: "disabled" });
+  await exportButton.click();
+  const dialog = page.getByRole("dialog", { name: "Export diagram" });
+  await dialog.getByLabel("Format").selectOption("svg");
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Download", exact: true }).click();
+  const file = await download;
+  expect(await file.failure()).toBeNull();
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const svg = Buffer.concat(chunks).toString("utf8");
+  for (const words of ["Receive request", "Review request", "Approve?", "Yes", "No", "Send approval", "Request changes"]) {
+    expect(svg.replaceAll(/<[^>]+>/g, "")).toContain(words);
+  }
+  expect(svg.match(/<polyline /g)).toHaveLength(4);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Fit diagram" }).click();
+  for (const [control, container] of [[exportButton, ".editor-toolbar"], [field(page, "Font family"), ".panel-scroll"]] as const) {
+    await expect.poll(() => control.evaluate((element, selector) => {
+      const box = element.getBoundingClientRect();
+      const panel = element.closest(selector)!.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.left >= panel.left && box.right <= panel.right &&
+        box.top >= panel.top && box.bottom <= panel.bottom;
+    }, container)).toBe(true);
+  }
+  await page.screenshot({ path: info.outputPath("editor-dark.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 1000, height: 768 });
+  await expect(inspector(page)).toHaveCount(0);
+  const toggle = page.getByRole("button", { name: "Properties", exact: true });
+  await toggle.press("Enter");
+  await expect(inspector(page).getByRole("heading", { name: "Properties", exact: true })).toBeFocused();
+  await expect(field(page, "Label")).toBeInViewport();
+  await expect(field(page, "Font family")).toBeInViewport();
+  await expect(field(page, "Width")).toBeHidden();
+  await page.screenshot({ path: info.outputPath("editor-drawer-dark.png"), animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(inspector(page)).toHaveCount(0);
+});
 
 test("CI-14/15/16 direct and inspector drafts preserve Unicode, IME, native undo and measured geometry", async ({ page }, info) => {
   await open(page, "Typography and content fitting");
@@ -88,9 +280,9 @@ test("CI-14/15/16 direct and inspector drafts preserve Unicode, IME, native undo
   await input.press("Control+Enter");
   await expect(renderedLabel(process)).toHaveText("Process");
   await input.dispatchEvent("compositionend");
+  await expect(renderedLabel(process)).toHaveText("Process");
   await input.press("Tab");
-  await expect(inspector(page).getByRole("button", { name: "Apply" })).toBeFocused();
-  await field(page, "Font size").focus();
+  await expect(field(page, "Font family")).toBeFocused();
   await expect(renderedLabel(process)).toHaveText("Composed");
   await clickShape(page, process, 2);
   const direct = page.getByRole("dialog", { name: "Edit label" });
@@ -129,13 +321,36 @@ test("CI-14/15/16 direct and inspector drafts preserve Unicode, IME, native undo
   await enter(width, "250");
   await enter(height, "300");
   await expect(process).toHaveAttribute("data-label-fits", "true");
-  await field(page, "Text alignment").selectOption("left");
-  await enter(field(page, "Fill colour"), "#E0ECFF");
+  await expect(alignment(page).getByRole("button")).toHaveCount(3);
+  await expect(alignment(page).getByRole("button").locator("svg")).toHaveCount(3);
+  await expect(alignButton(page, "center")).toHaveAttribute("aria-pressed", "true");
+  const firstRow = renderedLabel(process).locator("tspan").first();
+  const centerX = Number(await firstRow.getAttribute("x"));
+  await alignButton(page, "right").press("Space");
+  await expect(alignButton(page, "right")).toHaveAttribute("aria-pressed", "true");
+  expect(Number(await firstRow.getAttribute("x"))).toBeGreaterThan(centerX);
+  await alignButton(page, "left").press("Enter");
+  await expect(alignButton(page, "left")).toHaveAttribute("aria-pressed", "true");
+  expect(Number(await firstRow.getAttribute("x"))).toBeLessThan(centerX);
+  await openInspectorSection(page, "Appearance");
+  const fill = field(page, "Fill colour");
+  const strokeStyle = field(page, "Stroke style");
+  const strokeStyleBox = await strokeStyle.boundingBox();
+  await fill.fill("#E0ECFF");
+  await expect(inspector(page).getByRole("button", { name: /^(Apply|Cancel)$/ })).toHaveCount(0);
+  expect(await strokeStyle.boundingBox()).toEqual(strokeStyleBox);
+  await fill.press("Enter");
   await expect(process.locator("rect").first()).toHaveAttribute("fill", "#E0ECFF");
   await enter(field(page, "Fill colour"), "#QQ00FF");
   await expect(inspector(page).getByRole("alert")).toContainText("#RRGGBB");
   await field(page, "Fill colour").press("Escape");
   await expect(process.locator("rect").first()).toHaveAttribute("fill", "#E0ECFF");
+  const strokeWidth = field(page, "Stroke width");
+  await strokeWidth.fill("2");
+  await expect(inspector(page).getByRole("button", { name: /^(Apply|Cancel)$/ })).toHaveCount(0);
+  await strokeWidth.press("Tab");
+  await expect(strokeStyle).toBeFocused();
+  await expect(process.locator("rect").first()).toHaveAttribute("stroke-width", "2");
   const labelBox = await renderedLabel(process).boundingBox();
   const shapeBox = await process.boundingBox();
   expect(labelBox!.x).toBeGreaterThanOrEqual(shapeBox!.x);
@@ -162,10 +377,13 @@ test("CI-14/15/16 direct and inspector drafts preserve Unicode, IME, native undo
   await page.reload();
   await expect(process).toBeVisible();
   await select(page, process);
+  await openInspectorSection(page, "Appearance");
+  await openInspectorSection(page, "Position & size");
   for (const [name, value] of [["Label", original], ["Fill colour", "#E0ECFF"], ["Stroke colour", "#344D69"],
-    ["Font size", "24"], ["Text alignment", "left"], ["Width", "250"], ["Height", "300"]]) {
+    ["Font size", "24"], ["Width", "250"], ["Height", "300"]]) {
     await expect(field(page, name)).toHaveValue(value);
   }
+  await expect(alignButton(page, "left")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and edge properties", async ({ page }, info) => {
@@ -179,6 +397,8 @@ test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and ed
   await label(page, "Publish release");
   const fix = await insert(page, "Document", "flow.document", 400, 495);
   await label(page, "Review findings");
+  await alignButton(page, "left").press("Enter");
+  await openInspectorSection(page, "Appearance");
   await enter(field(page, "Fill colour"), "#FFE8D1");
   await select(page, ship);
   await enter(field(page, "Fill colour"), "#D6F5EC");
@@ -189,7 +409,13 @@ test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and ed
   await expect(inspector(page).getByRole("heading", { name: "Multiple objects" })).toBeVisible();
   await expect(field(page, "Fill colour")).toHaveAttribute("placeholder", "Mixed");
   await expect(field(page, "Label")).toHaveCount(0);
+  await expect(alignment(page)).toHaveAccessibleDescription("Mixed alignment");
+  await expect(alignment(page).getByRole("button", { pressed: true })).toHaveCount(0);
   if (info.project.name === "chrome") await page.screenshot({ path: info.outputPath("mixed-values.png") });
+  await alignButton(page, "right").press("Enter");
+  await expect(alignButton(page, "right")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect(alignment(page)).toHaveAccessibleDescription("Mixed alignment");
   await enter(field(page, "Stroke colour"), "#334155");
   await expect(ship.locator("rect")).toHaveAttribute("stroke", "#334155");
   await expect(fix.locator("path")).toHaveAttribute("stroke", "#334155");
@@ -218,6 +444,7 @@ test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and ed
   await link(page, start, review);
   const yes = await link(page, review, ship);
   await label(page, "Approved");
+  await openInspectorSection(page, "Appearance");
   await enter(field(page, "Stroke colour"), "#166534");
   await enter(field(page, "Stroke width"), "3");
   await field(page, "Arrow direction").selectOption("both");
@@ -248,6 +475,7 @@ test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and ed
   await redo.click();
   await expect(branch).toHaveAttribute("stroke", "#9A3412");
   await select(page, start);
+  await openInspectorSection(page, "Position & size");
   await enter(field(page, "X"), "-140");
   const fit = page.getByRole("button", { name: "Fit diagram", exact: true });
   await fit.click();
@@ -297,6 +525,7 @@ test("CL-14/15 styles architecture statuses and a boundary without replacing cus
   await enter(field(page, "Width"), "820");
   await enter(field(page, "Height"), "490");
   await label(page, "Production services\nCustomer platform", "Boundary title");
+  await openInspectorSection(page, "Appearance");
   await enter(field(page, "Fill colour"), "#DDE7FF");
   await enter(field(page, "Fill opacity"), "0.54");
   await expect(frame.locator("rect")).toHaveAttribute("fill-opacity", "0.54");

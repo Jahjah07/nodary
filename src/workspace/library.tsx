@@ -102,24 +102,26 @@ export function Library({ documents, loading, error, corrupt, refresh, create, i
       </>}
     </main>
     <dialog className="workspace-dialog" ref={dialog} aria-labelledby="create-title" onCancel={(event) => { if (busy) event.preventDefault(); }}>
-      <form onSubmit={(event) => void submit(event)}>
+      <form className="dialog-content" onSubmit={(event) => void submit(event)}>
         <div className="dialog-heading"><h2 id="create-title">New diagram</h2>
           <button type="button" className="icon-button" aria-label="Close" title="Close" disabled={busy} onClick={() => dialog.current?.close()}><X size={18} /></button>
         </div>
-        <fieldset className="template-options"><legend>Starting point</legend>
-          {(["blank", "flowchart", "architecture"] as const).map((kind) => <label key={kind}>
-            <input type="radio" name="starting-point" value={kind} checked={choice === kind} disabled={busy} onChange={() => {
-              setChoice(kind);
-              setTitle(kind === "blank" ? "Untitled diagram" : starterTemplates[kind].name);
-              setProblem("");
-            }} />
-            {kind === "blank" ? <span className="template-blank" aria-hidden="true" /> : <ComponentPreview type={starterTemplates[kind].icon} />}
-            <span>{kind === "blank" ? "Blank diagram" : starterTemplates[kind].name}</span>
-          </label>)}
-        </fieldset>
-        <label>Diagram name<input name="title" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
-        {choice === "blank" && <label>Category<select name="category"><option value="general">General</option><option value="flowchart">Flowchart</option><option value="architecture">Architecture</option></select></label>}
-        {problem && <p role="alert">{problem}</p>}
+        <div className="dialog-body">
+          <fieldset className="template-options"><legend>Starting point</legend>
+            {(["blank", "flowchart", "architecture"] as const).map((kind) => <label key={kind}>
+              <input type="radio" name="starting-point" value={kind} checked={choice === kind} disabled={busy} onChange={() => {
+                setChoice(kind);
+                setTitle(kind === "blank" ? "Untitled diagram" : starterTemplates[kind].name);
+                setProblem("");
+              }} />
+              {kind === "blank" ? <span className="template-blank" aria-hidden="true" /> : <ComponentPreview type={starterTemplates[kind].icon} />}
+              <span>{kind === "blank" ? "Blank diagram" : starterTemplates[kind].name}</span>
+            </label>)}
+          </fieldset>
+          <label>Diagram name<input name="title" value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
+          {choice === "blank" && <label>Category<select name="category"><option value="general">General</option><option value="flowchart">Flowchart</option><option value="architecture">Architecture</option></select></label>}
+          {problem && <p role="alert">{problem}</p>}
+        </div>
         <div className="dialog-actions"><button className="button" disabled={busy} type="button" onClick={() => dialog.current?.close()}>Cancel</button>
           <button className="primary" disabled={busy} type="submit">{busy ? "Creating…" : "Create diagram"}</button></div>
       </form>

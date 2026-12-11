@@ -30,8 +30,7 @@ export function HierarchyControls({ document, ids, generation, pending, edit }: 
     reason: destinationIssue(index, roots, id)?.message,
   }));
   const directParent = roots.length === 1 ? index.get(roots[0])?.item.parentId : null;
-  return <fieldset className="hierarchy-controls">
-    <legend>Hierarchy</legend>
+  return <div className="hierarchy-controls" role="group" aria-label="Hierarchy actions">
     {roots.length > 0 && <>
       <label>Parent boundary
         <select value={current} disabled={pending} onChange={(event) => act({ kind: "reparent", ids, parentId: event.target.value || null })}>
@@ -54,5 +53,5 @@ export function HierarchyControls({ document, ids, generation, pending, edit }: 
       <button className="button" disabled={pending} onClick={() => act({ kind: "delete", ids })}>Delete selection</button>
     </div>
     {message && <p role="alert">{message}</p>}
-  </fieldset>;
+  </div>;
 }

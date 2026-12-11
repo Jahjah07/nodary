@@ -70,6 +70,10 @@ test("CI-22 marker modes avoid overrun, use canonical dash lengths and include l
   expect(label.box.y + label.box.height / 2).toBe(40);
   expect(label.lines.join("")).toBe(`Long ${"message ".repeat(20)}Second line`);
   expect(edgeLabel({ style, label: "" }, points)).toBeNull();
+  const mixed = edgeLabel({ label: "Big\nSmall", style: { ...style,
+    text: { ...style.text, lineStyles: [{ fontSize: 24 }, { fontSize: 10 }] } } }, points)!;
+  expect(mixed.box.height).toBe((24 + 10) * 1.25 + 4);
+  expect(mixed.placements.map(({ typography }) => typography?.fontSize)).toEqual([24, 10]);
 });
 
 test("shared scene bounds include a long label and reject nonfinite route inputs with a diagnostic", () => {

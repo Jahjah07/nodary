@@ -3,14 +3,31 @@ import { expandParents, indexHierarchy, moveTransformRoots, resizeObject, type C
 import type { Immutable } from "./immutable";
 import { componentFor } from "./registry";
 import { fail, limits, ok } from "./validation";
-import { approximate, defaultTypography, labelLayout, visualBounds, wrapLines, type Measure } from "./visual";
+import { approximate, defaultTypography, labelLayout, visualBounds, wrapLines, type LineStyles, type Measure } from "./visual";
 
 export type PropertyItem = Immutable<Node | Boundary | Edge>;
 const typographyFields = ["text.fontFamily", "text.fontWeight", "text.fontStyle"] as const;
 const commonStyles = ["stroke", "strokeWidth", "strokeStyle", "text.color", "text.fontSize", "text.align", ...typographyFields] as const;
 export type PropertyField = typeof commonStyles[number] | "fill" | "fillOpacity" | "label" |
   "status" | "route" | "arrows" | "x" | "y" | "width" | "height";
-export type PropertyEdit = { ids: readonly string[]; field: PropertyField; value: string | number };
+export type PropertyEdit = { ids: readonly string[]; field: PropertyField; value: string | number; lineStyles?: LineStyles };
+
+export function rebaseLineStyles<T>(before: string, after: string, styles: readonly (T | null)[]) {
+  if (!after || !styles.length) return [];
+  const oldLines = before.split("\n"), newLines = after.split("\n");
+  let start = 0, end = 0;
+  const shared = Math.min(oldLines.length, newLines.length);
+  while (start < shared && oldLines[start] === newLines[start]) start++;
+  while (end < shared - start && oldLines.at(-end - 1) === newLines.at(-end - 1)) end++;
+  return newLines.map((_, i) => {
+    if (i >= newLines.length - end) return styles[i + oldLines.length - newLines.length] ?? null;
+    return i < oldLines.length - end ? styles[i] ?? null : null;
+  });
+}
+
+export function trimLineStyles(styles: LineStyles) {
+  return styles.slice(0, styles.findLastIndex((style) => style !== null) + 1);
+}
 
 export function propertyFields(item: PropertyItem, single: boolean): PropertyField[] {
   if ("source" in item) return [...commonStyles, "route", "arrows", ...(single ? ["label" as const] : [])];
@@ -71,13 +88,17 @@ function grow(item: Node | Boundary, measure: Measure, world: Node["position"]) 
 
 // DGS-06/07 property edits stage a complete candidate before publishing a graph.
 export function applyPropertyEdit(draft: DiagramDocument, edit: PropertyEdit, measure: Measure = approximate) {
-  const { field, value } = edit;
+  const { field, value, lineStyles } = edit;
   const ids = [...new Set(edit.ids)];
   const items = [...draft.nodes, ...draft.groups, ...draft.edges].filter(({ id }) => ids.includes(id));
   if (!items.length || items.length !== ids.length || items.some((item) => !propertyFields(item, ids.length === 1).includes(field))) {
     return reject("This property is unavailable for the current selection.", "INVALID_CAPABILITY");
   }
-  const changed = items.filter((item) => propertyValue(item, field) !== value);
+  if (lineStyles && (field !== "label" || typeof value !== "string")) {
+    return reject("Line formatting requires a label.");
+  }
+  const changed = items.filter((item) => propertyValue(item, field) !== value ||
+    (lineStyles && JSON.stringify(lineStyles) !== JSON.stringify(item.style.text.lineStyles ?? [])));
   if (!changed.length) return ok(undefined);
   const metrics = containmentMetrics(measure);
   if (field === "x" || field === "y" || field === "width" || field === "height") {
@@ -111,7 +132,15 @@ export function applyPropertyEdit(draft: DiagramDocument, edit: PropertyEdit, me
   for (const item of changed) {
     let target: object = item.style;
     let key: string = field;
-    if (field === "label") { target = item; key = "title" in item ? "title" : "label"; }
+    if (field === "label") {
+      target = item; key = "title" in item ? "title" : "label";
+      if (typeof value === "string") {
+        const before = "title" in item ? item.title : item.label;
+        const overrides = lineStyles ?? trimLineStyles(rebaseLineStyles(before, value, item.style.text.lineStyles ?? []));
+        if (overrides.length) item.style.text.lineStyles = overrides.map((style) => style && { ...style });
+        else delete item.style.text.lineStyles;
+      }
+    }
     else if (field === "status" || field === "route" || field === "arrows") target = item;
     else if (field.startsWith("text.")) { target = item.style.text; key = field.slice(5); }
     const set = target as Record<string, string | number>;

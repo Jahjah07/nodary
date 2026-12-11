@@ -15,6 +15,7 @@ type Format = "png" | "svg" | "json";
 export function ExportDialog({ capture }: { capture(): ExportSnapshot | undefined }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const formatInput = useRef<HTMLSelectElement>(null);
   const running = useRef<AbortController | null>(null);
   const [snapshot, setSnapshot] = useState<ExportSnapshot>();
   const [scene, setScene] = useState<Scene>();
@@ -48,6 +49,7 @@ export function ExportDialog({ capture }: { capture(): ExportSnapshot | undefine
     }
     benchmarkEnd("PF-export-scene", start);
     dialog.current?.showModal();
+    formatInput.current?.focus();
   }
   async function generate() {
     if (!snapshot || running.current) return;
@@ -107,33 +109,37 @@ export function ExportDialog({ capture }: { capture(): ExportSnapshot | undefine
     }
   }
   return <>
-    <button ref={trigger} type="button" className="button tool-button" title="Export diagram" onClick={open}><Download size={16} /> Export</button>
+    <button ref={trigger} type="button" className="primary tool-button" title="Export diagram" onClick={open}><Download size={16} /> Export</button>
     <dialog ref={dialog} className="workspace-dialog" aria-labelledby="export-title" onCancel={(event) => {
       if (running.current) { event.preventDefault(); running.current.abort(); }
     }} onClose={() => { setSnapshot(undefined); setScene(undefined); trigger.current?.focus(); }}>
-      <form onSubmit={(event) => { event.preventDefault(); void generate(); }}>
-        <h2 id="export-title">Export diagram</h2>
-        <label>Format<select value={format} disabled={busy} onChange={(event) => {
-          setFormat(event.target.value as Format); setStatus(""); setProblem("");
-        }}>
-          <option value="png">PNG image</option>
-          <option value="svg">SVG scalable vector</option>
-          <option value="json">Editable JSON backup</option>
-        </select></label>
-        <label>Filename<input value={filename} disabled={busy} onChange={(event) => setFilename(event.target.value)} /></label>
-        {format !== "json" && <p>Full scene · White background</p>}
-        {format !== "json" && world?.ok && <p>Scene size {world.value.width} × {world.value.height} world units</p>}
-        {format === "png" && <>
-          <label>Scale<select value={scale} disabled={busy} onChange={(event) => {
-            setScale(event.target.value === "1" ? 1 : 2); setStatus(""); setProblem("");
-          }}><option value={2}>2×</option><option value={1}>1×</option></select></label>
-          {pixels?.ok && <p>PNG size {pixels.value.width} × {pixels.value.height} px</p>}
-        </>}
-        {format !== "json" && visualProblem && <p role="alert">{visualProblem}</p>}
-        {format === "png" && visualProblem && lower && <button type="button" className="button" onClick={() => setScale(1)}>Use 1×</button>}
-        {format === "png" && visualProblem && !lower && world?.ok && <p>Choose SVG or editable JSON to export this diagram.</p>}
-        {status && <p role="status">{status}</p>}
-        {problem && <p role="alert">{problem}</p>}
+      <form className="dialog-content" onSubmit={(event) => { event.preventDefault(); void generate(); }}>
+        <div className="dialog-heading"><h2 id="export-title">Export diagram</h2></div>
+        <div className="dialog-body">
+          <label>Format<select ref={formatInput} value={format} disabled={busy} onChange={(event) => {
+            setFormat(event.target.value as Format); setStatus(""); setProblem("");
+          }}>
+            <option value="png">PNG image</option>
+            <option value="svg">SVG scalable vector</option>
+            <option value="json">Editable JSON backup</option>
+          </select></label>
+          <label>Filename<input value={filename} disabled={busy} onChange={(event) => setFilename(event.target.value)} /></label>
+          {format === "png" &&
+            <label>Scale<select value={scale} disabled={busy} onChange={(event) => {
+              setScale(event.target.value === "1" ? 1 : 2); setStatus(""); setProblem("");
+            }}><option value={2}>2×</option><option value={1}>1×</option></select></label>
+          }
+          {format !== "json" && <div className="export-summary">
+            <p>Full scene · White background</p>
+            {world?.ok && <p>Scene size {world.value.width} × {world.value.height} world units</p>}
+            {format === "png" && pixels?.ok && <p>PNG size {pixels.value.width} × {pixels.value.height} px</p>}
+          </div>}
+          {format !== "json" && visualProblem && <p role="alert">{visualProblem}</p>}
+          {format === "png" && visualProblem && lower && <button type="button" className="button" onClick={() => setScale(1)}>Use 1×</button>}
+          {format === "png" && visualProblem && !lower && world?.ok && <p>Choose SVG or editable JSON to export this diagram.</p>}
+          {status && <p role="status">{status}</p>}
+          {problem && <p role="alert">{problem}</p>}
+        </div>
         <div className="dialog-actions">
           <button type="button" className="button" onClick={() => {
             if (running.current) running.current.abort();

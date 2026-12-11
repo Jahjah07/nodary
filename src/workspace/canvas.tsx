@@ -15,7 +15,7 @@ import { targetEdit, type ConnectionStart, type EditEdge } from "./connections";
 import { Projection } from "./flow";
 import type { EditHierarchy, HierarchyIntent } from "./hierarchy-controls";
 import { buildScene, clampTranslation, connectionAnchor, connectionAnchors, connectorAlignment, fitScene, hitTest, objectsIn,
-  originView, projectConnection, rectBetween, zoomAt, type Scene, type SceneAnchor } from "./scene";
+  movementGuides, originView, projectConnection, rectBetween, resizeGuides, spacingGuides, zoomAt, type AlignmentGuide, type Scene, type SceneAnchor } from "./scene";
 
 export type Tool = "select" | "pan";
 export type EditComponent = (edit: ComponentEdit, selection: readonly string[] | undefined, generation: number) => CommandState | string;
@@ -26,6 +26,7 @@ export type CanvasControls = {
 export type PaletteDrag = { type: ComponentType; hotspot: Position };
 const dispatcher = componentDispatcher(measureLabel);
 const dropType = "application/x-nodary-component";
+const gapFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const arrows: Record<string, Position> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
   ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
 type Gesture = {
@@ -34,11 +35,12 @@ type Gesture = {
   editor: CommandState; resize?: ResizeHandle;
   connection?: ConnectionStart;
   lastPoint: Position;
+  guideArea?: Rect;
 };
 
-export function Canvas({ scene, viewport, selection, tool, isSample, editor, pending, controls, drag, onEdit, onEdge, onView, onLabel, onHierarchy, onHistory }: {
+export function Canvas({ scene, viewport, selection, tool, isSample, editor, pending, guides, controls, drag, onEdit, onEdge, onView, onLabel, onHierarchy, onHistory }: {
   scene: Scene; viewport: Viewport | null; selection: readonly string[]; tool: Tool; isSample: boolean;
-  editor: CommandState; pending: boolean; controls: Ref<CanvasControls>; drag: RefObject<PaletteDrag | null>; onEdit: EditComponent;
+  editor: CommandState; pending: boolean; guides: boolean; controls: Ref<CanvasControls>; drag: RefObject<PaletteDrag | null>; onEdit: EditComponent;
   onEdge: EditEdge;
   onHierarchy: EditHierarchy;
   onLabel(id: string): void;
@@ -55,7 +57,8 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
   const [marquee, setMarquee] = useState<Rect>();
   const [menu, setMenu] = useState<Position>();
   const [notice, setNotice] = useState("");
-  const [draft, setPreview] = useState<{ document: Immutable<DiagramDocument>; selection: readonly string[]; generation: number }>();
+  const [draft, setPreview] = useState<{ document: Immutable<DiagramDocument>; selection: readonly string[]; generation: number;
+    guides?: { reference: string } & ({ lines: AlignmentGuide[] } | { previous: Rect }) }>();
   const [ghost, setGhost] = useState<ReturnType<typeof makeComponent>>();
   const [hover, setHover] = useState<string | null>(null);
   const [linkDraft, setLink] = useState<{ points: Position[]; target?: Endpoint; valid: boolean; message: string; generation: number }>();
@@ -284,9 +287,12 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
         data.port && data.nodeId ? { kind: "connect", id: crypto.randomUUID(), source: { nodeId: data.nodeId, handleId: data.port as Endpoint["handleId"] } } :
           undefined : undefined;
     const resize = mode === "select" && !pending ? handle : undefined;
+    const guideArea = guides && enabled && mode === "select" && !connection
+      ? { ...clientToWorld({ x: 0, y: 0 }, active, originView), width: event.currentTarget.clientWidth / active.zoom,
+        height: event.currentTarget.clientHeight / active.zoom } : undefined;
     setNotice("");
     gesture.current = { pointer: event.pointerId, mode, start, view: active, selection, shift: event.shiftKey,
-      editor: base, resize, connection, lastPoint: start, hit: mode === "select" ? (resize && resizer ? resizer.item.id :
+      editor: base, resize, connection, guideArea, lastPoint: start, hit: mode === "select" ? (resize && resizer ? resizer.item.id :
         hitTest(committedScene, clientToWorld(start, active, originView), active.zoom)) : null };
     if (connection) setLink(linkPreview(gesture.current, start, event.shiftKey));
     setDraggingPan(mode === "pan");
@@ -304,10 +310,31 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const grid = current.editor.document.settings.snapToGrid;
     const alignment = shift && !current.resize && ids.length === 1 && "label" in object.item
       ? connectorAlignment(scene, id, object.rect, delta, current.view.zoom, grid) : undefined;
+    const lines = current.guideArea && !current.resize && ids.length === 1 && !alignment
+      ? movementGuides(scene, object, delta, current.guideArea, current.view.zoom) : [];
+    for (const line of lines) delta[line.axis] = line.offset;
     if (alignment) delta[alignment.axis] = alignment.offset;
-    const edit: ComponentEdit = current.resize ? { kind: "resize", id, rect: resizeRect(object.rect, current.resize, delta,
-      definition.aspectRatio === 1, grid) } :
-      { kind: "move", ids, reference: id, delta, alignedAxis: alignment?.axis };
+    const square = definition.aspectRatio === 1;
+    let edit: ComponentEdit = current.resize ? { kind: "resize", id, rect: resizeRect(object.rect, current.resize, delta, square, grid) } :
+      { kind: "move", ids, reference: id, delta, alignedAxes: alignment ? [alignment.axis] : lines.map(({ axis }) => axis) };
+    let snappedPreview;
+    if (current.guideArea && current.resize && edit.kind === "resize") {
+      const rect = resizeRect(object.rect, current.resize, delta, square, false);
+      const targets = resizeGuides(scene, { ...object, rect }, object.rect, current.view.zoom)
+        .sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset));
+      const attempts = targets.map((target) => [target]);
+      if (!square && targets.length === 2) attempts.unshift(targets);
+      for (const matches of attempts) {
+        const snapped = { ...edit, rect: resizeRect(object.rect, current.resize, delta, square, grid,
+          Object.fromEntries(matches.map(({ axis, coordinate }) => [axis, coordinate]))) };
+        const candidate = dispatcher.preview(current.editor, { type: "component", payload: snapped, expectedGeneration: editor.generation });
+        if (candidate.ok) {
+          edit = snapped;
+          snappedPreview = candidate;
+          break;
+        }
+      }
+    }
     let floor;
     if (edit.kind === "resize" && current.resize && (edit.rect.width < definition.minSize.width || edit.rect.height < definition.minSize.height)) {
       const width = Math.max(edit.rect.width, definition.minSize.width);
@@ -315,7 +342,7 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       floor = { ...edit, rect: { width, height, x: current.resize.includes("w") ? object.rect.x + object.rect.width - width : edit.rect.x,
         y: current.resize.includes("n") ? object.rect.y + object.rect.height - height : edit.rect.y } };
     }
-    return { edit, next, floor, alignment };
+    return { edit, next, floor, alignment, lines, previous: object.rect, snappedPreview };
   }
   function previewTransform(current: Gesture, end: Position, shift: boolean) {
     const dx = end.x - current.start.x;
@@ -328,10 +355,15 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     }
     const change = transform(current, dx, dy, shift);
     if (change) {
-      const result = dispatcher.preview(current.editor, { type: "component", payload: change.edit, expectedGeneration: editor.generation });
+      const result = change.snappedPreview ??
+        dispatcher.preview(current.editor, { type: "component", payload: change.edit, expectedGeneration: editor.generation });
       const visible = !result.ok && change.floor ? dispatcher.preview(current.editor,
         { type: "component", payload: change.floor, expectedGeneration: editor.generation }) : result;
-      setPreview(visible.ok ? { document: visible.value, selection: change.next, generation: current.editor.generation } : undefined);
+      setPreview(visible.ok ? { document: visible.value, selection: change.next, generation: current.editor.generation,
+        guides: !current.guideArea ? undefined :
+          change.edit.kind === "resize" ? { reference: change.edit.id, previous: change.previous } :
+            change.edit.kind === "move" && change.edit.ids.length === 1
+              ? { lines: change.lines, reference: change.edit.reference } : undefined } : undefined);
       setNotice(!result.ok ? result.issues[0].message : change.alignment
         ? `Connector aligned ${change.alignment.axis === "y" ? "horizontally" : "vertically"}.` : "");
     } else if (!current.hit) setMarquee(rectBetween(current.start, end));
@@ -490,6 +522,12 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     surface.current?.focus();
   }
 
+  const guidePreview = preview?.guides;
+  const guided = guidePreview && [...shown.nodes, ...shown.groups].find(({ item }) => item.id === guidePreview.reference);
+  const resizing = guidePreview && "previous" in guidePreview;
+  const guideLines = guided && guidePreview ? ("previous" in guidePreview
+    ? resizeGuides(shown, guided, guidePreview.previous, active.zoom) : guidePreview.lines) : [];
+  const gaps = guided ? spacingGuides(shown, guided) : [];
   return <section className="canvas-area" aria-label={isSample ? "Read-only sample diagram" : "Diagram workspace"}>
     <div ref={surface} id="diagram-canvas" className="canvas-surface" data-tool={tool === "pan" || space || draggingPan ? "pan" : "select"}
       data-dragging={draggingPan} tabIndex={0} role="region" aria-label="Diagram canvas"
@@ -527,6 +565,35 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       {gridVisible && <div aria-hidden="true" className="canvas-grid" style={{ backgroundSize: `${spacing}px ${spacing}px`,
         backgroundPosition: `${active.x - spacing / 2}px ${active.y - spacing / 2}px` }} />}
       <Projection scene={shown} viewport={active} selection={picked} />
+      {guided && guideLines.length ? <svg className="canvas-guides" aria-hidden="true">
+        {guideLines.map(({ axis, coordinate, offset, target, center }) => {
+          const cross = axis === "x" ? "y" : "x";
+          const length = axis === "x" ? "height" : "width";
+          const start = center ? target[cross] : Math.min(target[cross], guided.rect[cross]);
+          const end = center ? target[cross] + target[length] :
+            Math.max(target[cross] + target[length], guided.rect[cross] + guided.rect[length]);
+          const a = worldToClient(axis === "x" ? { x: coordinate, y: start } : { x: start, y: coordinate }, active, originView);
+          const b = worldToClient(axis === "x" ? { x: coordinate, y: end } : { x: end, y: coordinate }, active, originView);
+          return <line key={axis} x1={a.x} y1={a.y} x2={b.x} y2={b.y} data-axis={axis}
+            data-near={resizing && Math.abs(offset) > 1e-6 ? true : undefined} />;
+        })}
+      </svg> : null}
+      {gaps.length > 0 && <svg className="spacing-guides" aria-hidden="true">
+        {gaps.map(({ axis, start, end, coordinate, matched }) => {
+          const horizontal = axis === "x";
+          const anchor = worldToClient(horizontal ? { x: start, y: coordinate } : { x: coordinate, y: start }, active, originView);
+          const length = (end - start) * active.zoom;
+          const label = `${matched ? "= " : ""}${gapFormat.format(end - start)}`;
+          const width = label.length * 7 + 12;
+          return <g key={`${axis}:${start}`} data-axis={axis} data-matched={matched} transform={`translate(${anchor.x} ${anchor.y})`}>
+            <path d={horizontal ? `M 0 -4 v 8 M 0 0 h ${length} m 0 -4 v 8` : `M -4 0 h 8 M 0 0 v ${length} m -4 0 h 8`} />
+            <g transform={horizontal ? `translate(${length / 2} -12)` : `translate(${width / 2 + 7} ${length / 2})`}>
+              <rect x={-width / 2} y={-8} width={width} height={16} rx={4} />
+              <text textAnchor="middle" dominantBaseline="central">{label}</text>
+            </g>
+          </g>;
+        })}
+      </svg>}
       {link && <svg className="connection-preview" aria-hidden="true">
         <polyline points={link.points.map((p) => {
           const { x, y } = worldToClient(p, active, originView);

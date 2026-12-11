@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { makeComponent, type ComponentType } from "../core/component-edits";
-import { approximate, diagramFont, iconVectors, labelFont, labelLayout, visualOf, type Measure, type Typography } from "../core/visual";
+import { approximate, diagramFont, iconVectors, labelFont, labelLayout, lineFont, visualOf, type LineTypography, type Measure, type Typography } from "../core/visual";
 
 let context: CanvasRenderingContext2D | null | undefined;
 function textMetrics(text: string, size: number, style?: Typography) {
@@ -27,12 +27,12 @@ type GraphicItem = Parameters<typeof visualOf>[0];
 type Layout = ReturnType<typeof labelLayout>;
 
 export function DiagramLabel({ style, placements, className }: {
-  style: GraphicItem["style"]["text"]; placements: readonly { text: string; x: number; y: number }[]; className?: string;
+  style: GraphicItem["style"]["text"]; placements: readonly { text: string; x: number; y: number; typography?: LineTypography | null }[]; className?: string;
 }) {
   if (!placements.length) return null;
   return <text className={className} fill={style.color}
     {...labelFont(style)} fontSize={style.fontSize} xmlSpace="preserve">
-    {placements.map((line, i) => <tspan key={i} x={line.x} y={line.y}>{line.text}</tspan>)}
+    {placements.map((line, i) => <tspan key={i} x={line.x} y={line.y} {...lineFont(line.typography)}>{line.text}</tspan>)}
   </text>;
 }
 
@@ -47,8 +47,11 @@ export function ComponentGraphic({ item, selected, tile, label, hideTitle }: {
   const frame = "title" in item;
   const tileBox = icon ? `${icon.box.x - 3} ${icon.box.y - 3} 30 30` :
     `${bounds.x - 2} ${bounds.y - 2} ${bounds.width + 4} ${bounds.height + 4}`;
-  const paint = { fill: style.fill, fillOpacity: "fillOpacity" in style ? style.fillOpacity : 1,
-    stroke: style.stroke, strokeWidth: tile ? 1 : style.strokeWidth, strokeDasharray: tile && dash ? "3 2" : dash?.join(" "),
+  const ink = tile ? `var(--nd-preview-ink, ${style.text.color})` : style.text.color;
+  const paint = { fill: tile ? `color-mix(in srgb, ${style.fill} 28%, var(--nd-preview-surface, ${style.fill}))` : style.fill,
+    fillOpacity: "fillOpacity" in style ? style.fillOpacity : 1,
+    stroke: tile ? `color-mix(in srgb, ${style.stroke}, var(--nd-preview-ink, ${style.stroke}))` : style.stroke,
+    strokeWidth: tile ? 1 : style.strokeWidth, strokeDasharray: tile && dash ? "3 2" : dash?.join(" "),
     vectorEffect: tile ? "non-scaling-stroke" : undefined,
     strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   return <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
@@ -62,11 +65,11 @@ export function ComponentGraphic({ item, selected, tile, label, hideTitle }: {
       {decoration && <path {...paint} fill="none" d={decoration} />}
     </>}
     {icon && <g data-icon={icon.key} transform={`translate(${icon.box.x} ${icon.box.y})`} fill="none"
-      color={style.text.color} stroke={style.text.color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      color={ink} stroke={ink} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
       {iconVectors[icon.key].map(([tag, props], index) => createElement(tag as string, { ...(props as object), key: index }))}
     </g>}
     {tile && outline.kind === "none" && <text x={width / 2} y={height / 2} dominantBaseline="central"
-      fontFamily={diagramFont} fontSize={height * .65} textAnchor="middle" fill={style.text.color}>T</text>}
+      fontFamily={diagramFont} fontSize={height * .65} textAnchor="middle" fill={ink}>T</text>}
     {!tile && !hideTitle && <DiagramLabel style={style.text} placements={layout.placements} className={frame ? "frame-title" : "diagram-label"} />}
     {!tile && status && <g data-status={"status" in item ? item.status : undefined} transform={`translate(${status.box.x} ${status.box.y})`}>
       <rect width={status.box.width} height={status.box.height} rx={4} fill="#FFFFFF" />

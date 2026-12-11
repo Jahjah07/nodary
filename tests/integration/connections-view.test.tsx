@@ -176,6 +176,7 @@ test("hierarchy controls exclude cyclic parents and route explicit actions with 
   const pickedFrame = viewSession(session, null, [outer.id]);
   if (!pickedFrame.ok) throw Error("expected boundary selection");
   const { rerender } = render(<Editor session={pickedFrame.value} {...props} />);
+  fireEvent.click(screen.getByText("Hierarchy", { selector: "summary" }));
   const parent = screen.getByRole("combobox", { name: "Parent boundary" }) as HTMLSelectElement;
   expect([...parent.options].find(({ value }) => value === nested.id)?.disabled).toBe(true);
   expect([...parent.options].find(({ value }) => value === outer.id)?.disabled).toBe(true);
@@ -185,7 +186,8 @@ test("hierarchy controls exclude cyclic parents and route explicit actions with 
   const pickedChild = viewSession(session, null, [child.id]);
   if (!pickedChild.ok) throw Error("expected node selection");
   rerender(<Editor session={pickedChild.value} {...props} />);
-  expect(screen.getByText("Parent-local position")).toBeDefined();
+  fireEvent.click(screen.getByText("Position & size", { selector: "summary" }));
+  expect(screen.getByText("Relative to parent boundary")).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Remove from boundary" }));
   expect(props.onHierarchy).toHaveBeenLastCalledWith({ kind: "reparent", ids: [child.id], parentId: outer.id }, 0);
 });

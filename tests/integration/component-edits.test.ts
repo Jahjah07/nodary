@@ -122,6 +122,10 @@ test("CI-11/12/13 resize and nudge validate fractional positions, fixed sides, c
   expect(dispatcher.undo(nudged).state.document.nodes).toEqual(snapped.document.nodes);
   expect(resizeRect({ x: 13.25, y: -18.5, width: 180, height: 80 }, "w", { x: -11, y: 70 }, false, true))
     .toEqual({ x: 0, y: -18.5, width: 193.25, height: 80 });
+  expect(resizeRect({ x: 10, y: 10, width: 160, height: 64 }, "se", { x: 34, y: 17 }, false, true, { x: 207.5 }))
+    .toEqual({ x: 10, y: 10, width: 197.5, height: 90 });
+  expect(resizeRect({ x: 10, y: 20, width: 80, height: 80 }, "nw", { x: -20, y: -12 }, true, true, { y: 7.5 }))
+    .toEqual({ x: -2.5, y: 7.5, width: 92.5, height: 92.5 });
 });
 
 test("CI-14 provisional fit and boundary containment reject invalid operations atomically", () => {

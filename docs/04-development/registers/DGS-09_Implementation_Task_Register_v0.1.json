@@ -505,7 +505,9 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-02.md",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "commit": "e9f321cf98b1dd174f54d4c69c000dce4fd48b57",
       "blocker": null
@@ -687,7 +689,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md"
+        "docs/04-development/evidence/PHASE-03.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
       "blocker": null
@@ -710,7 +713,9 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-03.md"
+        "docs/04-development/evidence/PHASE-03.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "commit": "43e22d3a45520f4fed65ceb4c024a96c80e18768",
       "blocker": null
@@ -777,7 +782,11 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#task-results"
+        "docs/04-development/evidence/PHASE-04.md#task-results",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-library-follow-up",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-usage-ranking",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
       "blocker": null
@@ -799,7 +808,12 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-04.md#task-results"
+        "docs/04-development/evidence/PHASE-04.md#task-results",
+        "docs/04-development/evidence/V0.2-editor-usability.md#drag-alignment-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#spacing-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-guides",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-side-alignment",
+        "docs/04-development/evidence/V0.2-editor-usability.md#resize-snapping-to-guides"
       ],
       "commit": "f4aa40c95997c824f20503715cfb7e12ec929a15",
       "blocker": null
@@ -888,7 +902,13 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#task-results",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line",
+        "docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing",
+        "docs/04-development/evidence/V0.2-editor-usability.md#text-alignment-buttons"
       ],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
       "blocker": null
@@ -913,7 +933,9 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-06.md#task-results",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "commit": "4f2d856208216c309bf7e4d93d4fcdc74f34aee1",
       "blocker": null
@@ -979,7 +1001,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-07.md#task-results"
+        "docs/04-development/evidence/PHASE-07.md#task-results",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "commit": "a9de1eb3b52eff8033491e5258915302a80de097",
       "blocker": null
@@ -1078,7 +1101,8 @@
       "priority": "must",
       "evidence": [
         "docs/04-development/evidence/PHASE-08.md#task-results",
-        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up"
+        "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
+        "docs/04-development/evidence/V0.2-editor-usability.md"
       ],
       "commit": "44bfdb617fad41b71a486f58dbbb014b17d82717",
       "blocker": null
@@ -1172,7 +1196,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#implementation-and-architecture"
+        "docs/04-development/evidence/PHASE-09.md#implementation-and-architecture",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
       "blocker": null
@@ -1194,7 +1219,8 @@
       ],
       "priority": "must",
       "evidence": [
-        "docs/04-development/evidence/PHASE-09.md#implementation-and-architecture"
+        "docs/04-development/evidence/PHASE-09.md#implementation-and-architecture",
+        "docs/04-development/evidence/V0.2-editor-usability.md#component-usage-ranking"
       ],
       "commit": "e0d9d7e0931372c8519b62e08a3922fe08a87bb1",
       "blocker": null
@@ -1240,7 +1266,8 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1287,7 +1314,9 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1311,7 +1340,9 @@
       "evidence": [
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1337,7 +1368,9 @@
         "docs/04-development/evidence/PHASE-10.md#implementation-and-architecture",
         "docs/04-development/evidence/PHASE-10.md#acceptance-and-gate",
         "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null
@@ -1388,7 +1421,9 @@
         "docs/04-development/evidence/PHASE-11-traceability.json",
         "docs/04-development/evidence/PHASE-11-screen-reader.md",
         "docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review",
-        "docs/04-development/evidence/V0.2-CR-06.md"
+        "docs/04-development/evidence/V0.2-CR-06.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
       ],
       "commit": null,
       "blocker": "DGS-10 §10 live Windows screen-reader spot check pending."

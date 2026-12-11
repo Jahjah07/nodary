@@ -51,13 +51,23 @@ export const positionSchema = z.strictObject({
 });
 export const sizeSchema = z.strictObject({ width: number(1, limits.size), height: number(1, limits.size) });
 const lineStyle = z.enum(["solid", "dashed"]);
-const textStyle = z.strictObject({
-  color: colorSchema, fontSize: number(8, 72), align: z.enum(["left", "center", "right"]),
+const typography = {
   fontFamily: z.enum(["sans", "serif", "mono"]).optional(),
   fontWeight: z.enum(["normal", "bold"]).optional(),
   fontStyle: z.enum(["normal", "italic"]).optional(),
+};
+export const fontSizeRange = { min: 8, max: 72 } as const;
+const fontSize = number(fontSizeRange.min, fontSizeRange.max);
+const textStyle = z.strictObject({
+  color: colorSchema, fontSize, align: z.enum(["left", "center", "right"]),
+  ...typography, lineStyles: z.array(z.strictObject({ ...typography, fontSize: fontSize.optional() }).nullable()).max(1001).readonly().optional(),
 });
 export type TextStyle = z.infer<typeof textStyle>;
+function checkLineStyles(label: string, style: TextStyle, ctx: z.RefinementCtx) {
+  if (style.lineStyles && style.lineStyles.length > (label ? label.split("\n").length : 0)) {
+    ctx.addIssue({ code: "custom", path: ["style", "text", "lineStyles"], message: "Formatting refers to a missing label line." });
+  }
+}
 const sharedStyle = { stroke: colorSchema, strokeStyle: lineStyle, text: textStyle };
 export const nodeStyleSchema = z.strictObject({ ...sharedStyle, strokeWidth: number(0, 8), fill: colorSchema });
 export const groupStyleSchema = nodeStyleSchema.extend({ fillOpacity: number(0, 1) });
@@ -66,13 +76,14 @@ const placed = { id: idSchema, parentId: idSchema.nullable(), position: position
 export const nodeSchema = z.strictObject({
   ...placed, type: z.enum(nodeTypes), label: text(0, 1000), style: nodeStyleSchema, status: statusSchema,
 }).superRefine((node, ctx) => {
+  checkLineStyles(node.label, node.style.text, ctx);
   if (!node.type.startsWith("arch.") && node.status !== "not_specified") {
     ctx.addIssue({ code: "custom", path: ["status"], message: "This node type has no status.", params: { issueCode: "INVALID_CAPABILITY" } });
   }
 });
 export const groupSchema = z.strictObject({
   ...placed, type: z.literal(boundaryType), title: text(0, 200), style: groupStyleSchema,
-});
+}).superRefine((group, ctx) => checkLineStyles(group.title, group.style.text, ctx));
 const endpointSchema = z.strictObject({ nodeId: idSchema, handleId: z.enum(handles) });
 export const edgeSchema = z.strictObject({
   id: idSchema, source: endpointSchema, target: endpointSchema, label: text(0, 200),
@@ -84,7 +95,8 @@ export const documentSchema = z.strictObject({
   schemaVersion: z.literal(1), id: idSchema, title: text(1, 120, true),
   category: z.enum(["general", "flowchart", "architecture"]), createdAt: timestampSchema, updatedAt: timestampSchema,
   nodes: z.array(nodeSchema).max(limits.nodes), groups: z.array(groupSchema).max(limits.groups),
-  edges: z.array(edgeSchema).max(limits.edges), settings: settingsSchema,
+  edges: z.array(edgeSchema.superRefine((edge, ctx) => checkLineStyles(edge.label, edge.style.text, ctx))).max(limits.edges),
+  settings: settingsSchema,
 });
 export const portableSchema = z.strictObject({ document: documentSchema, viewport: viewportSchema.nullable() });
 

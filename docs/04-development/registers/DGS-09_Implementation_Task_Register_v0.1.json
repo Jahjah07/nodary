@@ -1401,7 +1401,8 @@
         "docs/04-development/evidence/PHASE-10.md#hosted-ci-follow-up",
         "docs/04-development/evidence/V0.2-CR-06.md",
         "docs/04-development/evidence/V0.2-editor-usability.md",
-        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts"
+        "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts",
+        "docs/04-development/evidence/V0.2-editor-usability.md#template-export-follow-up"
       ],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
       "blocker": null

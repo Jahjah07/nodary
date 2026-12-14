@@ -2761,7 +2761,8 @@
         "docs/04-development/evidence/V0.2-CR-06.md",
         "docs/04-development/evidence/V0.2-editor-usability.md",
         "docs/04-development/evidence/V0.2-editor-usability.md#popup-polish-and-hidden-counts",
-        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography"
+        "docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography",
+        "docs/04-development/evidence/V0.2-editor-usability.md#template-export-follow-up"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",
@@ -6176,7 +6177,8 @@
         "docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line",
         "docs/04-development/evidence/V0.2-CR-09.md",
         "docs/04-development/evidence/V0.2-CR-10.md",
-        "docs/04-development/evidence/V0.2-CR-11.md"
+        "docs/04-development/evidence/V0.2-CR-11.md",
+        "docs/04-development/evidence/V0.2-editor-usability.md#template-export-follow-up"
       ],
       "defectIds": [],
       "commit": "6120d21d7ec89d5ef0a5c126f8e4a9b71d219643",

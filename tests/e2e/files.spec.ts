@@ -222,6 +222,7 @@ test("UX-14 / PE-29–38 downloads both templates as editable JSON, standalone S
       await label.fill("Service requests");
       await label.press("Control+Enter");
       await expect(page.locator(".diagram-edge-label").filter({ hasText: "Service requests" })).toBeVisible();
+      await openInspectorSection(page, "Connector label");
       await pick(page, "Bold").click();
       await pick(page, "Italic").press("Space");
       styled.push(["Service requests", { "font-weight": "bold", "font-style": "italic" }]);

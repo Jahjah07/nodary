@@ -70,8 +70,8 @@ test("CL-01/02/04/26 full registry renders and keyboard inserts offline", async 
   const tabs = palette.getByRole("tablist", { name: "Component categories" });
   const all = tabs.getByRole("tab", { name: "All", exact: true });
   await expect(all).toHaveAttribute("aria-selected", "true");
-  await expect(palette.getByRole("tabpanel", { name: "All", exact: true }).getByRole("button")).toHaveCount(29);
-  for (const [category, count] of [["Flowchart", 8], ["Architecture", 14], ["General", 7]] as const) {
+  await expect(palette.getByRole("tabpanel", { name: "All", exact: true }).getByRole("button")).toHaveCount(33);
+  for (const [category, count] of [["Flowchart", 8], ["Architecture", 14], ["General", 11]] as const) {
     await tabs.getByRole("tab", { name: category, exact: true }).click();
     await expect(palette.getByRole("tabpanel", { name: category, exact: true }).getByRole("button")).toHaveCount(count);
   }
@@ -118,13 +118,13 @@ test("CL-01/02/04/26 full registry renders and keyboard inserts offline", async 
     }
     await expect(output.locator("..").locator(".projection-port")).toHaveCount(definition.allowedHandles.length);
   }
-  await expect(page.locator(".editor-status")).toContainText("28 nodes · 0 edges · 1 boundaries");
+  await expect(page.locator(".editor-status")).toContainText("32 nodes · 0 edges · 1 boundaries");
   expect(requests).toEqual([]);
   expect(outside).toEqual([]);
   expect(errors).toEqual([]);
-  console.log(`${info.project.name} ${browser.version()}: 29 keyboard insertions offline, 104 ports, 14 icons`);
+  console.log(`${info.project.name} ${browser.version()}: 33 keyboard insertions offline, 124 ports, 14 icons`);
   if (info.project.name === "chrome") {
-    await page.setViewportSize({ width: 1520, height: 1560 });
+    await page.setViewportSize({ width: 1520, height: 1800 });
     const panel = palette.locator(".panel-scroll");
     await panel.evaluate((el) => { el.scrollTop = 0; });
     const inventory = await panel.evaluate((el) => ({ visible: el.clientHeight, total: el.scrollHeight }));

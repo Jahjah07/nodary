@@ -1,4 +1,4 @@
-import { parseStructure, type DiagramDocument, type Edge, type Node, type PortableDiagram, type Position, type Size, type Viewport } from "./contracts";
+import { parseStructure, type Boundary, type DiagramDocument, type Edge, type Node, type PortableDiagram, type Position, type Size, type Viewport } from "./contracts";
 import { indexHierarchy } from "./hierarchy";
 import type { Immutable } from "./immutable";
 import { componentFor } from "./registry";
@@ -32,18 +32,28 @@ export function snapshotFits(envelope: Immutable<PortableDiagram>): boolean {
 }
 
 type Endpoints = Pick<Edge, "source" | "target">;
-export const directedKey = ({ source, target }: Endpoints) => JSON.stringify([source.nodeId, source.handleId, target.nodeId, target.handleId]);
+function endpointKey(endpoint: Edge["source"]) {
+  return endpoint.nodeId === null ? [null, endpoint.point.x, endpoint.point.y] :
+    [endpoint.nodeId, endpoint.handleId, endpoint.offset ?? 50];
+}
+export const directedKey = ({ source, target }: Endpoints) => JSON.stringify([endpointKey(source), endpointKey(target)]);
 
-export function endpointIssues(edge: Endpoints, nodes: ReadonlyMap<string, Immutable<Node>>, path: Issue["path"] = []): Issue[] {
+export function endpointIssues(edge: Endpoints & Pick<Edge, "manual">, items: ReadonlyMap<string, Immutable<Node | Boundary>>, path: Issue["path"] = []): Issue[] {
   const issues: Issue[] = [];
   for (const side of ["source", "target"] as const) {
     const endpoint = edge[side];
-    const node = nodes.get(endpoint.nodeId);
-    if (!node || !componentFor(node.type).allowedHandles.includes(endpoint.handleId)) {
+    if (endpoint.nodeId === null) {
+      if (!edge.manual) issues.push({ code: "INVALID_ENDPOINT", path: [...path, side], message: "Only manual arrows may use free endpoints." });
+      continue;
+    }
+    const item = items.get(endpoint.nodeId);
+    if (!item || !componentFor(item.type).allowedHandles.includes(endpoint.handleId)) {
       issues.push({ code: "INVALID_ENDPOINT", path: [...path, side], message: "Choose an eligible component and connection point." });
     }
   }
-  if (edge.source.nodeId === edge.target.nodeId) issues.push({ code: "SELF_LOOP", path, message: "Choose a different component. A connection cannot loop to itself." });
+  if (edge.source.nodeId !== null && edge.source.nodeId === edge.target.nodeId) issues.push({ code: "SELF_LOOP", path, message: "Choose a different component. A connection cannot loop to itself." });
+  if (edge.source.nodeId === null && edge.target.nodeId === null && edge.source.point.x === edge.target.point.x &&
+      edge.source.point.y === edge.target.point.y) issues.push({ code: "INVALID_ENDPOINT", path, message: "The two free endpoints must be at different positions." });
   return issues;
 }
 
@@ -90,11 +100,11 @@ export function validateGraph<D extends Immutable<DiagramDocument>>(document: D,
     }
   }
 
-  const nodes = new Map(document.nodes.map((node) => [node.id, node]));
+  const endpoints = new Map([...document.nodes, ...document.groups].map((item) => [item.id, item]));
   const connections = new Set<string>();
   for (const [i, edge] of document.edges.entries()) {
     const path = ["document", "edges", i];
-    for (const issue of endpointIssues(edge, nodes, path)) add(issue.code, issue.path, issue.message);
+    for (const issue of endpointIssues(edge, endpoints, path)) add(issue.code, issue.path, issue.message);
     const key = directedKey(edge);
     if (connections.has(key)) add("DUPLICATE_EDGE", path, "A directed edge already uses these endpoints.");
     connections.add(key);

@@ -115,7 +115,8 @@ test("PE-04/27 validates a complete remap and writes only the portable backup en
   }
   for (const [index, edge] of source.document.edges.entries()) {
     expect(copy.document.edges[index]).toEqual({ ...edge, id: remap.get(edge.id),
-      source: { ...edge.source, nodeId: remap.get(edge.source.nodeId) }, target: { ...edge.target, nodeId: remap.get(edge.target.nodeId) } });
+      source: edge.source.nodeId === null ? edge.source : { ...edge.source, nodeId: remap.get(edge.source.nodeId) },
+      target: edge.target.nodeId === null ? edge.target : { ...edge.target, nodeId: remap.get(edge.target.nodeId) } });
   }
   const backup = backupData(source.document, { ...view, zoom: 37 });
   if ("error" in backup) throw Error(backup.error);

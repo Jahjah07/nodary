@@ -5,23 +5,25 @@ import { useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useSta
 import type { CommandState } from "../core/commands";
 import { componentDispatcher, insertionPosition, makeComponent, resizeHandles, resizeRect, type ComponentEdit, type ComponentType, type ResizeHandle } from "../core/component-edits";
 import type { DiagramDocument, Position, Viewport } from "../core/contracts";
-import { candidateEdge, type End, type Endpoint } from "../core/edge-edits";
-import { clientToWorld, worldToClient } from "../core/geometry";
+import { candidateEdge, type AttachedEndpoint, type EdgeEdit, type End, type Endpoint } from "../core/edge-edits";
+import { clientToWorld, snapWorld, worldToClient } from "../core/geometry";
 import type { Rect } from "../core/graph";
 import type { Immutable } from "../core/immutable";
 import { componentFor } from "../core/registry";
+import { bendAt } from "../core/scene";
 import { ComponentGraphic, measureLabel } from "./component-graphic";
 import { targetEdit, type ConnectionStart, type EditEdge } from "./connections";
 import { Projection } from "./flow";
 import type { EditHierarchy, HierarchyIntent } from "./hierarchy-controls";
-import { buildScene, clampTranslation, connectionAnchor, connectionAnchors, connectorAlignment, fitScene, hitTest, objectsIn,
-  movementGuides, originView, projectConnection, rectBetween, resizeGuides, spacingGuides, zoomAt, type AlignmentGuide, type Scene, type SceneAnchor } from "./scene";
+import { buildScene, clampTranslation, connectionAnchor, connectionAnchors, connectorAlignment, fitScene, hitTest, objectsIn, outlineTarget, snapStraightTarget,
+  movementGuides, originView, projectConnection, rectBetween, resizeGuides, spacingGuides, zoomAt, type AlignmentGuide, type Scene, type SceneAnchor, type SceneEdge } from "./scene";
 
 export type Tool = "select" | "pan";
 export type EditComponent = (edit: ComponentEdit, selection: readonly string[] | undefined, generation: number) => CommandState | string;
 export type HistoryAction = "undo" | "redo";
 export type CanvasControls = {
   insert(type: ComponentType): boolean; clearDrop(): void; finishNudge(): void; history(action: HistoryAction): void; cancel(): void;
+  insertArrow(arrows: "forward" | "both"): boolean;
 };
 export type PaletteDrag = { type: ComponentType; hotspot: Position };
 const dispatcher = componentDispatcher(measureLabel);
@@ -34,6 +36,8 @@ type Gesture = {
   hit: string | null; selection: readonly string[]; shift: boolean;
   editor: CommandState; resize?: ResizeHandle;
   connection?: ConnectionStart;
+  adjustingRoute?: SceneEdge;
+  movingArrow?: SceneEdge;
   lastPoint: Position;
   guideArea?: Rect;
 };
@@ -61,10 +65,11 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     guides?: { reference: string } & ({ lines: AlignmentGuide[] } | { previous: Rect }) }>();
   const [ghost, setGhost] = useState<ReturnType<typeof makeComponent>>();
   const [hover, setHover] = useState<string | null>(null);
-  const [linkDraft, setLink] = useState<{ points: Position[]; target?: Endpoint; valid: boolean; message: string; generation: number }>();
+  const [linkDraft, setLink] = useState<{ points: Position[]; target?: AttachedEndpoint; valid: boolean; message: string; generation: number }>();
   const preview = draft?.generation === editor.generation ? draft : undefined;
   const link = linkDraft?.generation === editor.generation ? linkDraft : undefined;
   const active = viewport ?? originView;
+  const outlineSnap = link?.target?.offset !== undefined ? connectionAnchor(scene, link.target) : undefined;
   const { gridVisible, snapToGrid, gridSpacing } = editor.document.settings;
   const spacing = gridSpacing * active.zoom * (active.zoom < .4 ? 2 : 1);
   const shown = preview ? buildScene(preview.document, measureLabel) : scene;
@@ -79,7 +84,8 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
   const hierarchyActions = [
     ...(objects.filter(({ item }) => selection.includes(item.id)).length > 1 ? [{ kind: "group", label: "Group selection" } as const] : []),
     ...(scene.groups.some(({ item }) => selection.includes(item.id)) ? [{ kind: "ungroup", label: "Ungroup" } as const] : []),
-    ...(objects.some(({ item }) => selection.includes(item.id)) ? [{ kind: "duplicate", label: "Duplicate" } as const] : []),
+    ...(objects.some(({ item }) => selection.includes(item.id)) || (selectedEdge?.item.source.nodeId === null && selectedEdge.item.target.nodeId === null)
+      ? [{ kind: "duplicate", label: "Duplicate" } as const] : []),
     { kind: "delete", label: "Delete selection" } as const,
   ];
 
@@ -121,17 +127,21 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     return { x: position.x + 17 * anchor.direction.x, y: position.y + 17 * anchor.direction.y };
   }
 
-  function resolveTarget(position: Position, view: Viewport) {
+  function insideCanvas(position: Position) {
     const box = surface.current!;
-    if (position.x < 0 || position.y < 0 || position.x >= box.clientWidth || position.y >= box.clientHeight) return;
-    let closest: Endpoint | undefined;
+    return position.x >= 0 && position.y >= 0 && position.x < box.clientWidth && position.y < box.clientHeight;
+  }
+
+  function resolveTarget(position: Position, view: Viewport) {
+    if (!insideCanvas(position)) return;
+    let closest: AttachedEndpoint | undefined;
     let best = 9.01;
     for (const anchor of anchors) {
       const screen = screenPoint(anchor, view);
       const distance = Math.hypot(position.x - screen.x, position.y - screen.y);
       if (distance < best) { closest = anchor.endpoint; best = distance; }
     }
-    return closest;
+    return closest ?? outlineTarget(scene, clientToWorld(position, view, originView), view.zoom);
   }
 
   function linkPreview(current: Gesture, end: Position, straight: boolean) {
@@ -139,11 +149,21 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     const original = start.kind === "reconnect" ? scene.edges.find(({ item }) => item.id === start.id) : undefined;
     const fixed = start.kind === "connect" ? connectionAnchor(scene, start.source) :
       original?.[start.side === "source" ? "target" : "source"];
-    const target = resolveTarget(end, current.view);
-    const fallback = fixed ? [fixed.point, clientToWorld(end, current.view, originView)] : [];
+    const nearby = resolveTarget(end, current.view);
+    const snapped = straight && nearby && fixed ? snapStraightTarget(scene, nearby, fixed.point, current.view.zoom) : undefined;
+    const target = snapped?.endpoint ?? nearby;
+    const world = clientToWorld(end, current.view, originView);
+    const fallback = fixed ? [fixed.point, world] : [];
     const rejected = { points: fallback, valid: false, target, generation: current.editor.generation };
-    if (!target) return { ...rejected, message: "Drop on a component connection point. Hold Shift for a straight connector." };
-    const edit = { ...targetEdit(start, target), route: straight ? "straight" as const : undefined };
+    let endpoint: Endpoint | undefined = target;
+    if (!endpoint && original?.item.manual && fixed && insideCanvas(end)) {
+      const point = snapToGrid ? snapWorld(world) : world;
+      const dx = fixed.point.x - point.x, dy = fixed.point.y - point.y;
+      endpoint = { nodeId: null, point, handleId: Math.abs(dx) >= Math.abs(dy) ? dx >= 0 ? "right" : "left" : dy >= 0 ? "bottom" : "top" };
+    }
+    if (!endpoint) return { ...rejected, message: "Drop on a component connection point or outline. Hold Shift for a straight connector." };
+    const edit = { ...targetEdit(start, endpoint), route: straight ? "straight" as const : undefined,
+      ...(start.kind === "reconnect" && snapped && { resetBend: true as const }) };
     const candidate = candidateEdge(current.editor.document, edit);
     if (!candidate.ok) return { ...rejected, message: candidate.issues[0].message };
     const source = connectionAnchor(scene, candidate.value.source);
@@ -152,7 +172,8 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     if (!projected || typeof projected === "string") return { ...rejected,
       message: projected || "The connection point is unavailable." };
     return { points: projected.points, valid: true, target, edit,
-      message: straight ? "Release to connect straight." : "Release to connect. Hold Shift for a straight connector.",
+      message: snapped ? `Release to connect ${snapped.direction}.` : endpoint.nodeId === null ? "Release to place this end." :
+        straight ? "Release to connect straight." : "Release to connect. Hold Shift for a straight connector.",
       generation: current.editor.generation };
   }
 
@@ -171,6 +192,26 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     return true;
   }
   useImperativeHandle(controls, () => ({
+    insertArrow(arrows) {
+      const middle = center();
+      const midpoint = clientToWorld(middle, active, originView);
+      const half = Math.min(60, middle.x * .7 / active.zoom);
+      const occupied = () => editor.document.edges.some(({ source, target }) => source.nodeId === null && target.nodeId === null &&
+        source.point.x === midpoint.x - half && target.point.x === midpoint.x + half && source.point.y === midpoint.y && target.point.y === midpoint.y);
+      for (let count = 0; count < 10 && occupied(); count++) midpoint.y += 20 / active.zoom;
+      if (occupied() || !insideCanvas(worldToClient(midpoint, active, originView))) {
+        setNotice("No arrow insertion position is available here. Pan to open space and try again.");
+        return false;
+      }
+      const result = onEdge({ kind: "connect", id: crypto.randomUUID(), route: "straight", arrows, manual: true,
+        source: { nodeId: null, handleId: "right", point: { x: midpoint.x - half, y: midpoint.y } },
+        target: { nodeId: null, handleId: "left", point: { x: midpoint.x + half, y: midpoint.y } },
+      }, editor.generation);
+      setNotice(result ?? "");
+      if (result !== null) return false;
+      surface.current?.focus({ preventScroll: true });
+      return true;
+    },
     insert(type) {
       const midpoint = clientToWorld(center(), active, originView);
       const position = insertionPosition(type, midpoint, { x: .5, y: .5 }, snapToGrid);
@@ -287,16 +328,26 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
         data.port && data.nodeId ? { kind: "connect", id: crypto.randomUUID(), source: { nodeId: data.nodeId, handleId: data.port as Endpoint["handleId"] } } :
           undefined : undefined;
     const resize = mode === "select" && !pending ? handle : undefined;
+    const adjustingRoute = enabled && mode === "select" && data.routeHandle !== undefined ? selectedEdge : undefined;
+    const hit = mode === "select" && !adjustingRoute ? (resize && resizer ? resizer.item.id :
+      hitTest(committedScene, clientToWorld(start, active, originView), active.zoom)) : null;
+    const movingArrow = enabled && !connection && !resize && !event.shiftKey ?
+      committedScene.edges.find(({ item }) => item.id === hit && item.source.nodeId === null && item.target.nodeId === null) : undefined;
     const guideArea = guides && enabled && mode === "select" && !connection
       ? { ...clientToWorld({ x: 0, y: 0 }, active, originView), width: event.currentTarget.clientWidth / active.zoom,
         height: event.currentTarget.clientHeight / active.zoom } : undefined;
     setNotice("");
     gesture.current = { pointer: event.pointerId, mode, start, view: active, selection, shift: event.shiftKey,
-      editor: base, resize, connection, guideArea, lastPoint: start, hit: mode === "select" ? (resize && resizer ? resizer.item.id :
-        hitTest(committedScene, clientToWorld(start, active, originView), active.zoom)) : null };
+      editor: base, resize, connection, adjustingRoute, movingArrow, guideArea, lastPoint: start, hit };
     if (connection) setLink(linkPreview(gesture.current, start, event.shiftKey));
     setDraggingPan(mode === "pan");
     event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function routeGestureEdit(current: Gesture, end: Position): EdgeEdit | undefined {
+    const delta = { x: (end.x - current.start.x) / current.view.zoom, y: (end.y - current.start.y) / current.view.zoom };
+    if (current.movingArrow) return { kind: "move-free", id: current.movingArrow.item.id, delta: snapToGrid ? snapWorld(delta) : delta };
+    const edge = current.adjustingRoute;
+    if (edge) return { kind: "bend", id: edge.item.id, bend: bendAt(edge, { x: edge.routeControl.x + delta.x, y: edge.routeControl.y + delta.y }) };
   }
   function transform(current: Gesture, dx: number, dy: number, shift: boolean) {
     if (isSample || pending || !current.hit) return;
@@ -397,6 +448,18 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       setLink(linkPreview(current, end, event.shiftKey));
       return;
     }
+    const routeEdit = routeGestureEdit(current, end);
+    if (routeEdit) {
+      if (Math.hypot(end.x - current.start.x, end.y - current.start.y) < 4) {
+        setPreview(undefined);
+        setNotice("");
+        return;
+      }
+      const result = dispatcher.preview(current.editor, { type: "edge", payload: routeEdit });
+      setPreview(result.ok ? { document: result.value, selection: [routeEdit.id], generation: current.editor.generation } : undefined);
+      setNotice(result.ok ? "" : result.issues[0].message);
+      return;
+    }
     const dx = end.x - current.start.x;
     const dy = end.y - current.start.y;
     if (current.mode === "pan") {
@@ -419,6 +482,11 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       const next = linkPreview(current, end, event.shiftKey);
       if (!next.edit) setNotice(next.message);
       else setNotice(onEdge(next.edit, current.editor.generation) ?? "");
+      return;
+    }
+    const routeEdit = routeGestureEdit(current, end);
+    if (routeEdit && (dragged || current.adjustingRoute)) {
+      if (dragged) setNotice(onEdge(routeEdit, current.editor.generation) ?? "");
       return;
     }
     const change = dragged && transform(current, end.x - current.start.x, end.y - current.start.y, event.shiftKey);
@@ -482,7 +550,15 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
     } else if (!gesture.current && !isSample && !pending && !event.altKey && !event.ctrlKey && !event.metaKey &&
       Object.hasOwn(arrows, event.key)) {
       const ids = objects.filter(({ item }) => selection.includes(item.id)).map(({ item }) => item.id);
-      if (!ids.length) return;
+      if (!ids.length) {
+        if (selectedEdge?.item.source.nodeId === null && selectedEdge.item.target.nodeId === null) {
+          event.preventDefault();
+          const vector = arrows[event.key], step = snapToGrid ? gridSpacing : 1;
+          if (!event.repeat) setNotice(onEdge({ kind: "move-free", id: selectedEdge.item.id,
+            delta: { x: vector.x * step, y: vector.y * step } }, editor.generation) ?? "");
+        }
+        return;
+      }
       event.preventDefault();
       let previous = nudge.current;
       let base = previous?.base ?? editor;
@@ -603,20 +679,26 @@ export function Canvas({ scene, viewport, selection, tool, isSample, editor, pen
       {!preview && anchors.filter(({ endpoint }) => link || endpoint.nodeId === hover || picked.includes(endpoint.nodeId)).map((anchor) => {
         const { endpoint } = anchor;
         const point = screenPoint(anchor, active);
-        const highlighted = link?.target?.nodeId === endpoint.nodeId && link?.target?.handleId === endpoint.handleId;
+        const highlighted = link?.target?.offset === undefined && link?.target?.nodeId === endpoint.nodeId && link?.target?.handleId === endpoint.handleId;
         return <span key={`${endpoint.nodeId}:${endpoint.handleId}`} aria-hidden="true" className="connection-port"
           data-node-id={endpoint.nodeId} data-port={endpoint.handleId} data-valid={highlighted ? link!.valid : undefined}
           style={{ left: point.x, top: point.y }} />;
       })}
+      {outlineSnap && <span aria-hidden="true" className="connection-port" data-valid={link?.valid} data-outline-snap
+        style={{ left: outlineSnap.point.x * active.zoom + active.x, top: outlineSnap.point.y * active.zoom + active.y }} />}
       {enabled && selectedEdge && !link && (["source", "target"] as const).map((side) => {
-        const anchor = selectedEdge[side];
-        const point = screenPoint(anchor, active);
-        const other = screenPoint(selectedEdge[side === "source" ? "target" : "source"], active);
+        const endpointPosition = (end: End) => selectedEdge.item[end].nodeId === null ?
+          worldToClient(selectedEdge[end].point, active, originView) : screenPoint(selectedEdge[end], active);
+        const point = endpointPosition(side);
+        const other = endpointPosition(side === "source" ? "target" : "source");
         const overlap = Math.hypot(other.x - point.x, other.y - point.y) < 18;
         const offset = overlap ? (side === "source" ? -11 : 11) : 0;
         return <span key={side} aria-hidden="true" className="connection-port reconnect-port" data-reconnect={side}
           title={`Reconnect ${side}`} style={{ left: point.x + offset, top: point.y }} />;
       })}
+      {enabled && selectedEdge && !link && <span aria-hidden="true" className="connection-port route-handle"
+        data-route-handle title="Drag connector route" style={{ left: selectedEdge.routeControl.x * active.zoom + active.x,
+          top: selectedEdge.routeControl.y * active.zoom + active.y - (selectedEdge.label?.box.height ?? 0) * active.zoom / 2 - 12 }} />}
       {ghost && <div className="drop-preview" style={{ left: active.x + ghost.position.x * active.zoom,
         top: active.y + ghost.position.y * active.zoom, width: ghost.size.width * active.zoom, height: ghost.size.height * active.zoom }}>
         <ComponentGraphic item={ghost} />

@@ -12,12 +12,17 @@ type Commit = (field: PropertyField, value: string | number, generation: number)
 const names: Record<PropertyField, string> = {
   label: "Label", fill: "Fill colour", fillOpacity: "Fill opacity", stroke: "Stroke colour", strokeWidth: "Stroke width",
   strokeStyle: "Stroke style", "text.color": "Text colour", "text.fontSize": "Font size", "text.align": "Text alignment",
+  "text.verticalAlign": "Vertical alignment", labelOrientation: "Label orientation", labelBorder: "Label border",
+  labelBorderColor: "Label border colour", labelFill: "Label fill colour", labelFillOpacity: "Label fill opacity",
   "text.fontFamily": "Font family", "text.fontWeight": "Bold", "text.fontStyle": "Italic",
   status: "Status", route: "Connector route", arrows: "Arrow direction", x: "X", y: "Y", width: "Width", height: "Height",
 };
 const options: Partial<Record<PropertyField, readonly (readonly [string, string])[]>> = {
   strokeStyle: [["solid", "Solid"], ["dashed", "Dashed"]],
   "text.fontFamily": [["sans", "Sans Serif"], ["serif", "Serif"], ["mono", "Monospace"]],
+  "text.verticalAlign": [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]],
+  labelOrientation: [["horizontal", "Horizontal"], ["up", "Vertical up"], ["down", "Vertical down"]],
+  labelBorder: [["none", "None"], ["solid", "Solid"]],
   route: [["orthogonal", "Orthogonal"], ["straight", "Straight"]],
   arrows: [["none", "None"], ["forward", "Forward"], ["both", "Both"]],
   status: Object.entries(componentRegistry.statuses).map(([key, status]) => [key, status.label] as const),
@@ -27,8 +32,8 @@ const alignmentOptions = [
   { value: "center", label: "Align center", Icon: TextAlignCenter },
   { value: "right", label: "Align right", Icon: TextAlignEnd },
 ] as const;
-const colorFields = new Set<PropertyField>(["fill", "stroke", "text.color"]);
-const numericFields = new Set<PropertyField>(["strokeWidth", "text.fontSize", "fillOpacity", "x", "y", "width", "height"]);
+const colorFields = new Set<PropertyField>(["fill", "stroke", "text.color", "labelBorderColor", "labelFill"]);
+const numericFields = new Set<PropertyField>(["strokeWidth", "text.fontSize", "fillOpacity", "labelFillOpacity", "x", "y", "width", "height"]);
 const colorPattern = /^#[0-9a-f]{6}$/i;
 const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
@@ -177,8 +182,8 @@ function contrast(color: string, fill: string, opacity: number) {
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
 
-export function PropertyControls({ items, generation, busy, onEdit, connectionActions }: {
-  items: readonly PropertyItem[]; generation: number; busy: boolean; onEdit: EditProperty; connectionActions?: ReactNode;
+export function PropertyControls({ items, generation, busy, onEdit, routeAdjustment }: {
+  items: readonly PropertyItem[]; generation: number; busy: boolean; onEdit: EditProperty; routeAdjustment?: ReactNode;
 }) {
   const ids = items.map(({ id }) => id);
   const selectionKey = JSON.stringify(ids);
@@ -197,15 +202,29 @@ export function PropertyControls({ items, generation, busy, onEdit, connectionAc
   const item = items[0];
   const lowContrast = single && "fill" in item.style &&
     contrast(item.style.text.color, item.style.fill, "fillOpacity" in item.style ? item.style.fillOpacity : 1) < 4.5;
-  return <div className="property-controls" role="group" aria-label="Editable properties">
-    {field("label")}
+  const typography = <>
     <div className="property-pair">{field("text.fontFamily")}{field("text.fontSize")}</div>
     <div className="property-pair property-typography">{field("text.fontWeight")}{field("text.fontStyle")}</div>
     <div className="property-pair">{field("text.align")}{field("text.color")}</div>
-    {lowContrast && <p className="property-contrast">Low text contrast against the current fill.</p>}
-    {field("status")}
-    {supports("route") && <div className="property-pair">{field("route")}{field("arrows")}</div>}
-    {connectionActions}
+  </>;
+  const connector = supports("route");
+  return <div className={connector ? "property-controls connection-properties" : "property-controls"} role="group" aria-label="Editable properties">
+    {connector ? <>
+      <div className="property-pair">{field("route")}{field("arrows")}</div>
+      {routeAdjustment}
+      {field("label")}
+      <InspectorSection title="Connector label">
+        {typography}
+        <div className="property-pair">{field("labelOrientation")}{field("labelBorder")}</div>
+        {field("labelBorderColor")}{field("labelFill")}{field("labelFillOpacity")}
+      </InspectorSection>
+    </> : <>
+      {field("label")}
+      {typography}
+      {field("text.verticalAlign")}
+      {lowContrast && <p className="property-contrast">Low text contrast against the current fill.</p>}
+      {field("status")}
+    </>}
     {appearanceFields.some(supports) && <InspectorSection title="Appearance">{appearanceFields.map(field)}</InspectorSection>}
     {single && "position" in item && <InspectorSection title="Position & size">
       <fieldset className="property-geometry">

@@ -44,7 +44,8 @@ export function duplicatePlan(graph: Graph, index: Hierarchy, ids: readonly stri
   const selected = new Set(roots);
   const included = new Set([...index.keys()].filter((id) =>
     selected.has(id) || ancestors(index, id).some((parent) => selected.has(parent))));
-  const edges = graph.edges.filter(({ source, target }) => included.has(source.nodeId) && included.has(target.nodeId));
+  const edges = graph.edges.filter(({ id, source, target }) => source.nodeId !== null && target.nodeId !== null ?
+    included.has(source.nodeId) && included.has(target.nodeId) : source.nodeId === null && target.nodeId === null && ids.includes(id));
   return { roots, included, edges };
 }
 
@@ -93,8 +94,8 @@ export function applyHierarchyEdit(draft: DiagramDocument, edit: HierarchyEdit, 
     for (const id of changed) assign(id, edit.parentId, world);
     if (edit.parentId) frames.add(edit.parentId);
   } else if (edit.kind === "duplicate") {
-    const plan = duplicatePlan(draft, index, roots);
-    if (!plan.included.size) return ok(undefined);
+    const plan = duplicatePlan(draft, index, edit.ids);
+    if (!plan.included.size && !plan.edges.length) return ok(undefined);
     const copyId = (id: string) => Object.hasOwn(edit.copies, id) ? edit.copies[id] : undefined;
     const sourceIds = [...plan.included, ...plan.edges.map(({ id }) => id)];
     const fresh = sourceIds.map(copyId);
@@ -111,10 +112,11 @@ export function applyHierarchyEdit(draft: DiagramDocument, edit: HierarchyEdit, 
     };
     draft.nodes.push(...draft.nodes.filter(({ id }) => plan.included.has(id)).map(clone));
     draft.groups.push(...draft.groups.filter(({ id }) => plan.included.has(id)).map(clone));
+    const copyEndpoint = (endpoint: DiagramDocument["edges"][number]["source"]) => endpoint.nodeId === null ?
+      { ...endpoint, point: add(endpoint.point, { x: 20, y: 20 }) } : { ...endpoint, nodeId: copyId(endpoint.nodeId)! };
     draft.edges.push(...plan.edges.map((edge) => ({
       ...structuredClone(edge), id: copyId(edge.id)!,
-      source: { ...edge.source, nodeId: copyId(edge.source.nodeId)! },
-      target: { ...edge.target, nodeId: copyId(edge.target.nodeId)! },
+      source: copyEndpoint(edge.source), target: copyEndpoint(edge.target),
     })));
   } else {
     const selected = new Set(edit.ids);
@@ -129,8 +131,9 @@ export function applyHierarchyEdit(draft: DiagramDocument, edit: HierarchyEdit, 
     }
     draft.groups = draft.groups.filter(({ id }) => !removedFrames.has(id));
     draft.nodes = draft.nodes.filter(({ id }) => !removedNodes.has(id));
-    if (edit.kind === "delete") draft.edges = draft.edges.filter(({ id, source, target }) =>
-      !selected.has(id) && !removedNodes.has(source.nodeId) && !removedNodes.has(target.nodeId));
+    const removedItems = new Set([...removedNodes, ...removedFrames]);
+    draft.edges = draft.edges.filter(({ id, source, target }) => (edit.kind !== "delete" || !selected.has(id)) &&
+      (source.nodeId === null || !removedItems.has(source.nodeId)) && (target.nodeId === null || !removedItems.has(target.nodeId)));
   }
   const result = expandParents(draft, frames, metrics);
   return result.ok ? ok(undefined) : result;

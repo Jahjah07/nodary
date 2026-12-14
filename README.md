@@ -56,7 +56,7 @@ The two working registers change as evidence is recorded. The manifest continues
 ## Progress and execution
 - 11/11 specs drafted, 56 tasks planned across 13 phases, 218 scenarios (205 mandatory), 8 spikes, 28 deferred future features.
 - See the [tracker](IMPLEMENTATION_TRACKER.md) for phase verification and remaining work.
-- Current target V0.2, 29 components, 2 starter templates, local documents, JSON/PNG/SVG exports. No AI/cloud/collaboration in MVP.
+- Current target V0.2, 33 components, 2 starter templates, local documents, JSON/PNG/SVG exports. No AI/cloud/collaboration in MVP.
 - The 19–30 focused-day estimate is provisional; not a delivery promise.
 
 Machine registers: [tasks](docs/04-development/registers/DGS-09_Implementation_Task_Register_v0.1.json), [acceptance](docs/04-development/registers/DGS-10_Acceptance_Test_Register_v0.1.json), [future](docs/05-roadmap/registers/DGS-11_Future_Feature_Register_v0.1.json). Review clarifications and technical decisions before their associated gates. No name/trademark/domain clearance has been performed.

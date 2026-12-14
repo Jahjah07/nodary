@@ -1,16 +1,16 @@
 import type { Boundary, Edge, Node, Position, Viewport } from "../core/contracts";
 import { clientToWorld, snapWorld } from "../core/geometry";
-import type { Rect } from "../core/graph";
+import { geometryEpsilon, type Rect } from "../core/graph";
 import type { Immutable } from "../core/immutable";
 import { componentFor } from "../core/registry";
 
 import { hitVisual, visualOf } from "../core/visual";
-import { connectorStubLength, worldAnchor, type Anchor } from "../core/routes";
-import type { Endpoint } from "../core/edge-edits";
+import { connectorStubLength, freeAnchor, worldAnchor, type Anchor } from "../core/routes";
+import type { AttachedEndpoint, Endpoint } from "../core/edge-edits";
 
 import type { Scene } from "../core/scene";
 export { buildScene, projectConnection, type Scene, type SceneEdge } from "../core/scene";
-export type SceneAnchor = Anchor & { endpoint: Endpoint };
+export type SceneAnchor = Anchor & { endpoint: AttachedEndpoint };
 
 const addStroke = ({ x, y, width, height }: Rect, pad: number): Rect =>
   ({ x: x - pad, y: y - pad, width: width + 2 * pad, height: height + 2 * pad });
@@ -19,15 +19,67 @@ export function rectBetween(a: Position, b: Position): Rect {
   return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) };
 }
 
-export function connectionAnchor(scene: Pick<Scene, "nodes">, endpoint: Endpoint) {
-  const node = scene.nodes.find(({ item }) => item.id === endpoint.nodeId);
-  return node && worldAnchor(node.item, node.rect, endpoint.handleId);
+type ConnectableScene = Pick<Scene, "nodes" | "groups">;
+
+function endpointBox(scene: ConnectableScene, id: string) {
+  return scene.nodes.find(({ item }) => item.id === id) ?? scene.groups.find(({ item }) => item.id === id);
+}
+
+export function connectionAnchor(scene: ConnectableScene, endpoint: Endpoint) {
+  if (endpoint.nodeId === null) return freeAnchor(endpoint);
+  const box = endpointBox(scene, endpoint.nodeId);
+  return box && worldAnchor(box.item, box.rect, endpoint.handleId, endpoint.offset);
+}
+
+// CR-12. Shift slides the moving endpoint along its chosen side without moving either object.
+export function snapStraightTarget(scene: ConnectableScene, endpoint: AttachedEndpoint, fixed: Position, zoom: number) {
+  const box = endpointBox(scene, endpoint.nodeId);
+  if (!box) return;
+  const { item, rect } = box;
+  const { handleId } = endpoint;
+  const anchor = worldAnchor(item, rect, handleId, endpoint.offset);
+  if (!anchor) return;
+  const vertical = handleId === "top" || handleId === "bottom";
+  const axis = vertical ? "x" : "y", travel = vertical ? "y" : "x";
+  const lateral = Math.abs(anchor.point[axis] - fixed[axis]);
+  const distance = Math.abs(anchor.point[travel] - fixed[travel]);
+  if (distance <= geometryEpsilon || lateral * zoom > 24 || lateral > distance * Math.tan(Math.PI / 24)) return;
+  const span = vertical ? rect.width : rect.height;
+  const offset = (fixed[axis] - rect[axis]) / span * 100;
+  if (offset < 0 || offset > 100) return;
+  const aligned = worldAnchor(item, rect, handleId, offset)!;
+  if (Math.abs(aligned.point[axis] - fixed[axis]) > geometryEpsilon || Math.abs(aligned.point[travel] - fixed[travel]) <= geometryEpsilon) return;
+  return { endpoint: { nodeId: endpoint.nodeId, handleId, ...(offset === 50 ? {} : { offset }) },
+    direction: vertical ? "vertically" : "horizontally" };
 }
 
 export function connectionAnchors(scene: Scene): SceneAnchor[] {
-  return scene.nodes.flatMap(({ item, rect }) => componentFor(item.type).allowedHandles.map((handleId) => ({
+  return [...scene.groups, ...scene.nodes].flatMap(({ item, rect }) => componentFor(item.type).allowedHandles.map((handleId) => ({
     ...worldAnchor(item, rect, handleId)!, endpoint: { nodeId: item.id, handleId },
   })));
+}
+
+export function outlineTarget(scene: ConnectableScene, point: Position, zoom: number): AttachedEndpoint | undefined {
+  let result: AttachedEndpoint | undefined;
+  let closest = 12 / zoom;
+  for (const { item, rect } of [...scene.groups, ...scene.nodes].reverse()) {
+    if (!contains(addStroke(rect, closest), point)) continue;
+    for (const handleId of componentFor(item.type).allowedHandles) {
+      const horizontal = handleId === "top" || handleId === "bottom";
+      const fraction = horizontal ? (point.x - rect.x) / rect.width : (point.y - rect.y) / rect.height;
+      const offset = Math.round(Math.max(0, Math.min(1, fraction)) * 100_000) / 1000;
+      // Some default ports are shifted away from the shape's bounding-box midpoint.
+      for (const candidate of offset === 50 ? [50, 49.999, 50.001] : [offset]) {
+        const anchor = worldAnchor(item, rect, handleId, candidate)!;
+        const distance = Math.hypot(point.x - anchor.point.x, point.y - anchor.point.y);
+        if (distance < closest) {
+          closest = distance;
+          result = { nodeId: item.id, handleId, ...(candidate === 50 ? {} : { offset: candidate }) };
+        }
+      }
+    }
+  }
+  return result;
 }
 
 // CI-10/21. Align facing connection points in world space, with a screen-space snap distance.
@@ -190,12 +242,19 @@ export function hitTest(scene: Scene, point: Position, zoom: number): string | n
 export const objectsIn = (scene: Scene, area?: Rect) => [...scene.groups, ...scene.nodes, ...scene.edges]
   .filter(({ bounds }) => !area || inside(area, bounds)).map(({ item }) => item.id);
 
+export function endpointName(id: string | null, scene: Scene) {
+  if (id === null) return "Free point";
+  const boundary = scene.groups.find(({ item }) => item.id === id);
+  if (boundary) return boundary.item.title || "Boundary";
+  return scene.nodes.find(({ item }) => item.id === id)?.item.label || "Node";
+}
+
 export function objectName(item: Immutable<Node | Boundary | Edge>, scene: Scene) {
   if ("title" in item) return item.title || "Boundary";
   if ("type" in item) return item.label || componentFor(item.type).displayName;
   if (item.label) return item.label;
-  const label = (id: string) => scene.nodes.find(({ item }) => item.id === id)?.item.label || "Node";
-  return `${label(item.source.nodeId)} → ${label(item.target.nodeId)}`;
+  if (item.source.nodeId === null && item.target.nodeId === null) return item.arrows === "both" ? "Double-headed Line Arrow" : item.arrows === "none" ? "Line" : "Line Arrow";
+  return `${endpointName(item.source.nodeId, scene)} → ${endpointName(item.target.nodeId, scene)}`;
 }
 
 export const originView: Viewport = { x: 0, y: 0, zoom: 1 };

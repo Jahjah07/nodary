@@ -152,9 +152,10 @@ export function serializeSvg(scene: Scene, title: string, pixels?: Size): Result
       }
       for (const node of scene.nodes.filter(visibleNode)) component(node, false);
       for (const edge of scene.edges) if (edge.label) {
-        const { box, placements } = edge.label;
-        element("g", { transform: translate(box.x, box.y) }, () => {
-          element("rect", { width: box.width, height: box.height, fill: "#FFFFFF" });
+        const { width, height, transform, paint, placements } = edge.label;
+        element("g", { transform: transform(0, 0) }, () => {
+          element("rect", { width, height, fill: paint.fill, ...(paint.opacity !== 1 && { "fill-opacity": paint.opacity }),
+            ...(paint.stroke && { stroke: paint.stroke }) });
           label(edge.item.style.text, placements);
         });
       }

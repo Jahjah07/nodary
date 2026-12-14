@@ -1,5 +1,16 @@
 # Changelog
 
+## V0.2 editor update — 14 December 2026
+
+- Added top, middle and bottom text alignment for component labels and boundary titles.
+- Added draggable connector routes, keyboard route adjustment and a reset to automatic routing.
+- Added horizontal and vertical connector labels, with controls for border, border color, fill and fill opacity.
+- Added standalone block and double-headed arrows, a triangle and a hexagon to General. [CR-09](docs/CONSISTENCY_REVIEW.md#cr-09-text-alignment-connectors-and-shapes)
+- Added thin one-way and two-way arrows with free, draggable endpoints. Connectors can attach away from the center handles. [CR-10](docs/CONSISTENCY_REVIEW.md#cr-10-line-arrows-and-outline-attachments)
+- Simplified connector Properties with compact endpoint rows, grouped route controls, and collapsible label styling. [Connector inspector](docs/04-development/evidence/V0.2-editor-usability.md#connector-inspector)
+- Enabled connectors and line arrows to attach to boundary frames, including off-center attachments. [CR-11](docs/CONSISTENCY_REVIEW.md#cr-11-boundary-connector-endpoints)
+- Holding Shift while attaching an arrow snaps a near-horizontal or near-vertical connection without moving the components. [CR-12](docs/CONSISTENCY_REVIEW.md#cr-12-axis-snap-for-arrow-endpoints)
+
 ## Phase 11 qualification — 29 November 2026
 
 - Preserved import error announcements and list semantics, improved named controls and strengthened form-control contrast.

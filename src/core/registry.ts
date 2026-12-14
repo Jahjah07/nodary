@@ -24,11 +24,28 @@ const registrySchema = z.strictObject({
 });
 
 export type Component = z.infer<typeof registrySchema>["components"][number];
-const registry = registrySchema.parse(definitions);
+const rectangle = definitions.components.find(({ type }) => type === "general.rectangle")!;
+const extraShapes = [
+  { type: "general.arrow", displayName: "Block Arrow", defaultLabel: "Arrow", width: 160, height: 96, minWidth: 96, minHeight: 64 },
+  { type: "general.double_arrow", displayName: "Double Block Arrow", defaultLabel: "Both ways", width: 180, height: 96, minWidth: 112, minHeight: 64 },
+  { type: "general.triangle", displayName: "Triangle", defaultLabel: "Triangle", width: 160, height: 112, minWidth: 96, minHeight: 88 },
+  { type: "general.hexagon", displayName: "Hexagon", defaultLabel: "Hexagon", width: 144, height: 84, minWidth: 72, minHeight: 48 },
+];
+const shapes = extraShapes.map(({ type, displayName, defaultLabel, width, height, minWidth, minHeight }) => {
+  const primitive = type.slice("general.".length);
+  return { ...rectangle, type, displayName, defaultLabel, primitiveKey: primitive, textRegionKey: primitive,
+    defaultSize: { width, height }, minSize: { width: minWidth, height: minHeight } };
+});
+// CR-09 and CR-11 amend the working registry and preserve the original DGS-06 reference.
+const boundaryIndex = definitions.components.findIndex(({ entity }) => entity === "group");
+const registry = registrySchema.parse({ ...definitions,
+  components: [...definitions.components.slice(0, boundaryIndex), ...shapes,
+    ...definitions.components.slice(boundaryIndex).map((component) => component.entity === "group" ? { ...component, allowedHandles: handles } : component)],
+});
 const expected = new Set<string>([...nodeTypes, boundaryType]);
 for (const component of registry.components) {
   const { minSize: min, defaultSize: size, aspectRatio, allowedHandles } = component;
-  const expectedHandles = component.entity === "group" || component.type === "general.text" || component.type === "general.note" ? 0 : handles.length;
+  const expectedHandles = component.type === "general.text" || component.type === "general.note" ? 0 : handles.length;
   if (!expected.delete(component.type) || size.width < min.width || size.height < min.height ||
     (aspectRatio !== null && Math.abs(size.width / size.height - aspectRatio) > 1e-6) ||
     allowedHandles.length !== expectedHandles || new Set(allowedHandles).size !== expectedHandles ||

@@ -39,9 +39,9 @@ test("CL-01 and CI-05 insert every canonical default, independently of overlap",
     expect(target).toMatchObject({ type: entry.type, parentId: null, position, size: entry.defaultSize, style: entry.defaultStyle });
     expect("title" in target ? target.title : target.label).toBe(entry.entity === "group" ? entry.defaultTitle : entry.defaultLabel);
   }
-  expect(state.document.nodes).toHaveLength(28);
+  expect(state.document.nodes).toHaveLength(32);
   expect(state.document.groups).toHaveLength(1);
-  expect(state.history.past).toHaveLength(29);
+  expect(state.history.past).toHaveLength(33);
   expect(parsePortable({ document: state.document, viewport: null }).ok).toBe(true);
   const rejected = dispatcher.dispatch(state, command(state, { kind: "insert", id: id(1), type: "flow.process", position: { x: 0, y: 0 } }));
   expect(rejected.status).toBe("rejected");

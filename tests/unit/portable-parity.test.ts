@@ -35,6 +35,32 @@ describe("DGS-05 DM-01–04/21, original fixtures and CR-01 reference parity", (
     expect(parseStructure(fixture)).toEqual({ ok: true, value: fixture });
   });
 
+  test("DGS-05 CR-09 accepts the new shapes and explicitly bounded editor fields", () => {
+    const fixture = copy();
+    const { nodes, groups, edges } = fixture.document;
+    ["general.arrow", "general.double_arrow", "general.triangle", "general.hexagon"].forEach((type, index) => {
+      Object.assign(nodes[index], { type, status: "not_specified" });
+      Object.assign(nodes[index].style.text, { verticalAlign: "bottom" });
+    });
+    Object.assign(groups[0].style.text, { verticalAlign: "middle" });
+    Object.assign(edges[0], { bend: { x: -80.5, y: 32 } });
+    Object.assign(edges[0].style, { labelBorder: "solid", labelBorderColor: "#112233", labelOrientation: "up",
+      labelFill: "#F0F0F0", labelFillOpacity: .5 });
+    verify(fixture, true);
+    expect(parseStructure(fixture)).toEqual({ ok: true, value: fixture });
+  });
+
+  test("DGS-05 CR-10 reads free points and attached offsets in portable v1", () => {
+    const fixture = copy();
+    const edge = fixture.document.edges[0];
+    Object.assign(edge, { manual: true, source: { nodeId: null, handleId: "right", point: { x: -10, y: 100 } },
+      target: { ...edge.target, offset: 25.125 } });
+    verify(fixture, true);
+    expect(parseStructure(fixture)).toEqual({ ok: true, value: fixture });
+    Object.assign(edge.source, { offset: 10 });
+    verify(fixture, false);
+  });
+
   const variants: [string, (value: ReturnType<typeof copy>) => void][] = [
     ["unknown graph field", (value) => Object.assign(value.document.nodes[0], { measured: {} })],
     ["unknown envelope field", (value) => Object.assign(value, { history: [] })],
@@ -55,6 +81,16 @@ describe("DGS-05 DM-01–04/21, original fixtures and CR-01 reference parity", (
     ["padded title", (value) => { value.document.title = " Test"; }],
     ["text beyond code-point limit", (value) => { value.document.nodes[0].label = "🚀".repeat(1001); }],
     ["unknown handle", (value) => { value.document.edges[0].target.handleId = "north"; }],
+    ["out-of-range outline offset", (value) => Object.assign(value.document.edges[0].target, { offset: 100.5 })],
+    ["attached point with a world position", (value) => Object.assign(value.document.edges[0].target, { point: { x: 0, y: 0 } })],
+    ["free point without coordinates", (value) => Object.assign(value.document.edges[0].target, { nodeId: null })],
+    ["out-of-bounds bend", (value) => Object.assign(value.document.edges[0], { bend: { x: 2_000_001, y: 0 } })],
+    ["unknown bend field", (value) => Object.assign(value.document.edges[0], { bend: { x: 0, y: 0, path: "M1 1" } })],
+    ["unknown label orientation", (value) => Object.assign(value.document.edges[0].style, { labelOrientation: "diagonal" })],
+    ["invalid label opacity", (value) => Object.assign(value.document.edges[0].style, { labelFillOpacity: 1.1 })],
+    ["free-form label fill", (value) => Object.assign(value.document.edges[0].style, { labelFill: "url(https://example.test/paint)" })],
+    ["connector vertical text alignment", (value) => Object.assign(value.document.edges[0].style.text, { verticalAlign: "bottom" })],
+    ["unknown vertical alignment", (value) => Object.assign(value.document.nodes[0].style.text, { verticalAlign: "baseline" })],
     ["group in node collection", (value) => { value.document.nodes[0].type = "general.boundary"; }],
     ["disallowed status", (value) => { Object.assign(value.document.nodes[0], { type: "general.note", status: "pending" }); }],
     ["invalid viewport", (value) => { Object.assign(value, { viewport: { x: 0, y: 0, zoom: 0.249 } }); }],

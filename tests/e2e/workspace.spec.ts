@@ -187,7 +187,9 @@ test("T-03-04 selects, Shift-toggles, respects boundary interiors and preserves 
   const label = (await canvas(page).getByText("HTTPS", { exact: true }).boundingBox())!;
   await page.mouse.click(label.x + label.width / 2, label.y + label.height / 2);
   await expect(page.getByRole("heading", { name: "HTTPS", exact: true })).toBeVisible();
-  await expect(page.getByText("Client → Gateway", { exact: true })).toBeVisible();
+  const endpoints = page.locator(".connection-endpoints");
+  await expect(endpoints.locator("dt")).toHaveText(["From", "To"]);
+  await expect(endpoints.locator("dd")).toHaveText(["Client", "Gateway"]);
 });
 
 test("T-03-04 marquee requires full containment, supports Shift union, and Escape cancels an active gesture", async ({ page }) => {

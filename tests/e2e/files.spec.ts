@@ -60,8 +60,8 @@ function semantics(value: PortableDiagram) {
   });
   return { viewport, title: document.title, category: document.category, settings: document.settings,
     nodes: document.nodes.map(placed), groups: document.groups.map(placed), edges: document.edges.map((edge) => ({
-      ...edge, id: ids.get(edge.id), source: { ...edge.source, nodeId: ids.get(edge.source.nodeId) },
-      target: { ...edge.target, nodeId: ids.get(edge.target.nodeId) },
+      ...edge, id: ids.get(edge.id), source: edge.source.nodeId === null ? edge.source : { ...edge.source, nodeId: ids.get(edge.source.nodeId) },
+      target: edge.target.nodeId === null ? edge.target : { ...edge.target, nodeId: ids.get(edge.target.nodeId) },
     })) };
 }
 
@@ -401,7 +401,7 @@ test("CL-18/19 / PE-31 all production registry types share SVG and PNG paint", a
   await importBytes(page, Buffer.from(JSON.stringify(fixture)));
   await page.reload();
   await expect(main(page)).toBeVisible();
-  expect(await page.locator(".projection [data-component]").evaluateAll((items) => new Set(items.map((item) => item.getAttribute("data-component"))).size)).toBe(29);
+  expect(await page.locator(".projection [data-component]").evaluateAll((items) => new Set(items.map((item) => item.getAttribute("data-component"))).size)).toBe(33);
   for (const type of ["flow.process", "flow.decision", "arch.server", "arch.database"]) {
     await expect(page.locator(`.projection [data-component="${type}"]`)).toHaveCount(1);
   }

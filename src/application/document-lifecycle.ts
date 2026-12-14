@@ -25,8 +25,8 @@ export function remapDiagram(
   }
   for (const edge of document.edges) {
     edge.id = ids.get(edge.id)!;
-    edge.source.nodeId = ids.get(edge.source.nodeId)!;
-    edge.target.nodeId = ids.get(edge.target.nodeId)!;
+    if (edge.source.nodeId !== null) edge.source.nodeId = ids.get(edge.source.nodeId)!;
+    if (edge.target.nodeId !== null) edge.target.nodeId = ids.get(edge.target.nodeId)!;
   }
   return parsePortable({ document, viewport });
 }

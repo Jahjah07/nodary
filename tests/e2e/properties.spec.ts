@@ -7,7 +7,8 @@ const canvas = (page: Page) => page.getByRole("region", { name: "Diagram canvas"
 const inspector = (page: Page) => page.getByRole("complementary", { name: "Properties" });
 const field = (page: Page, name: string) => name === "Label" || name === "Boundary title"
   ? inspector(page).getByRole("textbox", { name, exact: true })
-  : ["Find an object", "Connector route", "Arrow direction", "Stroke style", "Font family", "Status", "Parent boundary"].includes(name)
+  : ["Find an object", "Connector route", "Arrow direction", "Stroke style", "Font family", "Status", "Parent boundary",
+      "Vertical alignment", "Label orientation", "Label border"].includes(name)
     ? inspector(page).getByRole("combobox", { name, exact: true }) : inspector(page).getByLabel(name, { exact: true });
 const graphic = (page: Page, type: string) => page.locator(`.projection [data-component="${type}"]`);
 const picker = (page: Page) => field(page, "Find an object");
@@ -63,6 +64,66 @@ async function clickShape(page: Page, node: Locator, clicks = 1) {
   const box = (await node.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { clickCount: clicks });
 }
+
+test("CR-09 / UX-08, PE-28–38 styles standalone arrows and preserves rotated connector labels", async ({ page }) => {
+  await open(page, "Arrow styling");
+  const arrow = await insert(page, "Block Arrow", "general.arrow", 170, 460);
+  const box = await insert(page, "Hexagon", "general.hexagon", 170, 100);
+  await expect(page.locator(".connection-line")).toHaveCount(0);
+  await select(page, arrow);
+  const span = renderedLabel(arrow).locator("tspan");
+  const y = () => span.getAttribute("y").then(Number);
+  const middle = await y();
+  await field(page, "Vertical alignment").selectOption("top");
+  expect(await y()).toBeLessThan(middle);
+  await field(page, "Vertical alignment").selectOption("bottom");
+  expect(await y()).toBeGreaterThan(middle);
+  await alignButton(page, "right").press("Enter");
+  await openInspectorSection(page, "Appearance");
+  await enter(field(page, "Fill colour"), "#BBCCDD");
+  await expect(arrow.locator("path").first()).toHaveAttribute("fill", "#BBCCDD");
+
+  await link(page, arrow, box, "top", "bottom");
+  await label(page, "Bottom to top\nSecond line");
+  await openInspectorSection(page, "Connector label");
+  await field(page, "Label orientation").selectOption("down");
+  const paintedLabel = page.locator(".diagram-edge-label");
+  await expect(paintedLabel.locator("g").first()).toHaveAttribute("transform", /rotate\(90\)/);
+  await field(page, "Label orientation").selectOption("up");
+  await field(page, "Label border").selectOption("solid");
+  await enter(field(page, "Label border colour"), "#345678");
+  await enter(field(page, "Label fill colour"), "#FEDCBA");
+  await enter(field(page, "Label fill opacity"), ".45");
+  await expect(paintedLabel.locator("g").first()).toHaveAttribute("transform", /rotate\(-90\)/);
+  await expect(paintedLabel.locator("rect")).toHaveAttribute("stroke", "#345678");
+  await expect(paintedLabel.locator("rect")).toHaveAttribute("fill", "#FEDCBA");
+  await expect(paintedLabel.locator("rect")).toHaveAttribute("fill-opacity", "0.45");
+  await expect(paintedLabel.locator("tspan")).toHaveText(["Bottom to top", "Second line"]);
+
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(paintedLabel.locator("g").first()).toHaveAttribute("transform", /rotate\(-90\)/);
+  await expect(paintedLabel.locator("rect")).toHaveAttribute("fill-opacity", "0.45");
+  await select(page, arrow);
+  await expect(field(page, "Vertical alignment")).toHaveValue("bottom");
+
+  await page.getByRole("button", { name: "Export", exact: true }).press("Enter");
+  const exporter = page.getByRole("dialog", { name: "Export diagram", exact: true });
+  for (const format of ["svg", "json", "png"]) {
+    await exporter.getByLabel("Format").selectOption(format);
+    const [file] = await Promise.all([page.waitForEvent("download"), exporter.getByRole("button", { name: "Download", exact: true }).click()]);
+    const bytes = await readFile(await file.path());
+    if (format === "svg") {
+      expect(bytes.toString()).toContain("rotate(-90)");
+      expect(bytes.toString()).toContain('fill="#FEDCBA" fill-opacity="0.45" stroke="#345678"');
+    } else if (format === "json") {
+      const { document } = JSON.parse(bytes.toString());
+      expect(document.nodes[0]).toMatchObject({ type: "general.arrow", style: { fill: "#BBCCDD", text: { verticalAlign: "bottom" } } });
+      expect(document.edges[0].style).toMatchObject({ labelOrientation: "up", labelBorder: "solid", labelBorderColor: "#345678",
+        labelFill: "#FEDCBA", labelFillOpacity: .45 });
+    } else expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  }
+});
 
 test("UX-08 / PE-28/29 line formatting is atomic, persists and exports with the label", async ({ page }) => {
   await open(page, "Line formatting");
@@ -443,6 +504,15 @@ test("CL-10 and CI-17 styles a connected flowchart and edits mixed values and ed
 
   await link(page, start, review);
   const yes = await link(page, review, ship);
+  const connector = inspector(page).getByRole("region", { name: "Connector", exact: true });
+  await expect(connector.getByRole("button", { name: "Reconnect source" })).toBeVisible();
+  await expect(connector.getByRole("button", { name: "Reconnect target" })).toBeVisible();
+  await expect(field(page, "Connector route")).toBeVisible();
+  await expect(field(page, "Font size")).toBeHidden();
+  await openInspectorSection(page, "Connector label");
+  await expect(field(page, "Font size")).toBeVisible();
+  await inspectorSummary(page, "Connector label").click();
+  await expect(field(page, "Font size")).toBeHidden();
   await label(page, "Approved");
   await openInspectorSection(page, "Appearance");
   await enter(field(page, "Stroke colour"), "#166534");

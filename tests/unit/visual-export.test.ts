@@ -16,7 +16,7 @@ const empty = () => blankDiagram(id(0), "Fixture", "general", new Date(0).toISOS
 const tags = new Set("svg title desc g rect path ellipse line circle polyline polygon text tspan".split(" "));
 const attrs = new Set("xmlns width height viewBox x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity stroke stroke-width stroke-linejoin stroke-linecap stroke-dasharray font-family font-size dominant-baseline xml:space".split(" "));
 
-test("CL-18–21 / PE-29–33 serializes all 29 registry definitions and trusted status and icon paint", () => {
+test("CL-18–21 / PE-29–33 serializes all 33 registry definitions and trusted status and icon paint", () => {
   const diagram = empty();
   for (const [i, definition] of componentRegistry.components.entries()) {
     const item = makeComponent(definition.type, id(i + 1), { x: (i % 8) * 200 - 900, y: Math.floor(i / 8) * 150 - 400 });
@@ -40,7 +40,7 @@ test("CL-18–21 / PE-29–33 serializes all 29 registry definitions and trusted
   expect(dom.documentElement.getAttribute("viewBox")).toBe(`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`);
   expect(bounds.x).toBe(Math.floor(scene.bounds!.x - 32));
   expect(bounds.y).toBe(Math.floor(scene.bounds!.y - 32));
-  expect(dom.querySelectorAll("svg > g")).toHaveLength(30);
+  expect(dom.querySelectorAll("svg > g")).toHaveLength(34);
   expect(dom.querySelector("svg > g:first-of-type > rect")).not.toBeNull();
   expect(dom.querySelectorAll("svg > g > g[stroke-width='1.75']")).toHaveLength(14);
   expect(dom.querySelectorAll("text[dominant-baseline]")).toHaveLength(3);

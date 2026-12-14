@@ -1,12 +1,13 @@
 "use client";
 
-import { CircleHelp, Crosshair, Download, Grid2X2, Hand, Magnet, MousePointer2, PanelLeft, PanelRight, Redo2, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleHelp, Crosshair, Download, Grid2X2, Hand, Magnet, MousePointer2, MoveHorizontal, PanelLeft, PanelRight, Pencil, Redo2, Trash2, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type SyntheticEvent } from "react";
 import { saveStatus, type DocumentSession } from "../application/document-session";
 import type { ComponentUsage, Panels } from "../application/document-repository";
 import type { Viewport } from "../core/contracts";
 import { componentFor, componentRegistry } from "../core/registry";
 import type { ComponentType } from "../core/component-edits";
+import { bendAt } from "../core/scene";
 import { EndpointDialog, type ConnectionStart, type EditEdge } from "./connections";
 import { DraftRegistration, InspectorSection, LabelDialog, PropertyControls, type EditProperty } from "./properties";
 import { DocumentActions, EditorTitle, type RunDocumentAction } from "./document-actions";
@@ -16,7 +17,7 @@ import { Canvas, type CanvasControls, type EditComponent, type HistoryAction, ty
 import { ComponentPreview, measureLabel } from "./component-graphic";
 import { BackToLibrary, categoryName } from "./library";
 import { sampleId } from "./sample";
-import { buildScene, objectName, objectsIn, originView, type Scene } from "./scene";
+import { buildScene, endpointName, objectName, objectsIn, originView, type Scene } from "./scene";
 import { AppearanceControl } from "./appearance-control";
 import { BrandLogo } from "./brand-logo";
 
@@ -167,7 +168,14 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
     {recovery}
     <main className="editor-main">
       {open.components && <Sidebar panel="components" close={() => closePanel("components")} scrollKey={paletteTab}
-        controls={<PaletteTabs active={paletteTab} select={setPaletteTab} />}>
+        controls={<>
+          <PaletteTabs active={paletteTab} select={setPaletteTab} />
+          {(paletteTab === 0 || paletteTab === 3) && <div className="line-arrow-tools" role="group" aria-label="Line arrows">
+            {([["forward", "Line Arrow", ArrowRight], ["both", "Double-headed Line Arrow", MoveHorizontal]] as const).map(([arrows, label, Icon]) =>
+              <button key={arrows} type="button" className="button" aria-label={`Insert ${label}`} title={label} disabled={isSample || busy}
+                onClick={() => { if (canvas.current?.insertArrow(arrows) && narrow) setDrawer(undefined); }}><Icon size={16} />{arrows === "both" ? "Two-way arrow" : "Line arrow"}</button>)}
+          </div>}
+        </>}>
         {paletteTabs.map(([, prefix], index) => <div key={prefix} className="component-library" role="tabpanel"
           id={`palette-panel-${index}`} aria-labelledby={`palette-tab-${index}`} hidden={index !== paletteTab}>
             {index === paletteTab && <ul>{(prefix ? componentRegistry.components.filter(({ type }) => type.startsWith(prefix)) : rankedComponents)
@@ -233,7 +241,7 @@ export function Editor({ session, onView, onToggle, onEdit, onEdge, onProperty, 
             <div><dt>Nudge selection</dt><dd><kbd>Arrow keys</kbd> · 1 unit, or 20 with snap</dd></div>
             <div><dt>Edit selected label or title</dt><dd><kbd>Enter</kbd></dd></div>
             <div><dt>Make selected connector straight</dt><dd><kbd>Shift</kbd> + <kbd>S</kbd></dd></div>
-            <div><dt>Drag a straight connection</dt><dd>Hold <kbd>Shift</kbd> while connecting</dd></div>
+            <div><dt>Connect straight or snap to an axis</dt><dd>Hold <kbd>Shift</kbd> while dragging an endpoint near alignment</dd></div>
             <div><dt>Align a connected node</dt><dd>Drag one node near alignment and hold <kbd>Shift</kbd> to snap facing connection points</dd></div>
             <div><dt>Clear selection or cancel a gesture</dt><dd><kbd>Esc</kbd></dd></div>
             <div><dt>Pan temporarily</dt><dd><kbd>Space</kbd> + drag</dd></div>
@@ -293,16 +301,20 @@ function Inspector({ scene, session, select, readOnly, busy, openConnection, onE
   const selectedItems = all.filter(({ item }) => view.selection.includes(item.id)).map(({ item }) => item);
   const picked = view.selection.length === 1 ? all.find(({ item }) => item.id === view.selection[0]) : undefined;
   const placed = picked && "position" in picked.item ? picked.item : undefined;
-  const edge = picked && "source" in picked.item ? picked.item : undefined;
+  const pickedConnection = scene.edges.find(({ item }) => item.id === picked?.item.id);
+  const edge = pickedConnection?.item;
   const canConnect = picked && "type" in picked.item && componentFor(picked.item.type).allowedHandles.length > 0;
   const editEdge = (edit: Parameters<EditEdge>[0]) => setEdgeError(onEdge(edit, session.editor.generation) ?? "");
-  const connectionActions = edge && <div className="connection-actions">
-    {(["source", "target"] as const).map((side) => <button className="button selection-button" key={side} disabled={busy}
-      onClick={(event) => openConnection({ kind: "reconnect", id: edge.id, side }, event.currentTarget)}>Reconnect {side}</button>)}
-    <button className="button selection-button" disabled={busy}
-      onClick={() => editEdge({ kind: "delete", id: edge.id })}>Delete connection</button>
-    {edgeError && <p role="alert">{edgeError}</p>}
-  </div>;
+  const routeAdjustment = edge && <InspectorSection title="Adjust route">
+    <div className="route-stepper" role="group" aria-label="Move route">
+        {([["left", -1, 0, ArrowLeft], ["up", 0, -1, ArrowUp], ["down", 0, 1, ArrowDown], ["right", 1, 0, ArrowRight]] as const).map(([label, x, y, Icon]) =>
+          <button className="button" key={label} disabled={busy} aria-label={`Move route ${label}`} title={`Move route ${label}`} onClick={() => {
+            const { routeControl } = pickedConnection;
+            editEdge({ kind: "bend", id: edge.id, bend: bendAt(pickedConnection, { x: routeControl.x + x * 10, y: routeControl.y + y * 10 }) });
+          }}><Icon size={15} aria-hidden="true" /></button>)}
+    </div>
+    <button className="button" disabled={busy || !edge.bend} onClick={() => editEdge({ kind: "bend", id: edge.id, bend: null })}>Reset route</button>
+  </InspectorSection>;
   return <div className="inspector">
     {all.length > 0 && <label>Find an object<select id="object-picker" data-selection-action value={picked?.item.id ?? ""} onChange={(event) => {
       select(event.target.value ? [event.target.value] : []); setEdgeError("");
@@ -312,8 +324,10 @@ function Inspector({ scene, session, select, readOnly, busy, openConnection, onE
         {"status" in item && item.status !== "not_specified" ? ` · ${componentRegistry.statuses[item.status].label}` : ""}
       </option>)}
     </select></label>}
-    <section aria-labelledby="inspection-title">
-      <h3 id="inspection-title">{picked ? objectName(picked.item, scene) : view.selection.length > 1 ? "Multiple objects" : "Document"}</h3>
+    <section className={edge ? "connection-inspector" : undefined} aria-labelledby="inspection-title">
+      <h3 id="inspection-title" title={edge?.label || undefined}>
+        {edge ? edge.label.trim() || (edge.manual ? "Line arrow" : "Connector") : picked ? objectName(picked.item, scene) : view.selection.length > 1 ? "Multiple objects" : "Document"}
+      </h3>
       {placed && <>
         <p className="inspection-type">{componentFor(placed.type).displayName}</p>
         {readOnly && <dl className="properties-list">
@@ -323,8 +337,18 @@ function Inspector({ scene, session, select, readOnly, busy, openConnection, onE
         </dl>}
       </>}
       {edge && <>
-        <p className="inspection-type">Connector{readOnly && ` · ${edge.route}`}</p>
-        {edge.label && <p className="inspection-type">{objectName({ ...edge, label: "" }, scene)}</p>}
+        <dl className="connection-endpoints">
+          {([["source", "From"], ["target", "To"]] as const).map(([side, label]) => {
+            const name = endpointName(edge[side].nodeId, scene);
+            return <div className="connection-endpoint" key={side}>
+              <dt>{label}</dt>
+              <dd title={name}>{name}</dd>
+              {!readOnly && <button className="icon-button" type="button" disabled={busy} aria-label={`Reconnect ${side}`} title={`Reconnect ${side}`}
+                onClick={(event) => openConnection({ kind: "reconnect", id: edge.id, side }, event.currentTarget)}><Pencil size={15} aria-hidden="true" /></button>}
+            </div>;
+          })}
+        </dl>
+        {readOnly && <p className="inspection-type">{edge.route === "straight" ? "Straight route" : "Orthogonal route"}</p>}
       </>}
       {view.selection.length > 1 && <p className="inspection-type">{view.selection.length} objects selected</p>}
       {!view.selection.length && <dl className="properties-list">
@@ -335,11 +359,19 @@ function Inspector({ scene, session, select, readOnly, busy, openConnection, onE
         onClick={(event) => openConnection({ kind: "connect", id: crypto.randomUUID(),
           source: { nodeId: picked.item.id, handleId: "right" } }, event.currentTarget)}>Connect to…</button>}
       {!readOnly && selectedItems.length > 0 && <PropertyControls items={selectedItems} generation={session.editor.generation}
-        busy={busy} onEdit={onProperty} connectionActions={connectionActions} />}
+        busy={busy} onEdit={onProperty} routeAdjustment={routeAdjustment} />}
       {!readOnly && (selectedItems.length > 1 || selectedItems.some((item) => "position" in item)) && <InspectorSection title="Hierarchy">
         <HierarchyControls key={JSON.stringify(view.selection)} document={document} ids={view.selection}
           generation={session.editor.generation} pending={busy} edit={onHierarchy} />
       </InspectorSection>}
+      {!readOnly && edge && <div className="connection-footer">
+        {edge.source.nodeId === null && edge.target.nodeId === null && <button className="button selection-button" disabled={busy}
+          onClick={() => setEdgeError(onHierarchy({ kind: "duplicate", ids: [edge.id] }, session.editor.generation) ?? "")}>Duplicate arrow</button>}
+        <button className="button selection-button" disabled={busy} onClick={() => editEdge({ kind: "delete", id: edge.id })}>
+          <Trash2 size={14} aria-hidden="true" /> Delete connection
+        </button>
+      </div>}
+      {edge && edgeError && <p className="connection-error" role="alert">{edgeError}</p>}
       {all.length > 0 && <div className="selection-actions">
         <button className="button selection-button" data-selection-action disabled={view.selection.length === all.length} onClick={() => select(objectsIn(scene))}>Select all</button>
         {view.selection.length > 0 && <button className="button selection-button" data-selection-action onClick={() => select([])}>Clear selection</button>}

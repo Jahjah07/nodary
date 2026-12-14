@@ -1,5 +1,6 @@
 import { text as streamText } from "node:stream/consumers";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openInspectorSection } from "../inspector";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 type Point = { x: number; y: number };
@@ -73,6 +74,176 @@ async function link(page: Page, from: Locator, fromSide: Handle, to: Locator, to
   return edge;
 }
 
+test("CR-11 / CI-19 connects to boundaries from a port, an outline, and the keyboard", async ({ page }) => {
+  await open(page, "Connect a boundary");
+  const frame = await insert(page, "Boundary", "general.boundary", 580, 390);
+  const outside = await insert(page, "Rectangle", "general.rectangle", 180, 395);
+  const frameId = await readId(frame), outsideId = await readId(outside);
+  const attached = await link(page, outside, "right", frame, "left");
+  const initial = (await attached.getAttribute("points"))!;
+  const picker = inspector(page).getByLabel("Find an object");
+  await picker.selectOption(frameId);
+  await openInspectorSection(page, "Position & size");
+  const height = inspector(page).getByLabel("Height", { exact: true });
+  await height.fill("260");
+  await height.press("Enter");
+  await expect(attached).not.toHaveAttribute("points", initial);
+
+  await inspector(page).getByRole("button", { name: "Connect to…" }).press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Connect to…" });
+  await dialog.getByLabel("Target component").selectOption(outsideId);
+  await dialog.getByRole("button", { name: "Connect", exact: true }).press("Enter");
+  await expect(paths(page).and(page.locator(`[data-source="${frameId}"][data-target="${outsideId}"]`))).toBeVisible();
+
+  await page.getByRole("button", { name: "Insert Line Arrow", exact: true }).press("Enter");
+  const free = paths(page).and(page.locator("[data-selected='true']"));
+  const freeId = (await free.getAttribute("data-edge-id"))!;
+  const target = await center(reconnect(page, "target"));
+  const box = (await frame.boundingBox())!;
+  await pointer(page, target);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .72, box.y, { steps: 8 });
+  await expect(page.locator("[data-outline-snap]")).toBeVisible();
+  await page.mouse.up();
+  const manual = paths(page).and(page.locator(`[data-edge-id="${freeId}"]`));
+  await expect(manual).toHaveAttribute("data-target", frameId);
+  await expect(manual).toHaveAttribute("data-target-handle", "top");
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(manual).toHaveAttribute("data-target", frameId);
+  await expect(paths(page)).toHaveCount(3);
+
+  await picker.selectOption(frameId);
+  await canvas(page).press("Delete");
+  await expect(frame).toHaveCount(0);
+  await expect(paths(page)).toHaveCount(0);
+  await expect(outside).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect(paths(page)).toHaveCount(3);
+});
+
+test("CR-10 / CI-19 places line arrows freely and attaches away from the center handles", async ({ page }) => {
+  await open(page, "Manual outline arrow");
+  const left = await insert(page, "Rectangle", "general.rectangle", 185, 250);
+  const right = await insert(page, "Process", "flow.process", 600, 250);
+  const sourceId = await readId(left), targetId = await readId(right);
+  await page.getByRole("button", { name: "Insert Double-headed Line Arrow", exact: true }).press("Enter");
+  const edge = paths(page);
+  const edgeId = (await edge.getAttribute("data-edge-id"))!;
+  await expect(edge).toHaveAttribute("data-selected", "true");
+  await expect(page.locator(`[data-edge-arrow="${edgeId}"]`)).toHaveCount(2);
+  await expect(edge).not.toHaveAttribute("data-source");
+  await expect(edge).not.toHaveAttribute("data-target");
+
+  const start = await center(reconnect(page, "source"));
+  const end = await center(reconnect(page, "target"));
+  const oldPoints = (await edge.getAttribute("points"))!;
+  await move(page, { x: (start.x + end.x) / 2, y: start.y }, 0, 55);
+  await expect(edge).not.toHaveAttribute("points", oldPoints);
+
+  async function place(side: "source" | "target", point: Point, snap: boolean) {
+    await pointer(page, await center(reconnect(page, side)));
+    await page.mouse.down();
+    await page.mouse.move(point.x, point.y, { steps: 8 });
+    await expect(page.locator(".connection-preview polyline")).toHaveAttribute("data-valid", "true");
+    if (snap) await expect(page.locator("[data-outline-snap]")).toBeVisible();
+    await page.mouse.up();
+  }
+  const first = (await left.boundingBox())!, second = (await right.boundingBox())!;
+  await place("source", { x: first.x + first.width, y: first.y + first.height / 4 }, true);
+  await expect(edge).toHaveAttribute("data-source", sourceId);
+  await expect(edge).not.toHaveAttribute("data-target");
+  await place("target", { x: second.x, y: second.y + second.height * .75 }, true);
+  await expect(edge).toHaveAttribute("data-target", targetId);
+  const attached = (await edge.getAttribute("points"))!;
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(edge).toHaveAttribute("points", attached);
+
+  await inspector(page).getByLabel("Find an object").selectOption(edgeId);
+  const board = (await canvas(page).boundingBox())!;
+  await place("target", { x: board.x + 500, y: board.y + 475 }, false);
+  await expect(edge).not.toHaveAttribute("data-target");
+  await page.getByRole("button", { name: "Export", exact: true }).press("Enter");
+  const exportDialog = page.getByRole("dialog", { name: "Export diagram" });
+  for (const format of ["json", "svg"] as const) {
+    await exportDialog.getByLabel("Format").selectOption(format);
+    const [file] = await Promise.all([page.waitForEvent("download"), exportDialog.getByRole("button", { name: "Download", exact: true }).click()]);
+    const contents = await streamText((await file.createReadStream())!);
+    if (format === "json") expect(JSON.parse(contents).document.edges[0]).toMatchObject({ manual: true, arrows: "both",
+      source: { nodeId: sourceId, handleId: "right", offset: expect.any(Number) },
+      target: { nodeId: null, point: { x: expect.any(Number), y: expect.any(Number) } } });
+    else {
+      expect(contents).toContain("<polyline ");
+      expect(contents.match(/<polygon /g)).toHaveLength(2);
+    }
+  }
+  await exportDialog.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect(edge).toHaveAttribute("data-target", targetId);
+
+  await inspector(page).getByRole("button", { name: "Reconnect target" }).press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Reconnect target" });
+  const position = dialog.getByLabel("Position along side (%)");
+  await expect(position).toBeVisible();
+  expect(Number(await position.inputValue())).toBeCloseTo(75, -1);
+  await position.fill("30.5");
+  await dialog.getByRole("button", { name: "Reconnect", exact: true }).press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect(edge).not.toHaveAttribute("points", attached);
+  await expect(edge).toHaveAttribute("data-target", targetId);
+
+  await page.getByRole("button", { name: "Insert Line Arrow", exact: true }).press("Enter");
+  await expect(paths(page)).toHaveCount(2);
+  const single = paths(page).and(page.locator("[data-selected='true']"));
+  const singleId = await single.getAttribute("data-edge-id");
+  await expect(page.locator(`[data-edge-arrow="${singleId}"]`)).toHaveCount(1);
+});
+
+test("CR-09 / CI-19, CI-29 adjusts an attached route with pointer and keyboard and resets it", async ({ page }) => {
+  await open(page, "Adjust connector route");
+  const target = await insert(page, "Rectangle", "general.rectangle", 365, 140);
+  const source = await insert(page, "Process", "flow.process", 365, 490);
+  await insert(page, "Hexagon", "general.hexagon", 365, 305);
+  const edge = await link(page, source, "top", target, "bottom");
+  const original = await edge.getAttribute("points");
+  const start = await center(page.locator("[data-route-handle]"));
+  async function drag() {
+    await pointer(page, start);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 110, start.y + 25, { steps: 4 });
+    await expect(edge).not.toHaveAttribute("points", original!);
+    const preview = await edge.getAttribute("points");
+    await page.keyboard.down("Shift");
+    await expect(edge).toHaveAttribute("points", preview!);
+    await page.keyboard.up("Shift");
+  }
+  await drag();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(edge).toHaveAttribute("points", original!);
+
+  await drag();
+  await page.mouse.up();
+  const adjusted = await edge.getAttribute("points");
+  await expect(edge).toHaveAttribute("data-source-handle", "top");
+  await expect(edge).toHaveAttribute("data-target-handle", "bottom");
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect(edge).toHaveAttribute("points", original!);
+  await page.getByRole("button", { name: "Redo", exact: true }).press("Enter");
+  await expect(edge).toHaveAttribute("points", adjusted!);
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(edge).toHaveAttribute("points", adjusted!);
+
+  await inspector(page).getByLabel("Find an object").selectOption((await edge.getAttribute("data-edge-id"))!);
+  await openInspectorSection(page, "Adjust route");
+  await inspector(page).getByRole("button", { name: "Move route right" }).press("Enter");
+  await expect(edge).not.toHaveAttribute("points", adjusted!);
+  await inspector(page).getByRole("button", { name: "Reset route" }).press("Enter");
+  await expect(edge).toHaveAttribute("points", original!);
+});
+
 async function move(page: Page, from: Point, dx: number, dy: number) {
   await pointer(page, from);
   await page.mouse.down();
@@ -80,6 +251,53 @@ async function move(page: Page, from: Point, dx: number, dy: number) {
   await page.mouse.up();
 }
 const points = async (edge: Locator) => (await edge.getAttribute("points"))!.split(" ").map((pair) => pair.split(",").map(Number));
+
+test("CR-12 / CI-21 Shift snaps a manually placed arrow vertically without moving either component", async ({ page }) => {
+  await open(page, "Snap the connector endpoint");
+  const upper = await insert(page, "Rectangle", "general.rectangle", 330, 145);
+  const lower = await insert(page, "Process", "flow.process", 350, 455);
+  const upperBox = (await upper.boundingBox())!, lowerBox = (await lower.boundingBox())!;
+  await page.getByRole("button", { name: "Insert Line Arrow", exact: true }).press("Enter");
+  const edge = paths(page);
+  await pointer(page, await center(reconnect(page, "source")));
+  await page.mouse.down();
+  await page.mouse.move(upperBox.x + upperBox.width / 2, upperBox.y + upperBox.height, { steps: 8 });
+  await page.mouse.up();
+  await expect(edge).toHaveAttribute("data-source", await readId(upper));
+
+  await openInspectorSection(page, "Adjust route");
+  await inspector(page).getByRole("button", { name: "Move route right" }).press("Enter");
+  const bent = await points(edge);
+  expect(bent).toHaveLength(3);
+  await pointer(page, await center(reconnect(page, "target")));
+  await page.mouse.down();
+  await page.mouse.move(lowerBox.x + lowerBox.width / 2, lowerBox.y, { steps: 8 });
+  const preview = page.locator(".connection-preview polyline");
+  await expect.poll(() => points(preview)).toHaveLength(3);
+  await page.keyboard.down("Shift");
+  await expect(status(page)).toHaveText("Release to connect vertically.");
+  const aligned = await points(preview);
+  expect(aligned).toHaveLength(2);
+  expect(aligned[0][0]).toBeCloseTo(aligned[1][0], 6);
+  await page.keyboard.up("Shift");
+  await expect.poll(() => points(preview)).toHaveLength(3);
+  await page.keyboard.down("Shift");
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+
+  await expect(edge).toHaveAttribute("data-target", await readId(lower));
+  const attached = await points(edge);
+  expect(attached).toHaveLength(2);
+  expect(attached[0][0]).toBeCloseTo(attached[1][0], 6);
+  expect(await upper.boundingBox()).toEqual(upperBox);
+  expect(await lower.boundingBox()).toEqual(lowerBox);
+  await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+  await expect.poll(() => points(edge)).toEqual(bent);
+  await page.getByRole("button", { name: "Redo", exact: true }).press("Enter");
+  await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect.poll(() => points(edge)).toEqual(attached);
+});
 
 test("CI-10/21 Shift-drag snaps connected anchors horizontally and vertically with grid snap enabled", async ({ page }) => {
   for (const horizontal of [true, false]) {
@@ -174,10 +392,12 @@ test("AC-01/03 / CI-18/19 creates branching flow, preserves attachment during tr
   const annotation = await insert(page, "Note", "general.note", 715, 425);
   const frame = await insert(page, "Boundary", "general.boundary", 450, 555);
   const text = await insert(page, "Text", "general.text", 160, 385);
-  for (const incompatible of [annotation, frame, text]) {
+  for (const incompatible of [annotation, text]) {
     await inspector(page).getByLabel("Find an object").selectOption(await readId(incompatible));
     await expect(inspector(page).getByRole("button", { name: "Connect to…" })).toHaveCount(0);
   }
+  await inspector(page).getByLabel("Find an object").selectOption(await readId(frame));
+  await expect(inspector(page).getByRole("button", { name: "Connect to…" })).toBeEnabled();
   const incoming = await link(page, start, "right", decision, "left");
   const branch = await link(page, decision, "right", yes, "left");
   const next = await link(page, decision, "bottom", no, "top");

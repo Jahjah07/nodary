@@ -19,6 +19,10 @@ const outlines = {
   parallelogram: { kind: "path", d: "M 16 0 L 180 0 L 164 80 L 0 80 Z" },
   document: { kind: "path", d: "M 0 0 H 180 V 72 Q 135 72 90 80 C 59.400000000000006 80 30.6 72 0 72 Z" },
   cylinder: { kind: "path", d: "M 0 12 A 90 12 0 0 1 180 12 V 68 A 90 12 0 0 1 0 68 Z" },
+  arrow: { kind: "path", d: "M 0 17.6 L 135 17.6 L 135 0 L 180 40 L 135 80 L 135 62.400000000000006 L 0 62.400000000000006 Z" },
+  double_arrow: { kind: "path", d: "M 0 40 L 45 0 L 45 17.6 L 135 17.6 L 135 0 L 180 40 L 135 80 L 135 62.400000000000006 L 45 62.400000000000006 L 45 80 Z" },
+  triangle: { kind: "path", d: "M 90 0 L 180 80 L 0 80 Z" },
+  hexagon: { kind: "path", d: "M 45 0 L 135 0 L 180 40 L 135 80 L 45 80 L 0 40 Z" },
 };
 
 const wideOutlines = {
@@ -28,9 +32,32 @@ const wideOutlines = {
   parallelogram: { kind: "path", d: "M 16 0 L 4096 0 L 4080 100 L 0 100 Z" },
   document: { kind: "path", d: "M 0 0 H 4096 V 92 Q 3072 92 2048 100 C 1351.68 100 696.32 92 0 92 Z" },
   cylinder: { kind: "path", d: "M 0 12 A 2048 12 0 0 1 4096 12 V 88 A 2048 12 0 0 1 0 88 Z" },
+  arrow: { kind: "path", d: "M 0 22 L 3072 22 L 3072 0 L 4096 50 L 3072 100 L 3072 78 L 0 78 Z" },
+  double_arrow: { kind: "path", d: "M 0 50 L 1024 0 L 1024 22 L 3072 22 L 3072 0 L 4096 50 L 3072 100 L 3072 78 L 1024 78 L 1024 100 Z" },
+  triangle: { kind: "path", d: "M 2048 0 L 4096 100 L 0 100 Z" },
+  hexagon: { kind: "path", d: "M 1024 0 L 3072 0 L 4096 50 L 3072 100 L 1024 100 L 0 50 Z" },
 };
 
 describe("DGS-06 visual inventory", () => {
+  test("CR-09 aligns a measured multi-line block on both axes", () => {
+    const made = makeComponent("general.rectangle", "", position);
+    if ("title" in made) throw Error("Expected a node");
+    made.size = { width: 200, height: 120 };
+    made.label = "Heading\nDetail";
+    made.style.text.lineStyles = [{ fontSize: 24 }, { fontSize: 12 }];
+    const region = visualOf(made).region;
+    for (const [align, horizontal] of [["left", 0], ["center", .5], ["right", 1]] as const) {
+      for (const [verticalAlign, vertical] of [["top", 0], ["middle", .5], ["bottom", 1]] as const) {
+        Object.assign(made.style.text, { align, verticalAlign });
+        const layout = labelLayout(made);
+        const first = layout.placements[0];
+        expect(layout.fits).toBe(true);
+        expect(first.x - first.left).toBeCloseTo(region.x + (region.width - first.width) * horizontal);
+        expect(first.y - first.ascent).toBeCloseTo(region.y + (region.height - layout.height) * vertical + (30 - 22.8) / 2);
+      }
+    }
+  });
+
   test.each(componentRegistry.components)("$type matches the registry and shared outline", (definition) => {
     const item = makeComponent(definition.type, "", position);
     expect(item).toMatchObject({ type: definition.type, size: definition.defaultSize, style: definition.defaultStyle,
@@ -53,8 +80,10 @@ describe("DGS-06 visual inventory", () => {
       expect(first.outline.kind === "path" && first.outline.d.includes("NaN")).toBe(false);
       const { width, height } = component.size;
       const inset = definition.primitiveKey === "parallelogram" ? Math.min(16, width / 6) / 2 : 0;
-      const expected = { top: { x: width / 2, y: 0 }, right: { x: width - inset, y: height / 2 },
-        bottom: { x: width / 2, y: height }, left: { x: inset, y: height / 2 } };
+      const middleX = ["arrow", "double_arrow"].includes(definition.primitiveKey) ? width * .75 : width / 2;
+      const sideInset = definition.primitiveKey === "triangle" ? width / 4 : inset;
+      const expected = { top: { x: middleX, y: 0 }, right: { x: width - sideInset, y: height / 2 },
+        bottom: { x: middleX, y: height }, left: { x: sideInset, y: height / 2 } };
       expect(first.anchors.map(({ id }) => id)).toEqual(definition.allowedHandles);
       for (const anchor of first.anchors) {
         expect(anchor.position).toEqual(expected[anchor.id]);
@@ -65,7 +94,7 @@ describe("DGS-06 visual inventory", () => {
   });
 
   test("CL-06/26 exhaustively counts anchors and permits only local trusted geometry", () => {
-    expect(componentRegistry.components.flatMap(({ allowedHandles }) => allowedHandles)).toHaveLength(104);
+    expect(componentRegistry.components.flatMap(({ allowedHandles }) => allowedHandles)).toHaveLength(124);
     expect(Object.keys(iconVectors).sort()).toEqual(componentRegistry.components.flatMap(({ iconKey }) => iconKey ? [iconKey] : []).sort());
     for (const geometry of Object.values(iconVectors)) {
       expect(geometry.length).toBeGreaterThan(0);

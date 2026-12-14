@@ -1,6 +1,6 @@
 "use client";
 
-import { ConnectionMode, EdgeLabelRenderer, Handle, Position as Port, ReactFlow, type Edge as FlowEdge, type EdgeProps, type Node as FlowNode, type NodeProps } from "@xyflow/react";
+import { ConnectionMode, EdgeLabelRenderer, Handle, Position as Port, ReactFlow, ViewportPortal, type Edge as FlowEdge, type EdgeProps, type Node as FlowNode, type NodeProps } from "@xyflow/react";
 import type { Boundary, Node, Position, Viewport } from "../core/contracts";
 import type { Immutable } from "../core/immutable";
 import { visualOf } from "../core/visual";
@@ -44,8 +44,10 @@ export function Connector({ data }: Pick<EdgeProps<SceneConnector>, "data">) {
     {label && <EdgeLabelRenderer><svg className="diagram-edge-label" data-selected={selected} style={{
       left: label.box.x, top: label.box.y, width: label.box.width, height: label.box.height,
     }} viewBox={`0 0 ${label.box.width} ${label.box.height}`}>
-      <rect width={label.box.width} height={label.box.height} fill="white" />
-      <DiagramLabel style={style.text} placements={label.placements} />
+      <g transform={label.transform(label.box.x, label.box.y)}>
+        <rect width={label.width} height={label.height} fill={label.paint.fill} fillOpacity={label.paint.opacity} stroke={label.paint.stroke} />
+        <DiagramLabel style={style.text} placements={label.placements} />
+      </g>
     </svg></EdgeLabelRenderer>}
   </>;
 }
@@ -61,11 +63,12 @@ export function Projection({ scene, viewport, selection }: { scene: Scene; viewp
     data: { item: entry.item, selected: active.has(entry.item.id), label: entry.label, rect: entry.rect, layer: index },
     zIndex: "title" in entry ? index : 250 + index,
   }));
-  const edges: SceneConnector[] = scene.edges.map((edge) => ({
+  const edges: SceneConnector[] = scene.edges.flatMap((edge) => edge.item.source.nodeId === null || edge.item.target.nodeId === null ? [] : [{
     id: edge.item.id, source: edge.item.source.nodeId, target: edge.item.target.nodeId,
     sourceHandle: edge.item.source.handleId, targetHandle: edge.item.target.handleId,
     type: "connector", zIndex: 200, data: { edge, selected: active.has(edge.item.id) },
-  }));
+  }]);
+  const freeEdges = scene.edges.filter(({ item }) => item.source.nodeId === null || item.target.nodeId === null);
   return <div className="projection" aria-hidden="true">
     <ReactFlow<SceneNode, SceneConnector> nodes={nodes} edges={edges} viewport={viewport}
       nodeTypes={nodeTypes} edgeTypes={edgeTypes} connectionMode={ConnectionMode.Loose} zIndexMode="manual"
@@ -74,6 +77,10 @@ export function Projection({ scene, viewport, selection }: { scene: Scene; viewp
       panOnDrag={false} panOnScroll={false} zoomOnScroll={false} zoomOnPinch={false} zoomOnDoubleClick={false}
       selectionOnDrag={false} selectionKeyCode={null} multiSelectionKeyCode={null} deleteKeyCode={null}
       panActivationKeyCode={null} zoomActivationKeyCode={null} minZoom={.25} maxZoom={2} proOptions={{ hideAttribution: true }}
-      preventScrolling={false} />
+      preventScrolling={false}>
+      {freeEdges.length > 0 && <ViewportPortal><svg className="free-connector-layer">
+        {freeEdges.map((edge) => <Connector key={edge.item.id} data={{ edge, selected: active.has(edge.item.id) }} />)}
+      </svg></ViewportPortal>}
+    </ReactFlow>
   </div>;
 }

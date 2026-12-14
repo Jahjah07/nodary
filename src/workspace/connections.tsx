@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { CommandState } from "../core/commands";
 import { handles } from "../core/contracts";
-import { candidateEdge, type EdgeEdit, type End, type Endpoint } from "../core/edge-edits";
+import { candidateEdge, type AttachedEndpoint, type EdgeEdit, type End, type Endpoint } from "../core/edge-edits";
 import { componentFor } from "../core/registry";
 import { objectName, type Scene } from "./scene";
 
 export type EditEdge = (edit: EdgeEdit, generation: number) => string | null;
 export type ConnectionStart =
-  | { kind: "connect"; id: string; source: Endpoint }
+  | { kind: "connect"; id: string; source: AttachedEndpoint }
   | { kind: "reconnect"; id: string; side: End };
 
 export function targetEdit(start: ConnectionStart, endpoint: Endpoint) {
@@ -15,25 +15,28 @@ export function targetEdit(start: ConnectionStart, endpoint: Endpoint) {
 }
 
 const names = { top: "Top", right: "Right", bottom: "Bottom", left: "Left" };
+function sideOffset(endpoint: AttachedEndpoint, offset: number): AttachedEndpoint {
+  const edited = { ...endpoint };
+  if (offset === 50) delete edited.offset;
+  else edited.offset = offset;
+  return edited;
+}
 
 export function EndpointDialog({ scene, editor, start, onEdge, close }: {
   scene: Scene; editor: CommandState; start: ConnectionStart; onEdge: EditEdge; close(): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const [source, setSource] = useState(start.kind === "connect" ? start.source :
-    editor.document.edges.find(({ id }) => id === start.id)![start.side]);
-  const [target, setTarget] = useState<Endpoint>({
-    nodeId: start.kind === "reconnect" ? source.nodeId : "",
-    handleId: start.kind === "reconnect" ? source.handleId : "left",
-  });
+  const connection = start.kind === "reconnect" ? scene.edges.find(({ item }) => item.id === start.id) : undefined;
+  const [source, setSource] = useState<AttachedEndpoint>(start.kind === "connect" ? start.source : { nodeId: "", handleId: "right" });
+  const [target, setTarget] = useState<Endpoint>(start.kind === "reconnect" && connection ? connection.item[start.side] : { nodeId: "", handleId: "left" });
   const [error, setError] = useState("");
   const generation = useRef(editor.generation);
   const title = start.kind === "connect" ? "Connect to…" : `Reconnect ${start.side}`;
-  const eligible = scene.nodes.filter(({ item }) => componentFor(item.type).allowedHandles.length);
+  const eligible = [...scene.groups, ...scene.nodes].filter(({ item }) => componentFor(item.type).allowedHandles.length);
   const choices = (endpoint: Endpoint) => eligible.find(({ item }) => item.id === endpoint.nodeId);
   const draft = start.kind === "connect" ? { ...start, source } : start;
-  const validation = target.nodeId ? candidateEdge(editor.document, targetEdit(draft, target)) : null;
+  const validation = target.nodeId !== "" ? candidateEdge(editor.document, targetEdit(draft, target)) : null;
   const sourceName = choices(source) ? objectName(choices(source)!.item, scene) : "";
   useEffect(() => {
     dialog.current?.showModal();
@@ -57,9 +60,19 @@ export function EndpointDialog({ scene, editor, start, onEdge, close }: {
             {handles.map((handle) => <option key={handle} value={handle}>{names[handle]}</option>)}
           </select>
         </label>}
+        {start.kind === "connect" && <label>Source position along side (%)
+          <input type="number" min={0} max={100} step="any" value={Number.isFinite(source.offset ?? 50) ? source.offset ?? 50 : ""} required
+            onChange={(event) => { setSource(sideOffset(source, event.target.valueAsNumber)); setError(""); }} />
+        </label>}
         <label>{start.kind === "connect" ? "Target component" : "Replacement component"}
-          <select value={target.nodeId} onChange={(event) => { setTarget({ ...target, nodeId: event.target.value }); setError(""); }}>
+          <select value={target.nodeId ?? "free"} onChange={(event) => {
+            const next = event.target.value;
+            setTarget(next === "free" && start.kind === "reconnect" && connection ?
+              { nodeId: null, point: connection[start.side].point, handleId: target.handleId } : { nodeId: next, handleId: target.handleId });
+            setError("");
+          }}>
             <option value="">Choose a component</option>
+            {connection?.item.manual && <option value="free">Free point</option>}
             {eligible.map(({ item, rect }) => <option key={item.id} value={item.id}
               disabled={item.id === (start.kind === "connect" ? source.nodeId :
                 editor.document.edges.find(({ id }) => id === start.id)?.[start.side === "source" ? "target" : "source"].nodeId)}>
@@ -67,8 +80,8 @@ export function EndpointDialog({ scene, editor, start, onEdge, close }: {
             </option>)}
           </select>
         </label>
-        <label>{start.kind === "connect" ? "Target point" : "Replacement point"}
-          <select disabled={!choices(target)} value={target.handleId}
+        <label>{target.nodeId === null ? "Point direction" : start.kind === "connect" ? "Target point" : "Replacement point"}
+          <select disabled={target.nodeId !== null && !choices(target)} value={target.handleId}
             onChange={(event) => { setTarget({ ...target, handleId: event.target.value as Endpoint["handleId"] }); setError(""); }}>
             {handles.map((handle) => <option key={handle} value={handle}
               disabled={!!target.nodeId && !candidateEdge(editor.document, targetEdit(draft, { ...target, handleId: handle })).ok}>
@@ -76,6 +89,13 @@ export function EndpointDialog({ scene, editor, start, onEdge, close }: {
             </option>)}
           </select>
         </label>
+        {target.nodeId === null ? (["x", "y"] as const).map((axis) => <label key={axis}>Free point {axis.toUpperCase()}
+          <input type="number" step="any" required value={Number.isFinite(target.point[axis]) ? target.point[axis] : ""}
+            onChange={(event) => { setTarget({ ...target, point: { ...target.point, [axis]: event.target.valueAsNumber } }); setError(""); }} />
+        </label>) : <label>Position along side (%)
+          <input type="number" min={0} max={100} step="any" required disabled={!choices(target)} value={Number.isFinite(target.offset ?? 50) ? target.offset ?? 50 : ""}
+            onChange={(event) => { setTarget(sideOffset(target, event.target.valueAsNumber)); setError(""); }} />
+        </label>}
         {(error || (validation && !validation.ok)) && <p role="alert">{error || (!validation?.ok && validation?.issues[0].message)}</p>}
       </div>
       <div className="dialog-actions">

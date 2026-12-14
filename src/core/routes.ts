@@ -1,11 +1,11 @@
-import type { Edge, Node, Position } from "./contracts";
+import type { Boundary, Edge, Node, Position } from "./contracts";
 import type { Rect } from "./graph";
 import { add, subtract } from "./hierarchy";
 import type { Immutable } from "./immutable";
 import { fail, ok, type Result } from "./validation";
-import { approximate, inset, lineMetrics, visualOf, wrapLines, type Measure } from "./visual";
+import { approximate, inset, lineMetrics, normals, outlinePoint, visualOf, wrapLines, type Measure } from "./visual";
 
-export type Anchor = { point: Position; direction: Position; rect: Rect; stroke: number };
+export type Anchor = { point: Position; direction: Position; rect: Rect; stroke: number; boundary?: true };
 type Ink = { points: Position[]; line: Position[]; arrows: Position[][]; bounds: Rect; warning?: string };
 const point = (x: number, y: number) => ({ x, y });
 const scale = (p: Position, factor: number) => point(p.x * factor, p.y * factor);
@@ -17,10 +17,19 @@ export const connectorStubLength = (stroke: number) => Math.max(12, markerLength
 const unit = (a: Position, b: Position) => scale(subtract(b, a), 1 / length(a, b));
 const positive = (a: Position, b: Position) => cross(a, b) === 0 && dot(a, b) > 0;
 const unavailable = () => fail({ code: "ROUTE_UNAVAILABLE", path: ["edges"], message: "A visible path could not be calculated for these connection points." });
+export const anchorMidpoint = (a: Anchor, b: Anchor) => scale(add(a.point, b.point), .5);
+export const defaultLabelPaint = { labelOrientation: "horizontal", labelBorder: "none", labelBorderColor: "#64748B",
+  labelFill: "#FFFFFF", labelFillOpacity: 1 } as const;
 
-export function worldAnchor(node: Immutable<Node>, rect: Rect, id: Edge["source"]["handleId"]): Anchor | undefined {
-  const anchor = visualOf(node).anchors.find((handle) => handle.id === id);
-  return anchor && { point: add(rect, anchor.position), direction: anchor.direction, rect, stroke: node.style.strokeWidth };
+export function worldAnchor(item: Immutable<Node | Boundary>, rect: Rect, id: Edge["source"]["handleId"], offset?: number): Anchor | undefined {
+  const shape = visualOf(item);
+  const anchor = shape.anchors.find((handle) => handle.id === id);
+  return anchor && { point: add(rect, offset === undefined || offset === 50 ? anchor.position : outlinePoint(shape, rect, id, offset)),
+    direction: anchor.direction, rect, stroke: item.style.strokeWidth, ...("title" in item && { boundary: true }) };
+}
+
+export function freeAnchor(endpoint: Extract<Edge["source"], { nodeId: null }>): Anchor {
+  return { point: endpoint.point, direction: normals[endpoint.handleId], rect: { ...endpoint.point, width: 0, height: 0 }, stroke: 0 };
 }
 
 function simplify(points: Position[]) {
@@ -83,20 +92,49 @@ export function unionBounds(rects: readonly Rect[]): Rect | null {
 
 export const dashPattern = (style: Edge["style"]) => style.strokeStyle === "dashed" ? [4 * style.strokeWidth, 3 * style.strokeWidth] : undefined;
 
+function orthogonalThrough(a: Anchor, b: Anchor, bend: Position, stub: number) {
+  const rect = { ...bend, width: 0, height: 0 };
+  const directions = [point(1, 0), point(0, 1), point(-1, 0), point(0, -1)];
+  let best: Position[] | undefined;
+  let distance = Infinity;
+  for (const direction of directions) {
+    const before = orthogonal(a, { point: bend, direction: scale(direction, -1), rect, stroke: 0 }, stub);
+    const after = orthogonal({ point: bend, direction, rect, stroke: 0 }, b, stub);
+    if (!before || !after) continue;
+    const path = simplify([...before, ...after.slice(1)]);
+    const total = path.slice(1).reduce((sum, p, i) => sum + length(path[i], p), 0);
+    if (total < distance) { best = path; distance = total; }
+  }
+  return best;
+}
+
+// A boundary acts as a frame. Approach its outline from inside when the far end is inside it.
+function routingAnchor(anchor: Anchor, other: Position): Anchor {
+  if (!anchor.boundary) return anchor;
+  const { x, y, width, height } = anchor.rect;
+  const internal = other.x > x && other.x < x + width && other.y > y && other.y < y + height;
+  return { ...anchor, direction: internal ? scale(anchor.direction, -1) : anchor.direction,
+    rect: { ...anchor.point, width: 0, height: 0 } };
+}
+
 // DGS-07 §7. Stubs and label travel use the untrimmed centerline.
-export function routeInk(a: Anchor, b: Anchor, edge: Pick<Edge, "route" | "arrows" | "style">): Result<Ink> {
-  if (![a, b].every(({ point, direction, rect, stroke }) =>
+export function routeInk(source: Anchor, target: Anchor, edge: Pick<Edge, "route" | "arrows" | "style" | "bend">): Result<Ink> {
+  if (![source, target].every(({ point, direction, rect, stroke }) =>
     [...Object.values(point), ...Object.values(direction), ...Object.values(rect), stroke].every(Number.isFinite) &&
     Math.abs(direction.x) + Math.abs(direction.y) === 1 && (direction.x === 0 || direction.y === 0))) return unavailable();
+  const a = routingAnchor(source, target.point), b = routingAnchor(target, source.point);
   const stroke = edge.style.strokeWidth;
   if (!Number.isFinite(stroke) || stroke <= 0) return unavailable();
   const markerLength = markerLengthFor(stroke);
   const markerWidth = Math.max(6, 3 * stroke);
-  const straight = edge.route === "straight" && length(a.point, b.point) !== 0;
-  const points = straight ? [a.point, b.point] : orthogonal(a, b, connectorStubLength(stroke));
+  const bend = edge.bend && add(anchorMidpoint(a, b), edge.bend);
+  const straight = edge.route === "straight" && (length(a.point, b.point) !== 0 || (bend && length(a.point, bend) !== 0));
+  const stub = connectorStubLength(stroke);
+  const points = straight ? simplify(bend ? [a.point, bend, b.point] : [a.point, b.point]) :
+    bend ? orthogonalThrough(a, b, bend, stub) : orthogonal(a, b, stub);
   if (!points || points.some(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y))) return unavailable();
-  const warning = edge.route === "straight" && (!straight || dot(subtract(b.point, a.point), a.direction) < 0 ||
-    dot(subtract(a.point, b.point), b.direction) < 0) ? "Straight connector endpoints overlap or face inward." : undefined;
+  const warning = edge.route === "straight" && (!straight || (a.rect.width > 0 && dot(subtract(points[1], a.point), a.direction) < 0) ||
+    (b.rect.width > 0 && dot(subtract(points.at(-2)!, b.point), b.direction) < 0)) ? "Straight connector endpoints overlap or face inward." : undefined;
   const arrows: Position[][] = [];
   const line = [...points];
   const count = points.length;
@@ -136,9 +174,19 @@ export function edgeLabel(edge: Pick<Edge, "label" | "style">, points: readonly 
   const width = Math.max(...ink.map((line) => line.width)) + 8;
   const height = textHeight + 4;
   const center = halfPath(points);
-  const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
+  const orientation = edge.style.labelOrientation ?? defaultLabelPaint.labelOrientation;
+  const rotation = orientation === "up" ? -90 : orientation === "down" ? 90 : 0;
+  const border = edge.style.labelBorder === "solid";
+  const paint = { fill: edge.style.labelFill ?? defaultLabelPaint.labelFill,
+    opacity: edge.style.labelFillOpacity ?? defaultLabelPaint.labelFillOpacity,
+    stroke: border ? edge.style.labelBorderColor ?? defaultLabelPaint.labelBorderColor : undefined };
+  const inkWidth = rotation ? height : width, inkHeight = rotation ? width : height;
+  const box = inset({ x: center.x - inkWidth / 2, y: center.y - inkHeight / 2, width: inkWidth, height: inkHeight }, border ? -.5 : 0);
+  const transform = (x: number, y: number) => rotation
+    ? `translate(${center.x - x} ${center.y - y}) rotate(${rotation}) translate(${-width / 2} ${-height / 2})`
+    : `translate(${center.x - width / 2 - x} ${center.y - height / 2 - y})`;
   const available = width - 8;
   const placements = lines.map((text, i) => ({ text, typography: lineStyles[i], x: 4 + ink[i].left +
     (available - ink[i].width) * (align === "left" ? 0 : align === "right" ? 1 : .5), y: 2 + baselines[i] }));
-  return { box, lines, placements, align };
+  return { box, width, height, transform, paint, lines, placements, align };
 }

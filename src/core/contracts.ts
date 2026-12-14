@@ -8,7 +8,7 @@ export const nodeTypes = [
   "arch.website", "arch.application", "arch.server", "arch.database", "arch.cloud", "arch.network",
   "arch.security", "arch.identity", "arch.email", "arch.storage", "arch.api", "arch.integration",
   "general.rectangle", "general.rounded_rectangle", "general.ellipse", "general.diamond", "general.text",
-  "general.note",
+  "general.note", "general.arrow", "general.double_arrow", "general.triangle", "general.hexagon",
 ] as const;
 export const boundaryType = "general.boundary";
 export const handles = ["top", "right", "bottom", "left"] as const;
@@ -60,6 +60,7 @@ export const fontSizeRange = { min: 8, max: 72 } as const;
 const fontSize = number(fontSizeRange.min, fontSizeRange.max);
 const textStyle = z.strictObject({
   color: colorSchema, fontSize, align: z.enum(["left", "center", "right"]),
+  verticalAlign: z.enum(["top", "middle", "bottom"]).optional(),
   ...typography, lineStyles: z.array(z.strictObject({ ...typography, fontSize: fontSize.optional() }).nullable()).max(1001).readonly().optional(),
 });
 export type TextStyle = z.infer<typeof textStyle>;
@@ -71,7 +72,12 @@ function checkLineStyles(label: string, style: TextStyle, ctx: z.RefinementCtx) 
 const sharedStyle = { stroke: colorSchema, strokeStyle: lineStyle, text: textStyle };
 export const nodeStyleSchema = z.strictObject({ ...sharedStyle, strokeWidth: number(0, 8), fill: colorSchema });
 export const groupStyleSchema = nodeStyleSchema.extend({ fillOpacity: number(0, 1) });
-export const edgeStyleSchema = z.strictObject({ ...sharedStyle, strokeWidth: number(0.5, 8) });
+export const edgeStyleSchema = z.strictObject({ ...sharedStyle, strokeWidth: number(0.5, 8),
+  text: textStyle.omit({ verticalAlign: true }),
+  labelOrientation: z.enum(["horizontal", "up", "down"]).optional(),
+  labelBorder: z.enum(["none", "solid"]).optional(), labelBorderColor: colorSchema.optional(),
+  labelFill: colorSchema.optional(), labelFillOpacity: number(0, 1).optional(),
+});
 const placed = { id: idSchema, parentId: idSchema.nullable(), position: positionSchema, size: sizeSchema };
 export const nodeSchema = z.strictObject({
   ...placed, type: z.enum(nodeTypes), label: text(0, 1000), style: nodeStyleSchema, status: statusSchema,
@@ -84,10 +90,17 @@ export const nodeSchema = z.strictObject({
 export const groupSchema = z.strictObject({
   ...placed, type: z.literal(boundaryType), title: text(0, 200), style: groupStyleSchema,
 }).superRefine((group, ctx) => checkLineStyles(group.title, group.style.text, ctx));
-const endpointSchema = z.strictObject({ nodeId: idSchema, handleId: z.enum(handles) });
+export const endpointSchema = z.union([
+  z.strictObject({ nodeId: idSchema, handleId: z.enum(handles), offset: number(0, 100).optional() }),
+  z.strictObject({ nodeId: z.null(), handleId: z.enum(handles), point: positionSchema }),
+]);
+export const bendSchema = z.strictObject({ x: number(-2 * limits.coordinates, 2 * limits.coordinates),
+  y: number(-2 * limits.coordinates, 2 * limits.coordinates) });
 export const edgeSchema = z.strictObject({
   id: idSchema, source: endpointSchema, target: endpointSchema, label: text(0, 200),
   route: z.enum(["straight", "orthogonal"]), arrows: z.enum(["none", "forward", "both"]), style: edgeStyleSchema,
+  bend: bendSchema.optional(),
+  manual: z.literal(true).optional(),
 });
 export const settingsSchema = z.strictObject({ gridVisible: z.boolean(), snapToGrid: z.boolean(), gridSpacing: z.literal(20) });
 export const viewportSchema = z.strictObject({ x: number(-4e6, 4e6), y: number(-4e6, 4e6), zoom: number(0.25, 2) });

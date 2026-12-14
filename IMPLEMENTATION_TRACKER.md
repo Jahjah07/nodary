@@ -56,7 +56,7 @@
 | T-05-01 | Edge creation and graph constraints | Implemented | Pass, pointer and keyboard connect with canonical validation | [Phase 05 evidence](docs/04-development/evidence/PHASE-05.md) |
 | T-05-02 | Shared route and marker geometry | Implemented | Pass, 16 cardinal pairs, degeneracy, markers and labels | [Phase 05 evidence](docs/04-development/evidence/PHASE-05.md) |
 | T-05-03 | Edge renderer and reconnection | Implemented | Pass, both endpoint controls, cancellation and live attachment | [Phase 05 evidence](docs/04-development/evidence/PHASE-05.md) |
-| T-06-01 | Contextual properties and styles | Implemented | Pass, validated fields and mixed-value bulk transactions | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) · [Inline property editing](docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing) · [Text alignment](docs/04-development/evidence/V0.2-editor-usability.md#text-alignment-buttons) |
+| T-06-01 | Contextual properties and styles | Implemented | Pass, validated fields and mixed-value bulk transactions | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) · [Inline property editing](docs/04-development/evidence/V0.2-editor-usability.md#inline-property-editing) · [Text alignment](docs/04-development/evidence/V0.2-editor-usability.md#text-alignment-buttons) · [Connector inspector](docs/04-development/evidence/V0.2-editor-usability.md#connector-inspector) |
 | T-06-02 | Text layout and content fit | Implemented | Pass, measured Unicode and mixed-size layout, atomic growth and invalid-resize rejection | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) · [Per-line formatting](docs/04-development/evidence/V0.2-editor-usability.md#per-line-label-typography) · [Font size](docs/04-development/evidence/V0.2-editor-usability.md#font-size-per-line) |
 | T-06-03 | Architecture status and boundary title controls | Implemented | Pass, four statuses, title fitting and opacity | [Phase 06 evidence](docs/04-development/evidence/PHASE-06.md) |
 | T-07-01 | Boundary scene and nesting | Implemented | Pass, nested rendering and live cross-boundary routing in Chrome and Edge | [Phase 07 evidence](docs/04-development/evidence/PHASE-07.md#task-results) |
@@ -85,6 +85,15 @@
 | T-12-03 | Release handover | Not started | Not run | — |
 
 ## Active blockers and review
+
+CR-09 adds vertical text alignment, connector route adjustment, connector label styling and four General components to V0.2. The Phase 11 candidate requires requalification against the updated build. [Contract amendment](docs/CONSISTENCY_REVIEW.md#cr-09-text-alignment-connectors-and-shapes) · [CR-09 verification](docs/04-development/evidence/V0.2-CR-09.md)
+
+CR-10 adds free line arrows and off-center outline attachments. [Contract amendment](docs/CONSISTENCY_REVIEW.md#cr-10-line-arrows-and-outline-attachments) · [CR-10 verification](docs/04-development/evidence/V0.2-CR-10.md)
+
+CR-11 adds direct boundary attachments to connectors and line arrows. [Contract amendment](docs/CONSISTENCY_REVIEW.md#cr-11-boundary-connector-endpoints) · [CR-11 verification](docs/04-development/evidence/V0.2-CR-11.md)
+
+CR-12 adds Shift axis snapping during arrow attachment. [Interaction amendment](docs/CONSISTENCY_REVIEW.md#cr-12-axis-snap-for-arrow-endpoints) · [CR-12 verification](docs/04-development/evidence/V0.2-CR-12.md)
+
 The owner accepted the executed Windows qualification checks and accepted NOD-11-03 as an S3 residual risk after the nine focused and three original pointer-path runs passed. UX-17, NFR-01 and RG-09 await the representative pilot. NFR-05 and RG-04 await a live Windows screen-reader spot check. Additional operating-system font comparisons remain diagnostic and unverified. Hosted GitHub Actions for the checkpoint remains unrun. Phase 12 requires separate authorization. [Technical checkpoint](docs/04-development/evidence/PHASE-11.md#technical-checkpoint-review) · [Pilot materials](docs/04-development/evidence/PHASE-11-pilot.md)
 
 ## Updating this tracker

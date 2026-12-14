@@ -19,9 +19,9 @@ test.each([example, basic, architecture, benchmark])("DGS-05 / DGS-06 validates 
   expect(result.ok, JSON.stringify(result.ok ? [] : result.issues)).toBe(true);
 });
 
-test("DM-02 enumerates and instantiates all 29 trusted component definitions", () => {
+test("DM-02 enumerates and instantiates all 33 trusted component definitions", () => {
   expect(componentRegistry.components.map((component) => component.type)).toEqual([...nodeTypes, boundaryType]);
-  expect(componentRegistry.components.flatMap((component) => component.allowedHandles)).toHaveLength(104);
+  expect(componentRegistry.components.flatMap((component) => component.allowedHandles)).toHaveLength(124);
   const envelope = sample();
   envelope.document.nodes = [];
   envelope.document.groups = [];
@@ -45,7 +45,6 @@ const bad: [string, (document: DiagramDocument) => void, string][] = [
   ["self parent", (d) => { d.groups[0].parentId = d.groups[0].id; }, "GROUP_CYCLE"],
   ["cyclic parent", (d) => { d.groups[0].parentId = d.groups[1].id; d.groups[1].parentId = d.groups[0].id; }, "GROUP_CYCLE"],
   ["missing endpoint", (d) => { d.edges[0].target.nodeId = id(9999); }, "INVALID_ENDPOINT"],
-  ["boundary endpoint", (d) => { d.edges[0].target.nodeId = d.groups[0].id; }, "INVALID_ENDPOINT"],
   ["annotation endpoint", (d) => { const node = d.nodes.find((n) => n.id === d.edges[0].target.nodeId)!; node.type = "general.note"; node.status = "not_specified"; }, "INVALID_ENDPOINT"],
   ["self loop", (d) => { d.edges[0].target.nodeId = d.edges[0].source.nodeId; }, "SELF_LOOP"],
   ["duplicate directed tuple", (d) => { d.edges.push({ ...d.edges[0], id: id(9999), label: "Different label" }); }, "DUPLICATE_EDGE"],

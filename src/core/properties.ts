@@ -2,13 +2,15 @@ import { parseStructure, type Boundary, type DiagramDocument, type Edge, type No
 import { expandParents, indexHierarchy, moveTransformRoots, resizeObject, type ContainmentMetrics } from "./geometry";
 import type { Immutable } from "./immutable";
 import { componentFor } from "./registry";
+import { defaultLabelPaint } from "./routes";
 import { fail, limits, ok } from "./validation";
-import { approximate, defaultTypography, labelLayout, visualBounds, wrapLines, type LineStyles, type Measure } from "./visual";
+import { approximate, defaultTypography, defaultVerticalAlign, labelLayout, visualBounds, wrapLines, type LineStyles, type Measure } from "./visual";
 
 export type PropertyItem = Immutable<Node | Boundary | Edge>;
 const typographyFields = ["text.fontFamily", "text.fontWeight", "text.fontStyle"] as const;
 const commonStyles = ["stroke", "strokeWidth", "strokeStyle", "text.color", "text.fontSize", "text.align", ...typographyFields] as const;
-export type PropertyField = typeof commonStyles[number] | "fill" | "fillOpacity" | "label" |
+const labelPaintFields = ["labelOrientation", "labelBorder", "labelBorderColor", "labelFill", "labelFillOpacity"] as const;
+export type PropertyField = typeof commonStyles[number] | typeof labelPaintFields[number] | "text.verticalAlign" | "fill" | "fillOpacity" | "label" |
   "status" | "route" | "arrows" | "x" | "y" | "width" | "height";
 export type PropertyEdit = { ids: readonly string[]; field: PropertyField; value: string | number; lineStyles?: LineStyles };
 
@@ -30,9 +32,10 @@ export function trimLineStyles(styles: LineStyles) {
 }
 
 export function propertyFields(item: PropertyItem, single: boolean): PropertyField[] {
-  if ("source" in item) return [...commonStyles, "route", "arrows", ...(single ? ["label" as const] : [])];
+  if ("source" in item) return [...commonStyles, ...labelPaintFields, "route", "arrows", ...(single ? ["label" as const] : [])];
   const component = componentFor(item.type);
   return [...component.editableStyleFields, ...(component.editableStyleFields.includes("text.fontSize") ? typographyFields : []),
+    ...(component.editableStyleFields.includes("text.align") ? ["text.verticalAlign" as const] : []),
     ...(component.supportsStatus ? ["status" as const] : []),
     ...(single ? ["label", "x", "y"] as const : []),
     ...(single && component.resizable ? ["width", "height"] as const : [])];
@@ -44,6 +47,7 @@ export function propertyValue(item: PropertyItem, field: PropertyField): string 
     case "text.color": return item.style.text.color;
     case "text.fontSize": return item.style.text.fontSize;
     case "text.align": return item.style.text.align;
+    case "text.verticalAlign": return "type" in item ? item.style.text.verticalAlign ?? defaultVerticalAlign(item.type) : "";
     case "text.fontFamily": return item.style.text.fontFamily ?? defaultTypography.fontFamily;
     case "text.fontWeight": return item.style.text.fontWeight ?? defaultTypography.fontWeight;
     case "text.fontStyle": return item.style.text.fontStyle ?? defaultTypography.fontStyle;
@@ -53,6 +57,8 @@ export function propertyValue(item: PropertyItem, field: PropertyField): string 
     case "route": case "arrows": return "source" in item ? item[field] : "";
     case "fill": return "fill" in item.style ? item.style.fill : "";
     case "fillOpacity": return "fillOpacity" in item.style ? item.style.fillOpacity : "";
+    case "labelOrientation": case "labelBorder": case "labelBorderColor": case "labelFill": case "labelFillOpacity":
+      return "source" in item ? item.style[field] ?? defaultLabelPaint[field] : "";
     default: return item.style[field];
   }
 }
@@ -144,7 +150,9 @@ export function applyPropertyEdit(draft: DiagramDocument, edit: PropertyEdit, me
     else if (field === "status" || field === "route" || field === "arrows") target = item;
     else if (field.startsWith("text.")) { target = item.style.text; key = field.slice(5); }
     const set = target as Record<string, string | number>;
-    if (target === item.style.text && defaultTypography[key as keyof typeof defaultTypography] === value) {
+    if ((target === item.style.text && defaultTypography[key as keyof typeof defaultTypography] === value) ||
+      (field === "text.verticalAlign" && "type" in item && defaultVerticalAlign(item.type) === value) ||
+      (target === item.style && defaultLabelPaint[key as keyof typeof defaultLabelPaint] === value)) {
       delete set[key];
     } else set[key] = value;
   }

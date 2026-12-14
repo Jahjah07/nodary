@@ -297,7 +297,7 @@ test("UX-07/09 nests editable groups, connects at all three containment levels, 
   await picker(page).selectOption(outer);
   await expect(parentPicker(page).locator(`option[value="${inside}"]`)).toBeDisabled();
   await expect(parentPicker(page).locator(`option[value="${outer}"]`)).toBeDisabled();
-  await expect(button(page, "Connect to…")).toHaveCount(0);
+  await expect(button(page, "Connect to…")).toBeEnabled();
   const shape = (await item(page, outer).boundingBox())!;
   await page.mouse.click(shape.x + 38, shape.y + 490);
   await expect(picker(page)).toHaveValue("");

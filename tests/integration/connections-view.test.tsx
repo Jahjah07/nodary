@@ -109,7 +109,7 @@ test("connector paint uses canonical dashed stroke, labels and arrows beside a s
   expect(line.getAttribute("stroke-width")).toBe("3");
   expect(container.querySelectorAll("polygon")).toHaveLength(2);
   const label = container.querySelector(".diagram-edge-label")!;
-  expect(label.querySelector("rect")?.getAttribute("fill")).toBe("white");
+  expect(label.querySelector("rect")?.getAttribute("fill")).toBe("#FFFFFF");
   expect(scene.edges[0].label?.align).toBe("right");
   expect(Number(label.querySelector("tspan")?.getAttribute("x"))).toBeGreaterThan(4);
   expect([...label.querySelectorAll("tspan")].map((line) => line.textContent)).toEqual(["Request", "<Literal>"]);
@@ -126,7 +126,8 @@ test("endpoint dialog disables incompatible choices and preserves the draft on a
     start={{ kind: "connect", id, source: { nodeId: client.id, handleId: "right" } }} />);
   const target = screen.getByLabelText("Target component") as HTMLSelectElement;
   expect([...target.options].find(({ value }) => value === client.id)?.disabled).toBe(true);
-  expect([...target.options].some(({ text }) => /Note|Production environment/.test(text))).toBe(false);
+  expect([...target.options].some(({ text }) => /Note/.test(text))).toBe(false);
+  expect([...target.options].find(({ value }) => value === editor.document.groups[0].id)?.disabled).toBe(false);
   fireEvent.change(target, { target: { value: gateway.id } });
   const point = screen.getByLabelText("Target point") as HTMLSelectElement;
   expect([...point.options].find(({ value }) => value === "left")?.disabled).toBe(true);

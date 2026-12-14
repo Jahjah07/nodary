@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-export function inspectorSummary(page: Page, title: "Appearance" | "Position & size" | "Hierarchy") {
+export function inspectorSummary(page: Page, title: "Appearance" | "Position & size" | "Hierarchy" | "Connector label" | "Adjust route") {
   return page.getByRole("complementary", { name: "Properties" }).locator("summary").filter({ hasText: title });
 }
 

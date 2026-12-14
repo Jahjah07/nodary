@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { parsePortable } from "../../src/core/graph";
 import { clientToWorld } from "../../src/core/geometry";
 import { sampleDiagram } from "../../src/workspace/sample";
-import { buildScene, fitScene, hitTest, movementGuides, objectsIn, originView, resizeGuides, spacingGuides, zoomAt } from "../../src/workspace/scene";
+import { buildScene, connectionAnchor, fitScene, hitTest, movementGuides, objectsIn, originView, outlineTarget, resizeGuides, snapStraightTarget, spacingGuides, zoomAt } from "../../src/workspace/scene";
 
 test("T-03-02 projects the validated synthetic graph in world space without rewriting IDs or coordinates", () => {
   const source = sampleDiagram();
@@ -18,6 +18,41 @@ test("T-03-02 projects the validated synthetic graph in world space without rewr
   expect(node.rect).toMatchObject({ x: 279, y: 124, width: 176, height: 76 });
   expect(scene.edges.map(({ item }) => item.id)).toEqual(source.document.edges.map(({ id }) => id));
   expect(JSON.stringify(source)).toBe(before);
+});
+
+test("CR-10 snaps to fractional outline positions and handles shifted center ports", () => {
+  const [sample] = buildScene(sampleDiagram().document).nodes;
+  const rect = { x: 100, y: 100, width: 100_000, height: 100 };
+  const wide = { groups: [], nodes: [{ ...sample, rect, item: { ...sample.item, type: "general.rectangle" as const, size: rect } }] };
+  const point = { x: 2111.1, y: 100 };
+  const near = outlineTarget(wide, point, 2)!;
+  expect(near).toMatchObject({ handleId: "top", offset: 2.011 });
+  expect(connectionAnchor(wide, near)?.point.x).toBeCloseTo(point.x, 0);
+
+  const arrow = { groups: [], nodes: [{ ...sample, rect: { ...rect, width: 200 },
+    item: { ...sample.item, type: "general.arrow" as const, size: { width: 200, height: 100 } } }] };
+  const shaft = outlineTarget(arrow, { x: 200, y: 122 }, 2)!;
+  const anchor = connectionAnchor(arrow, shaft)!;
+  expect(shaft.handleId).toBe("top");
+  expect(anchor.point.x).toBeCloseTo(200, 1);
+  expect(anchor.point.y).toBe(122);
+});
+
+test("CR-12 slides an endpoint along its own outline only within the axis snap limits", () => {
+  const [sample] = buildScene(sampleDiagram().document).nodes;
+  const rect = { x: 100, y: 300, width: 160, height: 80 };
+  const scene = { groups: [], nodes: [{ ...sample, rect, item: { ...sample.item, type: "general.rectangle" as const, size: rect } }] };
+  const top = { nodeId: sample.item.id, handleId: "top" } as const;
+  const left = { ...top, handleId: "left" } as const;
+  const vertical = snapStraightTarget(scene, top, { x: 167, y: 100 }, 1)!;
+  expect(vertical.direction).toBe("vertically");
+  expect(connectionAnchor(scene, vertical.endpoint)?.point).toEqual({ x: 167, y: 300 });
+  const horizontal = snapStraightTarget(scene, left, { x: -40, y: 351 }, 2)!;
+  expect(horizontal.direction).toBe("horizontally");
+  expect(connectionAnchor(scene, horizontal.endpoint)?.point).toEqual({ x: 100, y: 351 });
+  expect(snapStraightTarget(scene, top, { x: 167, y: 100 }, 2)).toBeUndefined();
+  expect(snapStraightTarget(scene, top, { x: 167, y: 275 }, 1)).toBeUndefined();
+  expect(snapStraightTarget(scene, { ...top, offset: 0 }, { x: 99, y: 100 }, 1)).toBeUndefined();
 });
 
 test("CI-02/04 clamps zoom and fits the supported scene without changing pointer world position", () => {
